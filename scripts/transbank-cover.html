@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Inter:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <style>
+    @page { size: 794px 1123px; margin: 0; }
+    :root {
+      --c-bg: #0d0c0c;
+      --c-accent: #dab545;
+      --c-text: #f0f0ef;
+      --c-muted: #918f88;
+      --c-footer: #6b6862;
+    }
+    html, body {
+      margin: 0; padding: 0; width: 794px; height: 1123px;
+      background: var(--c-bg); color: var(--c-text);
+      font-family: 'Inter', sans-serif;
+    }
+    @media screen {
+      html { height: auto; display: flex; justify-content: center; min-height: 100vh; background: var(--c-bg); }
+      body { transform-origin: top center; scale: min(1, calc(100vw / 794), calc(100vh / 1123)); margin: 0 auto; box-shadow: 0 0 60px rgba(0,0,0,0.3); }
+    }
+    .cover { width: 794px; height: 1123px; position: relative; box-sizing: border-box; }
+    .vline { position: absolute; left: 57px; top: 76px; bottom: 76px; width: 2.5px; background: var(--c-accent); }
+    .content { position: absolute; left: 105px; right: 76px; top: 0; bottom: 0; }
+    .label {
+      position: absolute; top: 132px;
+      font-size: 10pt; color: var(--c-accent);
+      letter-spacing: 4px; text-transform: uppercase;
+      font-weight: 500;
+    }
+    .title {
+      position: absolute; top: 228px;
+      font-size: 34pt; font-weight: 700; line-height: 1.25;
+      font-family: 'Playfair Display', serif;
+      color: var(--c-text); max-width: 600px;
+    }
+    .subtitle {
+      position: absolute; top: 470px;
+      font-size: 13pt; line-height: 1.6; color: var(--c-muted);
+      max-width: 520px; font-weight: 300;
+    }
+    .meta-block {
+      position: absolute; top: 700px;
+    }
+    .meta-label {
+      font-size: 9pt; color: var(--c-accent); letter-spacing: 2px;
+      text-transform: uppercase; margin-bottom: 8px; font-weight: 500;
+    }
+    .meta-value {
+      font-size: 14pt; color: var(--c-text); line-height: 1.5;
+      font-weight: 400;
+    }
+    .meta-sub {
+      font-size: 11pt; color: var(--c-muted); line-height: 1.5;
+      margin-top: 4px; font-weight: 300;
+    }
+    .footer {
+      position: absolute; bottom: 76px; left: 0; right: 0;
+      display: flex; justify-content: space-between;
+      font-size: 9pt; color: var(--c-footer); letter-spacing: 1px;
+    }
+  </style>
+</head>
+<body>
+  <div class="cover">
+    <div class="vline"></div>
+    <div class="content">
+      <div class="label">Evidencia de Pruebas de Integración</div>
+      <div class="title">Certificación<br>Webpay Plus</div>
+      <div class="subtitle">Documento de soporte para la solicitud de producción ante Transbank. Siete transacciones de prueba ejecutadas en ambiente de integración, cubriendo los escenarios de crédito, débito, prepago, cancelación y reembolso requeridos para la certificación del comercio.</div>
+      <div class="meta-block">
+        <div class="meta-label">Comercio</div>
+        <div class="meta-value">akuosplash</div>
+        <div class="meta-sub">Commerce Code 597055555532 · Ambiente Integración</div>
+      </div>
+      <div class="footer">
+        <span>Transbank Webpay Plus</span>
+        <span>26 de noviembre de 2026</span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
