@@ -151,7 +151,7 @@ def detail_table(p):
     cw = [130, AVAIL - 130]
     t = Table(data, colWidths=cw, hAlign="CENTER")
     style = [
-        ("BACKGROUND", (0, 0), (0, -1), CARD_BG),
+        ("BACKGROUND", (0, 0), (0, -1), HEADER_FILL),
         ("BACKGROUND", (1, 0), (1, -1), colors.white),
         ("GRID", (0, 0), (-1, -1), 0.4, BORDER),
         ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
