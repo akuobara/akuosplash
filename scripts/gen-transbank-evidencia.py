@@ -338,7 +338,18 @@ def build_story():
         body_style))
     story.append(Spacer(1, 6))
     tdata = [[Paragraph(f"<b>{l}</b>", th_style), Paragraph(v, cell_style)] for l, v in TECH]
-    story.append(std_table(tdata, [170, AVAIL - 170]))
+    tt = Table(tdata, colWidths=[170, AVAIL - 170], hAlign="CENTER")
+    tt.setStyle(TableStyle([
+        ("BACKGROUND", (0, 0), (0, -1), HEADER_FILL),
+        ("BACKGROUND", (1, 0), (1, -1), colors.white),
+        ("GRID", (0, 0), (-1, -1), 0.4, BORDER),
+        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+        ("LEFTPADDING", (0, 0), (-1, -1), 7),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 7),
+        ("TOPPADDING", (0, 0), (-1, -1), 5),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+    ]))
+    story.append(tt)
     story.append(Spacer(1, 6))
     story.append(Paragraph("Tabla 2. Parámetros técnicos de la integración Webpay Plus.", ParagraphStyle("cap2", fontName="FreeSerif-Italic", fontSize=8.5, leading=11, textColor=TEXT_MUTED, alignment=TA_CENTER)))
 
