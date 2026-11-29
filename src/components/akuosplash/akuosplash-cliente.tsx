@@ -20,7 +20,6 @@ interface Pedido {
   metodoPago: string; nota?: string; precioTotal?: number;
   codigoConfirmacion?: string | null;
   codigoVerificadoEn?: string | null;
-  mpPreferenceId?: string | null;
 }
 interface Conversacion { id: string; clienteId: string; transportistaId: string; cliente: { id: string; nombre: string; }; transportista: { id: string; nombre: string; razonSocial?: string; }; mensajes?: Mensaje[]; ultimoMensajeEn: string; }
 interface Mensaje { id: string; creadoEn: string; contenido: string; remitenteId: string; remitente: { id: string; nombre: string; }; }
@@ -37,7 +36,7 @@ const ESTADO_LABELS: Record<string, { label: string; color: string; icon?: any }
 export function AkuosplashCliente() {
   const router = useRouter();
   const [user, setUser] = useState<AkuoUser | null | undefined>(undefined);
-  const [saldo] = useState(0); // saldo deshabilitado — solo se acepta MercadoPago (pago instantáneo)
+  const [saldo] = useState(0); // saldo deshabilitado
   const [loading, setLoading] = useState(true);
   const [pedidos, setPedidos] = useState<Pedido[]>([]);
   const [historial, setHistorial] = useState<Pedido[]>([]);
@@ -68,7 +67,7 @@ export function AkuosplashCliente() {
         setPedidos(peds.pedidos);
         setHistorial(hist.historial);
         setConversaciones(convs.conversaciones);
-        // saldo deshabilitado — solo se acepta MercadoPago (pago instantáneo en totalidad)
+        // saldo deshabilitado
       } catch (e) { console.error(e); }
       finally { if (!cancelled) setLoading(false); }
     })();
@@ -303,18 +302,8 @@ function PedidoActivoCard({ p }: { p: Pedido }) {
         {p.estado === "esperando_pago" && (
           <div className="mt-3 rounded-lg border border-orange-200 bg-orange-50 p-2.5 space-y-2">
             <p className="text-[11px] text-orange-800">
-              Este pedido está pendiente de pago. Necesitás completar el pago en MercadoPago para que salga a buscar repartidor.
+              Este pedido está pendiente de pago.
             </p>
-            {p.mpPreferenceId && (
-              <a
-                href={`https://www.mercadopago.cl/checkout/v1/redirect/preference/${p.mpPreferenceId}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="block text-center w-full bg-orange-600 hover:bg-orange-700 text-white text-xs font-medium py-2 rounded-lg"
-              >
-                Completar pago en MercadoPago →
-              </a>
-            )}
           </div>
         )}
       </CardContent>

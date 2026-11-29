@@ -1,13 +1,13 @@
 "use client";
 
-import { useEffect, useState, useCallback, useRef } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { useSearchParams } from "next/navigation";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import {
-  Loader2, CreditCard, CheckCircle2, XCircle, AlertTriangle, Crown, Sparkles, Gem, Gift, Ticket,
+  Loader2, CreditCard, CheckCircle2, XCircle, Crown, Sparkles, Gem, Gift, Ticket,
 } from "lucide-react";
 import { toast } from "sonner";
 import { akuoGet, akuoPost, formatCLP } from "@/components/akuosplash/akuosplash-utils";
@@ -32,13 +32,6 @@ interface SubscripcionInfo {
   tbkLastCobroBuyOrder?: string | null;
   tbkLastCobroEn?: string | null;
   tbkLastCobroAuthCode?: string | null;
-  mpSubPreapprovalId?: string | null;
-  mpSubPlanSolicitado?: string | null;
-  mpSubCiclo?: string | null;
-  mpSubStatus?: string | null;
-  mpSubIniciadoEn?: string | null;
-  mpSubAutorizadoEn?: string | null;
-  mpSubAmount?: number | null;
 }
 
 interface SubscripcionTabProps {
@@ -52,7 +45,6 @@ export function SubscripcionTab({ user, onUpdated }: SubscripcionTabProps) {
   const [planes, setPlanes] = useState<Record<PlanId, PlanConfig> | null>(null);
   const [orden, setOrden] = useState<PlanId[]>(["gratis", "premium", "pro"]);
   const [loading, setLoading] = useState(true);
-  const [creando, setCreando] = useState(false);
   const [planSeleccionado, setPlanSeleccionado] = useState<PlanId>("premium");
   const [ciclo, setCiclo] = useState<string>("mensual");
 
@@ -71,7 +63,6 @@ export function SubscripcionTab({ user, onUpdated }: SubscripcionTabProps) {
   const [couponAplicado, setCouponAplicado] = useState<any>(null);
   const [couponValidating, setCouponValidating] = useState(false);
   const [couponError, setCouponError] = useState<string | null>(null);
-  const [syncing, setSyncing] = useState(false);
   const [creandoTbk, setCreandoTbk] = useState(false);
   // Oneclick
   const [inscribiendo, setInscribiendo] = useState(false);
@@ -105,29 +96,14 @@ export function SubscripcionTab({ user, onUpdated }: SubscripcionTabProps) {
 
   useEffect(() => { cargar(); }, [cargar]);
 
-  // Safety net: si al cargar hay una preapproval pending (el usuario pagó en MP pero el
-  // webhook no llegó / MP no preservó &mp=ok al redirigir), disparar /sync una vez para
-  // que busque en MP por preapproval_plan_id y active el plan si ya está authorized.
-  const syncPendienteHecho = useRef(false);
-  useEffect(() => {
-    if (syncPendienteHecho.current) return;
-    if (info?.mpSubStatus === "pending" && info?.mpSubPreapprovalId) {
-      syncPendienteHecho.current = true;
-      akuoGet("/api/akuosplash/subscription/mercadopago/sync")
-        .then(() => cargar())
-        .catch(() => {});
-    }
-  }, [info, cargar]);
-
   // Resetear cupón cuando cambia el plan o el ciclo (necesita re-validar)
   useEffect(() => {
     setCouponAplicado(null);
     setCouponError(null);
   }, [planSeleccionado, ciclo]);
 
-  // Detectar resultado del redirect de MP (init_point redirige a MP, vuelve a ?tab=subscripcion&mp=ok|fail)
+  // Detectar resultado del redirect de pago (Webpay/Oneclick vuelven con ?tab=subscripcion&transbank=...|oneclick=...)
   useEffect(() => {
-    const result = searchParams.get("mp");
     const tbk = searchParams.get("transbank");
     const one = searchParams.get("oneclick");
     if (tbk === "ok") {
@@ -152,80 +128,7 @@ export function SubscripcionTab({ user, onUpdated }: SubscripcionTabProps) {
     } else if (one === "error") {
       toast.error("Error al confirmar la inscripción de tarjeta.");
     }
-    if (result === "ok") {
-      toast.success("¡Subscripción procesada! Sincronizando estado…");
-      // Disparar sync automáticamente
-      (async () => {
-        try {
-          await akuoGet("/api/akuosplash/subscription/mercadopago/sync");
-        } catch {}
-        cargar();
-        onUpdated();
-      })();
-    } else if (result === "fail") {
-      toast.error("El pago no se completó");
-    } else if (result === "pending") {
-      toast.info("Pago pendiente — te avisaremos cuando se confirme");
-      cargar();
-    }
   }, [searchParams, cargar, onUpdated]);
-
-  async function syncManual() {
-    setSyncing(true);
-    try {
-      const r = await akuoGet<{ ok: boolean; status?: string; reason?: string }>("/api/akuosplash/subscription/mercadopago/sync");
-      if (r.ok && r.status === "authorized") {
-        toast.success("Subscripción confirmada");
-        cargar();
-        onUpdated();
-      } else if (r.reason === "no_preapproval") {
-        toast.info("No hay subscripción en curso");
-      } else if (r.status) {
-        toast.info(`Estado MP: ${r.status}`);
-        cargar();
-      } else {
-        toast.error("No se pudo sincronizar");
-      }
-    } catch (e: any) {
-      toast.error("Error: " + (e?.message || ""));
-    } finally {
-      setSyncing(false);
-    }
-  }
-
-  async function iniciarPago() {
-    if (planSeleccionado === "gratis") {
-      toast.info("Estás en el plan Gratis. Elegí un plan de pago para subscribirte.");
-      return;
-    }
-    setCreando(true);
-    try {
-      const res = await akuoPost<{ initPoint?: string; sandbox?: boolean; authorized?: boolean; preapprovalId: string; amount: number; planActivoHasta?: string; cuponAplicado?: any }>(
-        "/api/akuosplash/subscription/mercadopago/create",
-        { plan: planSeleccionado, ciclo, couponCode: couponAplicado ? couponAplicado.codigo : undefined }
-      );
-      if (res.cuponAplicado) {
-        toast.success(`Cupón "${res.cuponAplicado.codigo}" aplicado: ${res.cuponAplicado.montoAhorrado > 0 ? formatCLP(res.cuponAplicado.montoAhorrado) + " de descuento" : res.cuponAplicado.mesesGratis + " mes(es) gratis"}`);
-      }
-      // Modo sandbox: la subscripción se autorizó por API directo (sin checkout web)
-      if (res.sandbox) {
-        if (res.authorized) {
-          toast.success(`✅ Subscripción ${planSeleccionado} activada (sandbox) hasta el ${new Date(res.planActivoHasta || "").toLocaleDateString("es-CL")}`);
-        } else {
-          toast.info("Subscripción en proceso — sincronizá en unos segundos");
-        }
-        await cargar();
-        onUpdated();
-        return;
-      }
-      // Redirigir al init_point de MP (Checkout de subscripción)
-      window.location.href = res.initPoint!;
-    } catch (e: any) {
-      toast.error("No se pudo iniciar el pago: " + (e?.message || ""));
-    } finally {
-      setCreando(false);
-    }
-  }
 
   // Iniciar pago con Webpay (Transbank) — un solo click, redirect al formulario de TBK
   async function iniciarPagoTransbank() {
@@ -428,8 +331,6 @@ export function SubscripcionTab({ user, onUpdated }: SubscripcionTabProps) {
     ];
     const activeFeatures = featureLabels.filter(([k]) => plan.features[k]);
 
-    // No mostrar texto de MP Split — no existe todavía
-
     return (
       <Card className={`relative ${isSelected ? "border-blue-500 ring-2 ring-blue-200" : ""}`}>
         <CardHeader className="pb-2">
@@ -533,99 +434,10 @@ export function SubscripcionTab({ user, onUpdated }: SubscripcionTabProps) {
                   Estás en el plan Gratis. Subí de plan para más capacidad, menor comisión y pago más rápido.
                 </p>
               )}
-              {info?.mpSubStatus === "pending" && (
-                <p className="text-xs text-amber-600 mt-1 flex items-center gap-1">
-                  <Loader2 className="h-3 w-3 animate-spin" />
-                  Tenés una subscripción en proceso en MercadoPago. Si ya pagaste, tocá "Sincronizar".
-                </p>
-              )}
-              {info?.mpSubStatus === "paused" && (
-                <p className="text-xs text-amber-700 mt-1 flex items-start gap-1">
-                  <AlertTriangle className="h-3 w-3 mt-0.5 shrink-0" />
-                  Pago pausado — MP no pudo cobrar. Tu plan sigue activo hasta el vencimiento. Reintentá el pago o actualizá tu método de pago en MP.
-                </p>
-              )}
-              {info?.mpSubStatus === "payment_failed" && (
-                <p className="text-xs text-red-700 mt-1 flex items-start gap-1">
-                  <AlertTriangle className="h-3 w-3 mt-0.5 shrink-0" />
-                  Último pago fallido. MP va a reintentar automáticamente. Tu plan sigue activo hasta el vencimiento.
-                </p>
-              )}
-              {info?.mpSubStatus === "cancelled" && (
-                <p className="text-xs text-red-700 mt-1 flex items-start gap-1">
-                  <XCircle className="h-3 w-3 mt-0.5 shrink-0" />
-                  Subscripción cancelada. Tu plan sigue activo hasta el vencimiento, después pasarás a Gratis.
-                </p>
-              )}
             </div>
-            {info?.mpSubPreapprovalId && (
-              <Button size="sm" variant="outline" onClick={syncManual} disabled={syncing}>
-                {syncing ? <Loader2 className="h-3 w-3 animate-spin mr-1" /> : null}
-                Sincronizar
-              </Button>
-            )}
           </div>
         </CardContent>
       </Card>
-
-      {/* Acciones de subscripción (cancelar / reintentar) */}
-      {info?.mpSubPreapprovalId && info?.mpSubStatus && info?.mpSubStatus !== "cancelled" && (
-        <Card className="border-amber-200 bg-amber-50/30">
-          <CardContent className="p-3 space-y-2">
-            <p className="text-sm font-medium">⚙️ Acciones de subscripción</p>
-            <div className="flex flex-wrap gap-2">
-              {(info?.mpSubStatus === "paused" || info?.mpSubStatus === "payment_failed") && (
-                <Button
-                  size="sm"
-                  variant="outline"
-                  className="bg-blue-600 hover:bg-blue-700 text-white border-blue-700"
-                  onClick={async () => {
-                    try {
-                      const r = await akuoPost<{ ok?: boolean; initPoint?: string; sandbox?: boolean; authorized?: boolean; planActivoHasta?: string }>("/api/akuosplash/subscription/retry", {
-                        plan: info?.mpSubPlanSolicitado || planActual,
-                        ciclo: info?.mpSubCiclo || "mensual",
-                      });
-                      if (r.sandbox) {
-                        if (r.authorized) {
-                          toast.success(`✅ Subscripción reactivada (sandbox) hasta el ${new Date(r.planActivoHasta || "").toLocaleDateString("es-CL")}`);
-                        } else {
-                          toast.info("Reintento en proceso");
-                        }
-                        await cargar();
-                        onUpdated();
-                      } else if (r.initPoint) {
-                        window.location.href = r.initPoint;
-                      }
-                    } catch (e: any) {
-                      toast.error(e?.message || "No se pudo crear nueva preapproval");
-                    }
-                  }}
-                >
-                  Reintentar pago
-                </Button>
-              )}
-              <Button
-                size="sm"
-                variant="outline"
-                className="text-red-700 border-red-300 hover:bg-red-50"
-                onClick={async () => {
-                  if (!confirm("¿Cancelar tu subscripción? Tu plan sigue activo hasta el vencimiento.")) return;
-                  try {
-                    await akuoPost("/api/akuosplash/subscription/cancel", {});
-                    toast.success("Subscripción cancelada. Tu plan sigue activo hasta el vencimiento.");
-                    cargar();
-                    onUpdated();
-                  } catch (e: any) {
-                    toast.error(e?.message || "No se pudo cancelar");
-                  }
-                }}
-              >
-                Cancelar subscripción
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
-      )}
 
       {/* Planes */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -783,63 +595,6 @@ export function SubscripcionTab({ user, onUpdated }: SubscripcionTabProps) {
         </Card>
       )}
 
-      {/* Última transacción MP */}
-      {info?.mpSubPreapprovalId && (
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm">Última subscripción (MercadoPago)</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-1 text-xs text-muted-foreground">
-            <div className="flex justify-between">
-              <span>Estado</span>
-              <span className={`font-medium ${
-                info.mpSubStatus === "authorized" ? "text-emerald-600" :
-                info.mpSubStatus === "pending" ? "text-amber-600" :
-                info.mpSubStatus === "cancelled" ? "text-red-600" : ""
-              }`}>
-                {info.mpSubStatus}
-              </span>
-            </div>
-            {info.mpSubAmount != null && (
-              <div className="flex justify-between">
-                <span>Monto</span>
-                <span className="tabular-nums">{formatCLP(info.mpSubAmount)}</span>
-              </div>
-            )}
-            {info.mpSubPlanSolicitado && (
-              <div className="flex justify-between">
-                <span>Plan solicitado</span>
-                <span className="capitalize">{info.mpSubPlanSolicitado}</span>
-              </div>
-            )}
-            {info.mpSubCiclo && (
-              <div className="flex justify-between">
-                <span>Ciclo</span>
-                <span className="capitalize">{info.mpSubCiclo}</span>
-              </div>
-            )}
-            {info.mpSubIniciadoEn && (
-              <div className="flex justify-between">
-                <span>Iniciado</span>
-                <span>{new Date(info.mpSubIniciadoEn).toLocaleString("es-CL")}</span>
-              </div>
-            )}
-            {info.mpSubAutorizadoEn && (
-              <div className="flex justify-between">
-                <span>Autorizado</span>
-                <span>{new Date(info.mpSubAutorizadoEn).toLocaleString("es-CL")}</span>
-              </div>
-            )}
-          </CardContent>
-        </Card>
-      )}
-
-      <div className="rounded-lg bg-amber-50 border border-amber-200 p-3 text-xs text-amber-900 dark:bg-amber-950/30 dark:border-amber-800 dark:text-amber-200 flex items-start gap-2">
-        <AlertTriangle className="h-3.5 w-3.5 mt-0.5 shrink-0" />
-        <p>
-          Si MercadoPago no está configurado, el pago fallará. Avisale al superadmin que configure las credenciales en <strong>Panel admin → Integraciones → MercadoPago</strong>.
-        </p>
-      </div>
     </div>
   );
 }

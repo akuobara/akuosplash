@@ -82,9 +82,9 @@ console.log("  body:", JSON.stringify(rj, null, 2));
 const refund = rj.refund || {};
 const nowIso = new Date().toISOString();
 await db.execute({
-  sql: `UPDATE TransbankTxLog SET refundType=?, refundResponseCode=?, refundDate=?, refundAmount=?, updatedAt=?
+  sql: `UPDATE TransbankTxLog SET refundType=?, refundResponseCode=?, refundDate=?, updatedAt=?
         WHERE tokenWs=?`,
-  args: [refund.type || "(desconocido)", String(refund.response_code ?? "(null)"), nowIso, String(AMOUNT), nowIso, TOKEN_WS],
+  args: [refund.type || "(desconocido)", String(refund.response_code ?? "(null)"), nowIso, nowIso, TOKEN_WS],
 });
 
 console.log("\n═══ RESULTADO ═══");

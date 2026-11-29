@@ -44,7 +44,7 @@ export default function TerminosPage() {
           <h3 className="font-semibold text-gray-900 mt-3 mb-1">1.3. Naturaleza del Servicio</h3>
           <p>AkuoSplash combina:</p>
           <ol className="list-decimal list-inside space-y-1">
-            <li><strong>Marketplace intermediario</strong>: facilita la conexión entre transportistas y clientes. <strong>El contrato de compraventa se celebra directamente entre el transportista y el cliente</strong>. Akuologistic SpA no es vendedor del agua; provee tecnología, gestiona el pago vía MercadoPago y retiene la comisión.</li>
+            <li><strong>Marketplace intermediario</strong>: facilita la conexión entre transportistas y clientes. <strong>El contrato de compraventa se celebra directamente entre el transportista y el cliente</strong>. Akuologistic SpA no es vendedor del agua; provee tecnología, gestiona el pago y retiene la comisión.</li>
             <li><strong>Herramienta de productividad</strong>: permite a los transportistas gestionar su negocio (clientes propios, vueltas, entregas, gastos, vehículos, choferes, facturación).</li>
           </ol>
 
@@ -67,10 +67,10 @@ export default function TerminosPage() {
         <>
           <h3 className="font-semibold text-gray-900 mt-3 mb-1">2.1. Planes y Comisiones</h3>
           <p>AkuoSplash ofrece planes de subscripción (Gratis, Premium, Pro) que determinan el nivel de acceso a funciones de productividad, la comisión por venta, la modalidad de cobro y funcionalidades adicionales como facturación electrónica vía Wasabil.</p>
-          <p><strong>Los precios, comisiones y modalidades específicas son definidos por Akuologistic SpA y pueden modificarse en cualquier momento.</strong> Los valores vigentes se publican en la aplicación. La subscripción es recurrente vía MercadoPago.</p>
+          <p><strong>Los precios, comisiones y modalidades específicas son definidos por Akuologistic SpA y pueden modificarse en cualquier momento.</strong> Los valores vigentes se publican en la aplicación. La subscripción es recurrente.</p>
 
           <h3 className="font-semibold text-gray-900 mt-3 mb-1">2.2. Proceso de Pago</h3>
-          <p>El cliente paga con tarjeta vía MercadoPago. MP ejecuta el split: envía al transportista el monto neto y retiene la comisión a la Plataforma. El tiempo de liberación depende del plan (inmediato, diferido, o sin split con subida manual de facturas).</p>
+          <p>El cliente paga con tarjeta. La plataforma retiene la comisión y paga al transportista el monto neto. El tiempo de liberación depende del plan (inmediato, diferido, o con subida manual de facturas).</p>
 
           <h3 className="font-semibold text-gray-900 mt-3 mb-1">2.3. Herramienta de Productividad</h3>
           <p>Funciones disponibles según el plan:</p>
@@ -101,7 +101,7 @@ export default function TerminosPage() {
       content: (
         <>
           <h3 className="font-semibold text-gray-900 mt-3 mb-1">3.1. Proceso de Compra</h3>
-          <p>El cliente selecciona litros, dirección y paga con tarjeta vía MercadoPago. El precio se calcula con el motor de precio dinámico (sección 5) e incluye IVA (19%). Una vez pagado, no hay modificaciones retroactivas.</p>
+          <p>El cliente selecciona litros, dirección y paga con tarjeta. El precio se calcula con el motor de precio dinámico (sección 5) e incluye IVA (19%). Una vez pagado, no hay modificaciones retroactivas.</p>
 
           <h3 className="font-semibold text-gray-900 mt-3 mb-1">3.2. Código de Confirmación</h3>
           <p>El cliente recibe un código de 4 dígitos que debe entregar al chofer para validar la entrega.</p>
@@ -115,7 +115,7 @@ export default function TerminosPage() {
           </ul>
 
           <h3 className="font-semibold text-gray-900 mt-3 mb-1">3.4. Datos de Pago</h3>
-          <p>El cliente ingresa su tarjeta en MercadoPago (tokenizada). Akuologistic no almacena datos de tarjetas.</p>
+          <p>El cliente ingresa su tarjeta (tokenizada). Akuologistic no almacena datos de tarjetas.</p>
 
           <h3 className="font-semibold text-gray-900 mt-3 mb-1">3.5. Cupones</h3>
           <p>El cliente puede usar cupones válidos con restricciones (vigencia, monto mínimo, uso único).</p>
@@ -177,7 +177,7 @@ export default function TerminosPage() {
           <h3 className="font-semibold text-gray-900 mt-3 mb-1">6.1. Exclusión de Garantías</h3>
           <p>Akuologistic SpA no se hace responsable por:</p>
           <ul className="list-disc list-inside space-y-0.5">
-            <li>Fallas técnicas intermitentes de la plataforma o MercadoPago.</li>
+            <li>Fallas técnicas intermitentes de la plataforma de pago.</li>
             <li>Stock desactualizado de los transportistas.</li>
             <li>Descripciones engañosas de los transportistas.</li>
             <li>Calidad del agua (responsabilidad del transportista según MINSAL).</li>
@@ -192,7 +192,7 @@ export default function TerminosPage() {
           <p>Akuologistic puede suspender o cerrar cuentas por incumplimiento de los T&C, fraude, pedidos falsos, documentos vencidos o falsos, múltiples quejas, o uso para actividades ilegales.</p>
 
           <h3 className="font-semibold text-gray-900 mt-3 mb-1">6.4. Protección de Datos</h3>
-          <p>Akuologistic cumple con la Ley 19.628. Los datos se usan para operar el servicio y mejorar el servicio. No se venden a terceros, excepto cuando sea necesario para operar (MercadoPago, Wasabil) o por requerimiento legal.</p>
+          <p>Akuologistic cumple con la Ley 19.628. Los datos se usan para operar el servicio y mejorar el servicio. No se venden a terceros, excepto cuando sea necesario para operar (Wasabil) o por requerimiento legal.</p>
 
           <h3 className="font-semibold text-gray-900 mt-3 mb-1">6.5. Propiedad Intelectual</h3>
           <p>AkuoSplash, su código, diseño, logos y marcas son propiedad de Akuologistic SpA. Prohibido copiar, modificar o usar sin autorización.</p>

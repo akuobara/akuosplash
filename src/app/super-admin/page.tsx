@@ -17,7 +17,7 @@ import {
 import {
   Users, Truck, Droplets, DollarSign, TrendingUp,
   Activity, Shield, Search, UserCheck, UserX, ArrowLeft, LogOut, Clock,
-  Plus, MoreVertical, Pencil, Trash2, Eye, Mail, Phone, X, Loader2, CheckCircle2, MapPin, Package, Receipt, Upload, Banknote, Smartphone, Check, CreditCard, Ticket, Wallet,
+  Plus, MoreVertical, Pencil, Trash2, Eye, Mail, Phone, X, Loader2, CheckCircle2, MapPin, Package, Receipt, Upload, Banknote, Check, CreditCard, Ticket, Wallet,
 } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import { toast } from "sonner";
@@ -2732,7 +2732,6 @@ function CuponDialog({ cupon, zonas, onClose, onGuardado }: {
 // ====== Componente: Pagos Admin ======
 function PagosAdmin() {
   const [transfData, setTransfData] = useState<any>(null);
-  const [mpEnabled, setMpEnabled] = useState(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
@@ -2759,8 +2758,6 @@ function PagosAdmin() {
         setEmail(data.transfData.transfEmail || "");
         setTelefono(data.transfData.transfTelefono || "");
       }
-      // Check if MercadoPago is configured
-      setMpEnabled(!!process.env.NEXT_PUBLIC_MERCADOPAGO_PUBLIC_KEY);
     } catch {
       toast.error("No se pudo cargar la configuración");
     } finally {
@@ -2847,43 +2844,6 @@ function PagosAdmin() {
         </CardContent>
       </Card>
 
-      {/* MercadoPago */}
-      <Card>
-        <CardHeader className="pb-3">
-          <CardTitle className="flex items-center gap-2 text-base">
-            <Smartphone className="h-4 w-4" /> MercadoPago
-          </CardTitle>
-          <p className="text-xs text-muted-foreground">
-            Permite a los clientes pagar con tarjeta y cargar saldo instantáneamente.
-          </p>
-        </CardHeader>
-        <CardContent className="space-y-3">
-          <div className="rounded-lg border border-border p-3 space-y-2">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="font-medium text-sm">Estado: {mpEnabled ? "✅ Configurado" : "❌ No configurado"}</p>
-                <p className="text-xs text-muted-foreground">
-                  {mpEnabled
-                    ? "MercadoPago está activo. Los clientes pueden pagar con tarjeta."
-                    : "Falta configurar MERCADOPAGO_ACCESS_TOKEN en las variables de entorno de Vercel."}
-                </p>
-              </div>
-            </div>
-          </div>
-          {!mpEnabled && (
-            <div className="rounded-lg bg-amber-50 dark:bg-amber-900/20 border border-amber-300 dark:border-amber-800 p-3 text-xs text-amber-900 dark:text-amber-200">
-              <p className="font-medium">Para habilitar MercadoPago:</p>
-              <ol className="ml-4 list-decimal mt-1 space-y-1">
-                <li>Crear cuenta en mercadopago.cl</li>
-                <li>Obtener Access Token desde el panel de desarrolladores</li>
-                <li>Agregar variable de entorno <code>MERCADOPAGO_ACCESS_TOKEN</code> en Vercel</li>
-                <li>Opcional: agregar <code>NEXT_PUBLIC_MERCADOPAGO_PUBLIC_KEY</code></li>
-              </ol>
-            </div>
-          )}
-        </CardContent>
-      </Card>
-
       {/* Resumen de métodos disponibles */}
       <Card>
         <CardHeader className="pb-3">
@@ -2904,15 +2864,6 @@ function PagosAdmin() {
             </div>
             <Badge variant="outline" className={transfData ? "text-emerald-700" : "text-amber-700"}>
               {transfData ? "✓ Configurado" : "⚠ Sin datos"}
-            </Badge>
-          </div>
-          <div className="flex items-center justify-between rounded-md border p-2">
-            <div className="flex items-center gap-2">
-              <Smartphone className="h-4 w-4 text-purple-600" />
-              <span className="text-sm">Tarjeta (MercadoPago)</span>
-            </div>
-            <Badge variant="outline" className={mpEnabled ? "text-emerald-700" : "text-red-700"}>
-              {mpEnabled ? "✓ Activo" : "✗ No configurado"}
             </Badge>
           </div>
           <div className="flex items-center justify-between rounded-md border p-2">

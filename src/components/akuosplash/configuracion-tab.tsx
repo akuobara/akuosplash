@@ -14,7 +14,7 @@ import {
 } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 import { Switch } from "@/components/ui/switch";
-import { Loader2, Save, Info, Droplets, HandCoins, Users, Receipt, FileText, Calendar, Smartphone, Wallet } from "lucide-react";
+import { Loader2, Save, Info, Droplets, HandCoins, Users, Receipt, FileText, Calendar, Smartphone } from "lucide-react";
 import { toast } from "sonner";
 import { apiPut } from "@/components/akuosplash/akuosplash-api-client";
 import {
@@ -757,26 +757,6 @@ export function ConfiguracionTab({
             <strong>Consejo:</strong> Los choferes pueden registrar pedidos cuando reciben llamadas
             de clientes directamente. Así registran el pedido en el momento y después lo convierten en
             entrega cuando lo llevan.
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* MercadoPago */}
-      <Card>
-        <CardHeader className="pb-3">
-          <div className="flex items-center gap-2">
-            <Wallet className="h-4 w-4 text-primary" />
-            <CardTitle className="text-base">MercadoPago</CardTitle>
-          </div>
-        </CardHeader>
-        <CardContent className="space-y-3">
-          <p className="text-xs text-muted-foreground">
-            Conectá tu cuenta MercadoPago para recibir pagos automáticamente con división (split payment).
-            Cuando un cliente paga, MercadoPago envía tu parte y retiene la comisión de la plataforma.
-          </p>
-          <div className="rounded-lg border border-blue-200 bg-blue-50 p-3 text-sm">
-            <p className="font-medium text-blue-700">Estado: pendiente de conexión</p>
-            <p className="text-xs text-blue-600 mt-1">Conectá tu cuenta desde la pestaña "Perfil".</p>
           </div>
         </CardContent>
       </Card>

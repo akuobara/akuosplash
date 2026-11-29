@@ -494,7 +494,6 @@ function Mensajeria({ conversaciones, userId, loading, onRefresh }: { conversaci
 
 
 export function PerfilTransportista({ user, onUpdated }: { user: AkuoUser; onUpdated: () => void }) {
-  const [perfil, setPerfil] = useState<any>(null);
   const [saving, setSaving] = useState(false);
   const [form, setForm] = useState<any>({
     nombre: '', telefono: '', rut: '',
@@ -510,7 +509,6 @@ export function PerfilTransportista({ user, onUpdated }: { user: AkuoUser; onUpd
     akuoGet<{ user: any }>("/api/akuosplash/cliente/perfil").then(d => {
       if (!d.user) return;
       const u = d.user;
-      setPerfil(d);
       setForm({
         nombre: u.nombre || '', telefono: u.telefono || '', rut: u.rut || '',
         razonSocial: u.razonSocial || '', rutEmpresa: u.rutEmpresa || '', giro: u.giro || '',
@@ -625,26 +623,6 @@ export function PerfilTransportista({ user, onUpdated }: { user: AkuoUser; onUpd
             </div>
             <div><Label>API Key</Label><Input type="password" placeholder="Clave de API de la plataforma" value={form.facturacionApiKey} onChange={(e) => update("facturacionApiKey", e.target.value)} /></div>
           </div>
-        </CardContent>
-      </Card>
-
-      {/* MercadoPago */}
-      <Card>
-        <CardHeader className="pb-3"><CardTitle className="text-base flex items-center gap-2"><Wallet className="h-4 w-4 text-primary" /> MercadoPago (split payment)</CardTitle></CardHeader>
-        <CardContent>
-          {perfil?.user?.mpConnected ? (
-            <div className="rounded-lg bg-emerald-50 border border-emerald-200 p-3 text-sm text-emerald-700">
-              <p className="font-medium">✓ MercadoPago conectado</p>
-              <p className="text-xs mt-1">Los pagos se dividen automáticamente: el cliente paga, MP envía tu parte y retiene la comisión de la plataforma.</p>
-            </div>
-          ) : (
-            <div className="space-y-2">
-              <p className="text-sm text-muted-foreground">Conectá tu cuenta MercadoPago para recibir pagos automáticamente con división (split payment).</p>
-              <Button onClick={() => { window.location.href = "/api/akuosplash/auth/mp/oauth"; }} className="w-full bg-blue-600 hover:bg-blue-700">
-                <Wallet className="h-4 w-4 mr-1" /> Conectar MercadoPago
-              </Button>
-            </div>
-          )}
         </CardContent>
       </Card>
 

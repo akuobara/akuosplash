@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
-  Loader2, RefreshCw, Search, Crown, Pause, Play, Ban, CheckCircle2, AlertTriangle, XCircle, Users, DollarSign,
+  Loader2, RefreshCw, Search, Crown, Play, Ban, CheckCircle2, AlertTriangle, XCircle, Users, DollarSign,
 } from "lucide-react";
 import { toast } from "sonner";
 import { akuoGet, akuoApi, formatCLP } from "@/components/akuosplash/akuosplash-utils";
@@ -19,16 +19,6 @@ interface Subscription {
   plan: string;
   planActivoDesde: string | null;
   planActivoHasta: string | null;
-  mpSubPreapprovalId: string | null;
-  mpSubPlanSolicitado: string | null;
-  mpSubCiclo: string | null;
-  mpSubStatus: string | null;
-  mpSubIniciadoEn: string | null;
-  mpSubAutorizadoEn: string | null;
-  mpSubAmount: number | null;
-  mpSubSuspended: boolean;
-  mpSubSuspendedEn: string | null;
-  mpSubSuspendedRazon: string | null;
   suscripcionActiva: boolean;
 }
 
@@ -103,18 +93,6 @@ export function SubscriptionsTab() {
     }
     return true;
   });
-
-  function statusBadge(status: string | null, suspended: boolean) {
-    if (suspended) return <Badge className="bg-red-100 text-red-800">SUSPENDIDO</Badge>;
-    switch (status) {
-      case "authorized": return <Badge className="bg-emerald-100 text-emerald-800">AUTH</Badge>;
-      case "pending": return <Badge className="bg-amber-100 text-amber-800">PEND</Badge>;
-      case "paused": return <Badge className="bg-yellow-100 text-yellow-800">PAUSED</Badge>;
-      case "cancelled": return <Badge className="bg-gray-200 text-gray-800">CANCELLED</Badge>;
-      case "payment_failed": return <Badge className="bg-red-100 text-red-800">FAILED</Badge>;
-      default: return <Badge variant="outline">—</Badge>;
-    }
-  }
 
   function isPlanActive(sub: Subscription): boolean {
     if (!sub.planActivoHasta) return false;
@@ -192,23 +170,20 @@ export function SubscriptionsTab() {
           {filteredSubs.map(s => {
             const vencimiento = s.planActivoHasta ? new Date(s.planActivoHasta) : null;
             const diasRestantes = vencimiento ? Math.ceil((vencimiento.getTime() - Date.now()) / (1000 * 60 * 60 * 24)) : null;
-            const isSuspended = s.mpSubSuspended;
             const isExpired = s.plan !== "gratis" && (!vencimiento || vencimiento < new Date());
             return (
-              <Card key={s.id} className={isSuspended ? "border-red-300" : isExpired ? "border-amber-300" : ""}>
+              <Card key={s.id} className={isExpired ? "border-amber-300" : ""}>
                 <CardContent className="p-3">
                   <div className="flex items-start justify-between gap-3 flex-wrap">
                     <div className="min-w-[200px] flex-1">
                       <div className="flex items-center gap-2 mb-1">
                         <p className="font-medium text-sm">{s.nombre}</p>
-                        {statusBadge(s.mpSubStatus, isSuspended)}
+                        {isPlanActive(s) ? <Badge className="bg-emerald-100 text-emerald-800">ACTIVA</Badge> : isExpired ? <Badge className="bg-amber-100 text-amber-800">VENCIDA</Badge> : <Badge variant="outline">—</Badge>}
                         {s.plan && <Badge variant="outline" className="text-[10px] uppercase">{s.plan}</Badge>}
                       </div>
                       <p className="text-xs text-muted-foreground">{s.email}</p>
                       <div className="text-[11px] text-muted-foreground mt-1 space-y-0.5">
                         <p>📅 Plan: <strong className="uppercase">{s.plan}</strong>
-                          {s.mpSubCiclo && ` · ${s.mpSubCiclo}`}
-                          {s.mpSubAmount != null && ` · ${formatCLP(s.mpSubAmount)}`}
                         </p>
                         {vencimiento && (
                           <p>⏳ Vence: {vencimiento.toLocaleDateString("es-CL")}
@@ -216,15 +191,11 @@ export function SubscriptionsTab() {
                             {isExpired && <span className="text-red-600"> (vencido)</span>}
                           </p>
                         )}
-                        {s.mpSubSuspendedEn && (
-                          <p className="text-red-700">⏸ Suspendido: {new Date(s.mpSubSuspendedEn).toLocaleString("es-CL")}
-                            {s.mpSubSuspendedRazon && ` — ${s.mpSubSuspendedRazon}`}</p>
-                        )}
                       </div>
                     </div>
                     <div className="flex flex-wrap gap-1">
                       {/* Activar */}
-                      {!isPlanActive(s) && !isSuspended && (
+                      {!isPlanActive(s) && (
                         <Button
                           size="sm"
                           variant="outline"
@@ -237,7 +208,7 @@ export function SubscriptionsTab() {
                         </Button>
                       )}
                       {/* Suspender */}
-                      {!isSuspended && s.plan !== "gratis" && (
+                      {isPlanActive(s) && s.plan !== "gratis" && (
                         <Button
                           size="sm"
                           variant="outline"
@@ -250,7 +221,7 @@ export function SubscriptionsTab() {
                         </Button>
                       )}
                       {/* Reactivar */}
-                      {isSuspended && (
+                      {!isPlanActive(s) && s.plan !== "gratis" && (
                         <Button
                           size="sm"
                           variant="outline"
@@ -260,36 +231,6 @@ export function SubscriptionsTab() {
                         >
                           {actionLoading === `${s.id}_reactivate` ? <Loader2 className="h-3 w-3 animate-spin" /> : <Play className="h-3 w-3 mr-1" />}
                           Reactivar
-                        </Button>
-                      )}
-                      {/* Pausar MP */}
-                      {s.mpSubPreapprovalId && s.mpSubStatus === "authorized" && !isSuspended && (
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          className="h-7 text-xs"
-                          disabled={actionLoading === `${s.id}_pause`}
-                          onClick={() => ejecutarAccion(s.id, "pause", "Pausado por superadmin")}
-                        >
-                          {actionLoading === `${s.id}_pause` ? <Loader2 className="h-3 w-3 animate-spin" /> : <Pause className="h-3 w-3 mr-1" />}
-                          Pausar MP
-                        </Button>
-                      )}
-                      {/* Cancelar MP */}
-                      {s.mpSubPreapprovalId && s.mpSubStatus !== "cancelled" && !isSuspended && (
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          className="h-7 text-xs text-red-700 border-red-300 hover:bg-red-50"
-                          disabled={actionLoading === `${s.id}_cancel`}
-                          onClick={() => {
-                            if (confirm("¿Cancelar la subscripción en MP? El plan seguirá activo hasta el vencimiento.")) {
-                              ejecutarAccion(s.id, "cancel", "Cancelado por superadmin");
-                            }
-                          }}
-                        >
-                          {actionLoading === `${s.id}_cancel` ? <Loader2 className="h-3 w-3 animate-spin" /> : <XCircle className="h-3 w-3 mr-1" />}
-                          Cancelar MP
                         </Button>
                       )}
                     </div>

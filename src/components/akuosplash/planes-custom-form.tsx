@@ -27,7 +27,6 @@ interface CustomPlan {
   comisionPct: number;
   vehiculosPermitidos: number;
   choferesPermitidos: number;
-  mpSplitMode: string;
   ciclosDisponibles: string[];
   feeManualFijo: number;
   feeManualPct: number;
@@ -45,7 +44,6 @@ const ALL_FEATURES: Array<{ key: string; label: string; description: string }> =
   { key: "equipo", label: "Choferes / equipo", description: "Gestión de choferes" },
   { key: "liquidacion", label: "Liquidación", description: "Pagos a transportista" },
   { key: "docUpload", label: "Subir documentos", description: "Factura manual" },
-  { key: "mpPropio", label: "MP para clientes propios", description: "MP propio" },
   { key: "wasabil", label: "Wasabil (SII)", description: "Facturación automática" },
   { key: "perfil", label: "Perfil", description: "Perfil del transportista" },
   { key: "subscripcion", label: "Tab subscripción", description: "Ver/mejorar plan" },
@@ -56,12 +54,6 @@ const CICLOS = [
   { id: "semanal", label: "Semanal" },
   { id: "mensual", label: "Mensual" },
   { id: "anual", label: "Anual" },
-];
-
-const MP_MODES = [
-  { id: "split", label: "Split (instantáneo)" },
-  { id: "10day", label: "Split 10 días" },
-  { id: "none", label: "Sin split" },
 ];
 
 const EMPTY_PLAN: CustomPlan = {
@@ -78,7 +70,6 @@ const EMPTY_PLAN: CustomPlan = {
   comisionPct: 15,
   vehiculosPermitidos: 1,
   choferesPermitidos: 1,
-  mpSplitMode: "split",
   ciclosDisponibles: ["mensual"],
   feeManualFijo: 3290,
   feeManualPct: 1.7,
@@ -93,7 +84,6 @@ const EMPTY_PLAN: CustomPlan = {
     equipo: false,
     liquidacion: false,
     docUpload: false,
-    mpPropio: false,
     wasabil: false,
     perfil: true,
     subscripcion: true,
@@ -166,7 +156,6 @@ export function PlanesCustomForm() {
         comisionPct: editing.comisionPct,
         vehiculosPermitidos: editing.vehiculosPermitidos,
         choferesPermitidos: editing.choferesPermitidos,
-        mpSplitMode: editing.mpSplitMode,
         ciclosDisponibles: editing.ciclosDisponibles,
         features: editing.features,
       };
@@ -419,19 +408,6 @@ export function PlanesCustomForm() {
                     disabled={saving}
                     className="h-8 text-sm"
                   />
-                </div>
-                <div>
-                  <Label className="text-xs">Modo MP</Label>
-                  <select
-                    value={editing.mpSplitMode}
-                    onChange={(e) => setEditing({ ...editing, mpSplitMode: e.target.value })}
-                    disabled={saving}
-                    className="h-8 w-full text-sm rounded-md border border-input px-2"
-                  >
-                    {MP_MODES.map(m => (
-                      <option key={m.id} value={m.id}>{m.label}</option>
-                    ))}
-                  </select>
                 </div>
               </div>
             </div>

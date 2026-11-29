@@ -17,7 +17,6 @@ interface Usuario {
   creadoEn: string; ultimoLoginEn: string | null;
   razonSocial?: string | null; patenteVehiculo?: string | null; tipoVehiculo?: string | null;
   areasCobertura?: string | null;
-  mpUserId?: string | null; mpAccessToken?: string | null;
   zonaId?: string | null;
   zona?: { id: string; nombre: string; precioPorLitro: number } | null;
   // Estado de aprobación granular (4 valores)
@@ -246,7 +245,6 @@ export function AkuosplashAdminUsuarios({ rol, titulo }: { rol: "transportista" 
                         )}
                         {u.banned && <Badge variant="outline" className="text-red-700 border-red-300 bg-red-50 text-[9px]">Bloqueado</Badge>}
                         {!u.activo && <Badge variant="outline" className="text-gray-500 text-[9px]">Inactivo</Badge>}
-                        {u.mpUserId && <Badge variant="outline" className="text-emerald-700 border-emerald-300 bg-emerald-50 text-[9px]">MP</Badge>}
                       </div>
                       <p className="text-xs text-gray-500 truncate mt-0.5">{u.email}</p>
                     </div>
@@ -302,7 +300,6 @@ export function AkuosplashAdminUsuarios({ rol, titulo }: { rol: "transportista" 
                         ) : (
                           <Badge variant="outline" className="text-amber-700 border-amber-300 bg-amber-50 text-[10px]">Perfil incompleto</Badge>
                         )}
-                        {u.mpUserId && <Badge variant="outline" className="text-emerald-700 border-emerald-300 bg-emerald-50 text-[10px]">MP conectado</Badge>}
                       </div>
                       {u.estadoAprobacionNota && (
                         <p className="text-[10px] text-gray-500 italic">Nota: {u.estadoAprobacionNota}</p>

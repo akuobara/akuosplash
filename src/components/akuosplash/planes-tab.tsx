@@ -8,11 +8,11 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 import {
-  Loader2, Save, Eye, Gift, Sparkles, Crown, RotateCcw, Zap, Clock, XCircle, RefreshCw,
+  Loader2, Save, Eye, Gift, Sparkles, Crown, RotateCcw, RefreshCw,
 } from "lucide-react";
 import { toast } from "sonner";
 import { akuoGet, akuoPut, akuoApi } from "@/components/akuosplash/akuosplash-utils";
-import type { PlanConfig, PlanId, MpSplitMode } from "@/lib/akuosplash-plans";
+import type { PlanConfig, PlanId } from "@/lib/akuosplash-plans";
 import { useRouter } from "next/navigation";
 
 interface PlanesTabProps {
@@ -37,12 +37,6 @@ const CICLOS_OPTS: Array<{ id: string; label: string }> = [
   { id: "semanal", label: "Semanal" },
   { id: "mensual", label: "Mensual" },
   { id: "anual", label: "Anual" },
-];
-
-const MP_SPLIT_MODES: Array<{ id: MpSplitMode; label: string; description: string; icon: any; color: string }> = [
-  { id: "none", label: "Sin split", description: "La plataforma cobra y el transportista sube su factura (Plan Gratis)", icon: XCircle, color: "amber" },
-  { id: "10day", label: "Split 10 días", description: "MP libera los fondos al transportista 10 días después del pago (Plan Premium)", icon: Clock, color: "blue" },
-  { id: "instant", label: "Split instantáneo", description: "MP libera inmediatamente al transportista (Plan Pro)", icon: Zap, color: "violet" },
 ];
 
 export function PlanesTab({ previewOnly }: PlanesTabProps) {
@@ -164,7 +158,7 @@ export function PlanesTab({ previewOnly }: PlanesTabProps) {
   }
 
   async function restaurarDefaults() {
-    if (!confirm("¿Restaurar los 3 planes base a los valores de fábrica?\n\nEsto borrará todos los planes guardados en la DB y los recreará con:\n- Gratis: 15% comisión, Sin MP split\n- Premium: 12.5% comisión, $7.990/mes, Sin MP split\n- Pro: 8.5% comisión, $23.990/mes, Sin MP split\n\nLos planes custom que creaste también se borrarán. ¿Continuar?")) return;
+    if (!confirm("¿Restaurar los 3 planes base a los valores de fábrica?\n\nEsto borrará todos los planes guardados en la DB y los recreará con:\n- Gratis: 15% comisión\n- Premium: 12.5% comisión, $7.990/mes\n- Pro: 8.5% comisión, $23.990/mes\n\nLos planes custom que creaste también se borrarán. ¿Continuar?")) return;
     setResetting(true);
     try {
       const res = await fetch("/api/akuosplash/admin/planes-reset", {
@@ -218,8 +212,7 @@ export function PlanesTab({ previewOnly }: PlanesTabProps) {
                 <Sparkles className="h-4 w-4 text-primary" /> Configuración de planes
               </p>
               <p className="text-xs text-muted-foreground mt-1">
-                Ajustá comisión, modo de MP split, precios, límites y features visibles para cada plan.
-                El modo MP split determina qué cuenta de MercadoPago se usa al cobrar al cliente del marketplace.
+                Ajustá comisión, precios, límites y features visibles para cada plan.
               </p>
             </div>
             <div className="flex gap-2 flex-wrap">
@@ -248,7 +241,6 @@ export function PlanesTab({ previewOnly }: PlanesTabProps) {
         const Icon = planIcons[planId] || Sparkles;
         const color = planColors[planId] || "blue";
         const isExpanded = expandedPlan === planId;
-        const mpMode = MP_SPLIT_MODES.find(m => m.id === plan.mpSplitMode);
         return (
           <Card key={planId} className={`border-${color}-200`}>
             <CardHeader className="pb-2">
@@ -259,12 +251,6 @@ export function PlanesTab({ previewOnly }: PlanesTabProps) {
                 >
                   <Icon className={`h-4 w-4 text-${color}-600`} /> {plan.nombre}
                   <Badge variant="outline" className="ml-1 text-[10px]">{plan.comisionPct}% comisión</Badge>
-                  {mpMode && (
-                    <Badge variant="outline" className={`text-[10px] text-${mpMode.color}-700 border-${mpMode.color}-300`}>
-                      {mpMode.icon && <mpMode.icon className="h-2.5 w-2.5 mr-0.5" />}
-                      {mpMode.label}
-                    </Badge>
-                  )}
                   <span className="ml-1 text-xs">
                     {isExpanded ? "▼" : "▶"}
                   </span>
@@ -348,9 +334,9 @@ export function PlanesTab({ previewOnly }: PlanesTabProps) {
                   </div>
                 </div>
 
-                {/* Comisión + MP Split Mode */}
+                {/* Comisión */}
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2">Comisión y MercadoPago</p>
+                  <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2">Comisión</p>
                   <div className="space-y-2">
                     <div>
                       <Label className="text-xs">Comisión marketplace (%)</Label>
@@ -358,36 +344,6 @@ export function PlanesTab({ previewOnly }: PlanesTabProps) {
                         onChange={(e) => updatePlan(planId, { comisionPct: parseFloat(e.target.value) || 0 })}
                         className="h-8 text-sm" disabled={!!previewOnly} />
                       <p className="text-[10px] text-muted-foreground mt-0.5">% que la plataforma retiene de cada venta del marketplace.</p>
-                    </div>
-                    <div>
-                      <Label className="text-xs">Modo de MercadoPago (split)</Label>
-                      <div className="grid grid-cols-3 gap-1.5">
-                        {MP_SPLIT_MODES.map(m => {
-                          const isSelected = plan.mpSplitMode === m.id;
-                          return (
-                            <button
-                              key={m.id}
-                              type="button"
-                              onClick={() => updatePlan(planId, {
-                                mpSplitMode: m.id,
-                                pagoDiferadoDias: m.id === "10day" ? 10 : 0,
-                              })}
-                              disabled={!!previewOnly}
-                              className={`rounded-md border p-2 text-left transition ${
-                                isSelected ? `border-${m.color}-500 bg-${m.color}-50` : "border-gray-200 hover:bg-gray-50"
-                              }`}
-                            >
-                              <p className="text-xs font-medium flex items-center gap-1">
-                                <m.icon className={`h-3 w-3 text-${m.color}-600`} />
-                                {m.label}
-                              </p>
-                            </button>
-                          );
-                        })}
-                      </div>
-                      {mpMode && (
-                        <p className="text-[10px] text-muted-foreground mt-0.5">{mpMode.description}</p>
-                      )}
                     </div>
                   </div>
                 </div>

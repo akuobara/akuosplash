@@ -246,16 +246,6 @@ export default function PedirAguaPage() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "No se pudo crear el pedido");
 
-      // Si el método es tarjeta y viene initPoint, redirigir a MercadoPago
-      if (metodoPago === "tarjeta" && data.initPoint) {
-        toast.success("Pedido creado. Vas a ser redirigido a MercadoPago para pagar.");
-        // Pequeño delay para que el toast se vea
-        setTimeout(() => {
-          window.location.href = data.initPoint;
-        }, 800);
-        return;
-      }
-
       toast.success(data.mensaje || "Pedido creado");
       router.push("/cliente");
     } catch (e) {
@@ -476,7 +466,7 @@ export default function PedirAguaPage() {
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="font-medium text-sm flex items-center gap-1">
-                      <CreditCard className="h-3 w-3" /> Tarjeta (Webpay / MercadoPago)
+                      <CreditCard className="h-3 w-3" /> Tarjeta (Webpay)
                     </p>
                     <p className="text-xs text-muted-foreground">Pagás ahora con tarjeta. El pedido se confirma al aprobarse.</p>
                   </div>

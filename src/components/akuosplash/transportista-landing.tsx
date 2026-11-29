@@ -45,7 +45,6 @@ interface PlanInfo {
   pagoDiferadoDias: number;
   maxVehiculos: number;
   maxChoferes: number;
-  mpSplitMode: string;
   activa: boolean;
   color: string;
   bg: string;
@@ -76,7 +75,6 @@ const DEFAULT_PLANES: PlanInfo[] = [
     pagoDiferadoDias: 10,
     maxVehiculos: 1,
     maxChoferes: 1,
-    mpSplitMode: "split",
     activa: true,
     color: "amber",
     bg: "from-amber-50 to-orange-50",
@@ -104,7 +102,6 @@ const DEFAULT_PLANES: PlanInfo[] = [
     pagoDiferadoDias: 0,
     maxVehiculos: 1,
     maxChoferes: 1,
-    mpSplitMode: "split",
     activa: true,
     color: "blue",
     bg: "from-blue-50 to-sky-50",
@@ -132,7 +129,6 @@ const DEFAULT_PLANES: PlanInfo[] = [
     pagoDiferadoDias: 0,
     maxVehiculos: 5,
     maxChoferes: 5,
-    mpSplitMode: "split",
     activa: true,
     color: "violet",
     bg: "from-violet-50 to-purple-50",
@@ -248,8 +244,8 @@ const HERRAMIENTAS = [
 const PASOS = [
   {
     n: 1,
-    titulo: "Registrate y conectá tu MercadoPago",
-    desc: "Creás tu cuenta de transportista (gratis) y conectás tu cuenta de MercadoPago para el Split. Así podés recibir pagos del marketplace automáticamente.",
+    titulo: "Registrate",
+    desc: "Creás tu cuenta de transportista (gratis). Así podés gestionar tus clientes, vueltas y entregas, y recibir pedidos del marketplace cuando esté disponible.",
   },
   {
     n: 2,
@@ -286,7 +282,6 @@ function Check({ yes }: { yes: boolean }) {
 export function TransportistaLanding() {
   const [planes, setPlanes] = useState<PlanInfo[]>(DEFAULT_PLANES);
   const [feeManual, setFeeManual] = useState(DEFAULT_FEE_MANUAL);
-  const [mpSandbox, setMpSandbox] = useState(true);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -304,7 +299,6 @@ export function TransportistaLanding() {
               pagoDiferadoDias: p.pagoDiferadoDias ?? defaults.pagoDiferadoDias,
               maxVehiculos: p.maxVehiculos ?? defaults.maxVehiculos,
               maxChoferes: p.maxChoferes ?? defaults.maxChoferes,
-              mpSplitMode: p.mpSplitMode || defaults.mpSplitMode,
               activa: p.activa ?? defaults.activa,
               color: defaults.color,
               bg: defaults.bg,
@@ -335,7 +329,6 @@ export function TransportistaLanding() {
             pct: Number(d.feeManual.pct) || DEFAULT_FEE_MANUAL.pct,
           });
         }
-        if (typeof d?.mpSandbox === "boolean") setMpSandbox(d.mpSandbox);
       })
       .catch(() => {})
       .finally(() => setLoading(false));
@@ -359,15 +352,15 @@ export function TransportistaLanding() {
   const FAQS = [
     {
       q: "¿Qué herramientas tengo en cada plan?",
-      a: "Plan Gratis: Dashboard, Entregas y Perfil. Plan Premium: suma Pedidos, Gastos, Clientes, Recurrentes e Historial. Plan Pro: suma Camiones, Liquidación y Equipo. MercadoPago Split* estará disponible en los 3 planes junto con el marketplace. *Solo si conectás tu cuenta de MP desde tu perfil.",
+      a: "Plan Gratis: Dashboard, Entregas y Perfil. Plan Premium: suma Pedidos, Gastos, Clientes, Recurrentes e Historial. Plan Pro: suma Camiones, Liquidación y Equipo.",
     },
     {
       q: "¿Qué es el marketplace de AkuoSplash?",
       a: "Es una red de clientes que piden agua a domicilio a través de AkuoSplash. Cuando un cliente hace un pedido en tu zona, el pedido entra al módulo del marketplace (sección propia dentro del panel, conectada a las herramientas de productividad — no aparece en la pestaña Pedidos, que es para tus clientes propios). Vos decidís si lo tomás. Si lo tomás, lo entregás y cobrás tu porcentaje del valor del pedido. El marketplace estará disponible próximamente y puede no estar disponible en todas las zonas al inicio.",
     },
     {
-      q: "¿Necesito MercadoPago para usar la app?",
-      a: `MercadoPago Split* es lo que usa AkuoSplash para dividir automáticamente los pagos del marketplace entre la comisión y tu porcentaje. Estará disponible junto con el marketplace. Conectás tu cuenta de MercadoPago una sola vez desde tu perfil. El tiempo de pago (inmediato o diferido) lo decidís vos en la configuración de tu cuenta de MercadoPago — no depende del plan. *Solo si conectás tu cuenta de MercadoPago. Las herramientas de productividad funcionan sin MercadoPago (podés operar con tus clientes propios sin MP).`,
+      q: "¿Necesito algo especial para usar la app?",
+      a: `No. Las herramientas de productividad funcionan sin requisitos adicionales y podés operar con tus clientes propios desde el día uno. El marketplace estará disponible próximamente como una fuente adicional de pedidos cuando haya clientes en tu zona.`,
     },
     {
       q: "¿Tengo que subir documentos tributarios?",
@@ -378,7 +371,7 @@ export function TransportistaLanding() {
       a: `Sí. Necesitás al menos un camión o vehículo con capacidad para llevar agua. Plan Gratis y Premium: ${limitesTxt(planGratis)}. Plan Pro: ${limitesTxt(planPro)}. La gestión de camiones (pestaña Camiones) solo está disponible en el plan Pro.`,
     },
     {
-      q: "¿Hay algún fee si no uso MercadoPago Split?",
+      q: "¿Hay algún fee?",
       a: `Sí. Si retirás dinero de forma manual en vez de recibir el pago automático, se aplica un fee de ${feeManualTxt}. Es el mismo fee para los 3 planes.`,
     },
     {
@@ -391,7 +384,7 @@ export function TransportistaLanding() {
     },
     {
       q: "¿Qué comisión cobra AkuoSplash por cada venta del marketplace?",
-      a: `Depende del plan: ${comisionesTxt}. Vos recibís el resto automáticamente vía MercadoPago Split* (cuando esté disponible junto con el marketplace). La comisión cubre desarrollo, soporte y adquisición de clientes del marketplace. *Solo si conectás tu cuenta de MP desde tu perfil.`,
+      a: `Depende del plan: ${comisionesTxt}. Vos recibís el resto. La comisión cubre desarrollo, soporte y adquisición de clientes del marketplace.`,
     },
     {
       q: "¿AkuoSplash reporta al SII o es una herramienta contable?",
@@ -437,9 +430,8 @@ export function TransportistaLanding() {
                 El panel completo para tu negocio de reparto de agua
               </h1>
               <p className="mt-4 text-lg text-blue-800/80">
-                Gestioná camiones, vueltas, entregas, gastos, clientes, liquidación y equipo en una sola app. <strong className="text-blue-900">+ Marketplace de AkuoSplash próximamente</strong> con clientes que piden agua en tu zona, MercadoPago Split* para que cobres automático.
+                Gestioná camiones, vueltas, entregas, gastos, clientes, liquidación y equipo en una sola app. <strong className="text-blue-900">+ Marketplace de AkuoSplash próximamente</strong> con clientes que piden agua en tu zona.
               </p>
-              <p className="mt-2 text-xs text-blue-700/60">* MercadoPago Split estará disponible junto con el marketplace. Solo funciona si conectás tu cuenta de MercadoPago desde tu perfil.</p>
               <div className="mt-6 flex flex-col gap-3 sm:flex-row">
                 <Link href="/akuosplash?view=register-transportista">
                   <Button size="lg" className="w-full bg-blue-600 text-white hover:bg-blue-700 sm:w-auto">
@@ -457,7 +449,6 @@ export function TransportistaLanding() {
                 <span className="flex items-center gap-1"><CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" /> 11 herramientas de productividad</span>
                 <span className="flex items-center gap-1"><Clock className="h-3.5 w-3.5 text-blue-500" /> Marketplace próximamente</span>
               </div>
-              <p className="mt-1 text-[10px] text-blue-700/50">* Solo si conectás tu cuenta de MercadoPago desde tu perfil.</p>
             </div>
             <div className="relative">
               <div className="absolute -top-6 -right-6 h-32 w-32 rounded-full bg-cyan-200/60 blur-2xl" />
@@ -590,9 +581,8 @@ export function TransportistaLanding() {
               </div>
               <h2 className="text-3xl font-extrabold sm:text-4xl">+ Marketplace de AkuoSplash</h2>
               <p className="mt-4 text-blue-200/80">
-                AkuoSplash está armando una red de clientes que piden agua a domicilio. Cuando esté disponible y haya clientes en tu zona, los pedidos entrarán al <strong className="text-white">módulo del marketplace</strong> (sección propia dentro del panel, conectada a las herramientas de productividad). Vos decidís si los tomás. Si los tomás, los entregás y cobrás tu porcentaje del valor del pedido vía MercadoPago Split*.
+                AkuoSplash está armando una red de clientes que piden agua a domicilio. Cuando esté disponible y haya clientes en tu zona, los pedidos entrarán al <strong className="text-white">módulo del marketplace</strong> (sección propia dentro del panel, conectada a las herramientas de productividad). Vos decidís si los tomás. Si los tomás, los entregás y cobrás tu porcentaje del valor del pedido.
               </p>
-              <p className="mt-2 text-xs text-blue-300/60">* MercadoPago Split funciona solo si conectás tu cuenta de MercadoPago desde tu perfil. Estará disponible junto con el marketplace.</p>
               <ul className="mt-6 space-y-3 text-sm">
                 <li className="flex items-start gap-2">
                   <CheckCircle2 className="mt-0.5 h-5 w-5 flex-shrink-0 text-cyan-400" />
@@ -605,10 +595,6 @@ export function TransportistaLanding() {
                 <li className="flex items-start gap-2">
                   <CheckCircle2 className="mt-0.5 h-5 w-5 flex-shrink-0 text-cyan-400" />
                   <span className="text-blue-100"><strong className="text-white">Comisión variable según plan.</strong> {comisionesTxt}. Vos recibís el resto.</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <CheckCircle2 className="mt-0.5 h-5 w-5 flex-shrink-0 text-cyan-400" />
-                  <span className="text-blue-100"><strong className="text-white">MercadoPago Split automático*.</strong> El pago se divide entre la comisión y tu porcentaje en cada venta.</span>
                 </li>
               </ul>
               <p className="mt-6 text-xs text-blue-300/70">
@@ -720,11 +706,6 @@ export function TransportistaLanding() {
                     <p className="text-xs text-blue-700/70">({p.comisionPct}% comisión AkuoSplash)</p>
                   </div>
                   <div className="rounded-lg bg-white/70 p-3">
-                    <p className="text-xs font-medium text-blue-700">MercadoPago Split* <span className="text-amber-700">(próximamente)</span></p>
-                    <p className="text-sm text-blue-900">Pago decidido en tu cuenta MP</p>
-                    <p className="text-[10px] text-blue-700/60">* Disponible junto con el marketplace. Solo si conectás tu cuenta de MP.</p>
-                  </div>
-                  <div className="rounded-lg bg-white/70 p-3">
                     <p className="text-xs font-medium text-blue-700">Vehículos y choferes</p>
                     <p className="text-sm text-blue-900">
                       Hasta {p.maxVehiculos} vehículo{p.maxVehiculos > 1 ? "s" : ""} · {p.maxChoferes} chofer{p.maxChoferes > 1 ? "es" : ""}
@@ -780,10 +761,10 @@ export function TransportistaLanding() {
             ))}
           </div>
           <p className="mt-6 text-center text-xs text-blue-700/60">
-            Los planes se cobran por mes y podés cancelar cuando quieras. MercadoPago Split* estará disponible en los 3 planes junto con el marketplace.
+            Los planes se cobran por mes y podés cancelar cuando quieras.
           </p>
           <p className="mt-1 text-center text-[10px] text-blue-700/50">
-            * Solo si conectás tu cuenta de MercadoPago desde tu perfil. AkuoSplash no es una herramienta contable. Las ventas del marketplace se reportan al SII (es la ley); las ventas a tus clientes propios no se reportan — vos sos responsable de declararlas.
+            AkuoSplash no es una herramienta contable. Las ventas del marketplace se reportan al SII (es la ley); las ventas a tus clientes propios no se reportan — vos sos responsable de declararlas.
           </p>
         </div>
       </section>
@@ -871,9 +852,9 @@ export function TransportistaLanding() {
           <Droplets className="mx-auto h-12 w-12 text-cyan-200" />
           <h2 className="mt-4 text-3xl font-extrabold sm:text-4xl">Empezá a usar tu panel hoy</h2>
           <p className="mt-3 text-blue-100">
-            Registro 100% online. Empezá gratis con el panel básico de productividad. MercadoPago Split* estará disponible junto con el marketplace. Subí a Premium o Pro cuando quieras más herramientas.
+            Registro 100% online. Empezá gratis con el panel básico de productividad. Subí a Premium o Pro cuando quieras más herramientas.
           </p>
-          <p className="mt-2 text-xs text-blue-200/70">* Solo si conectás tu cuenta de MercadoPago desde tu perfil. AkuoSplash no es una herramienta contable. Las ventas del marketplace se reportan al SII (es la ley); las ventas a tus clientes propios no se reportan — vos sos responsable de declararlas.</p>
+          <p className="mt-2 text-xs text-blue-200/70">AkuoSplash no es una herramienta contable. Las ventas del marketplace se reportan al SII (es la ley); las ventas a tus clientes propios no se reportan — vos sos responsable de declararlas.</p>
           <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <Link href="/akuosplash?view=register-transportista">
               <Button size="lg" className="w-full bg-white text-blue-700 hover:bg-blue-50 sm:w-auto">

@@ -9,7 +9,7 @@ import { Droplets, LogOut, ArrowLeft, CheckCircle2, Loader2 } from "lucide-react
 import Link from "next/link";
 import { toast } from "sonner";
 import { formatCurrency } from "@/lib/helpers";
-import { apiGet, apiPost } from "@/lib/api-client";
+import { apiGet } from "@/lib/api-client";
 
 interface Plan {
   id: string;
@@ -50,9 +50,7 @@ export default function SuscripcionPage() {
   async function pagar(planId: string) {
     setPagando(planId);
     try {
-      const res = await apiPost<{ initPoint: string; sandboxInitPoint: string }>("/api/admin/suscripcion/pagar", { planId });
-      // Redirigir a MercadoPago
-      window.location.href = res.initPoint || res.sandboxInitPoint;
+      toast.info("Pronto: pago disponible");
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "No se pudo crear el pago");
     } finally {
@@ -133,7 +131,7 @@ export default function SuscripcionPage() {
                       {pagando === p.id ? (
                         <><Loader2 className="mr-1 h-4 w-4 animate-spin" /> Procesando…</>
                       ) : (
-                        <>Pagar con MercadoPago</>
+                        <>Pagar</>
                       )}
                     </Button>
                   )}
@@ -144,7 +142,7 @@ export default function SuscripcionPage() {
         </div>
 
         <p className="text-xs text-center text-muted-foreground">
-          El pago se procesa por MercadoPago. Tu plan se activa automáticamente al confirmarse el pago.
+          Tu plan se activa automáticamente al confirmarse el pago.
         </p>
       </main>
     </div>
