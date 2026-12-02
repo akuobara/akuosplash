@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { akuosplashDb } from "@/lib/akuosplash-db";
 import { commitTransaction } from "@/lib/akuosplash-transbank";
+import { enviarConfirmacionPago } from "@/lib/akuosplash-email";
 
 // GET /api/akuosplash/subscription/transbank/return
 // Transbank redirige acá después de que el usuario paga o cancela.
@@ -88,6 +89,23 @@ export async function GET(req: NextRequest) {
           transbankAuthorizationCode: commit.authorization_code,
         },
       });
+
+      // Email de confirmación de pago (recibo). No bloquea el redirect si falla.
+      await enviarConfirmacionPago({
+        email: usuario.email,
+        nombre: usuario.nombre,
+        plan: planSolicitado,
+        ciclo,
+        monto: commit.amount,
+        hasta,
+        authorizationCode: commit.authorization_code,
+        buyOrder: commit.buy_order,
+        cardType: commit.card_detail?.card_type,
+        cardLast4: commit.card_detail?.card_number,
+        paymentTypeCode: commit.payment_type_code,
+        installments: commit.installments_number,
+        transactionDate: commit.transaction_date,
+      }).catch((e) => console.error("[email confirmación pago]", e));
 
       return NextResponse.redirect(
         new URL(`/akuosplash/transportista?tab=subscripcion&transbank=ok&plan=${planSolicitado}`, origin)

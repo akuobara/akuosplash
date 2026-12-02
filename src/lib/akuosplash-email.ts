@@ -1,0 +1,253 @@
+/**
+ * Email transaccional vía Resend.
+ * Docs: https://resend.com/docs
+ *
+ * Variables de entorno (en .env o el panel del host):
+ * - RESEND_API_KEY    → API key de Resend. Si no está, NO se envían emails (no rompe el flujo de pago).
+ * - RESEND_FROM_EMAIL → remitente verificado en Resend.
+ *   • Testing:   "onboarding@resend.dev" (default — solo envía al email dueño de la cuenta Resend).
+ *   • Producción: "AkuoSplash <noreply@akuosplash.cl>" (requiere dominio verificado en Resend).
+ */
+import { Resend } from "resend";
+
+let resendClient: Resend | null = null;
+
+function getResend(): Resend | null {
+  const apiKey = process.env.RESEND_API_KEY;
+  if (!apiKey) return null;
+  if (!resendClient) resendClient = new Resend(apiKey);
+  return resendClient;
+}
+
+/** True si hay API key configurada (para mostrar estado en el panel admin si hace falta). */
+export function emailConfigurado(): boolean {
+  return !!process.env.RESEND_API_KEY;
+}
+
+const NOMBRES_PLAN: Record<string, string> = {
+  free: "Gratis",
+  pro: "Pro",
+  premium: "Premium",
+  enterprise: "Enterprise",
+};
+
+function nombrePlan(slug: string): string {
+  return NOMBRES_PLAN[slug] || slug.charAt(0).toUpperCase() + slug.slice(1);
+}
+
+const TIPO_PAGO: Record<string, string> = {
+  VD: "Débito",
+  VC: "Crédito",
+  VP: "Prepaga",
+  SI: "Sin operación",
+};
+
+function tipoPago(code?: string): string {
+  if (!code) return "";
+  return TIPO_PAGO[code] || code;
+}
+
+/** Formatea pesos chilenos: 7990 → "$7.990" */
+function formatCLP(monto: number): string {
+  return "$" + Math.round(monto).toLocaleString("es-CL");
+}
+
+/** ISO/string → "02/12/2026 15:30" (o "02/12/2026" si no hay hora) */
+function formatFecha(input?: string | Date): string {
+  if (!input) return "—";
+  try {
+    const d = typeof input === "string" ? new Date(input) : input;
+    if (isNaN(d.getTime())) return String(input);
+    const dd = String(d.getDate()).padStart(2, "0");
+    const mm = String(d.getMonth() + 1).padStart(2, "0");
+    const yyyy = d.getFullYear();
+    const hh = String(d.getHours()).padStart(2, "0");
+    const min = String(d.getMinutes()).padStart(2, "0");
+    return `${dd}/${mm}/${yyyy} ${hh}:${min}`;
+  } catch {
+    return String(input);
+  }
+}
+
+/** Solo la fecha (sin hora) — para vencimientos de plan: "02/01/2027" */
+function formatFechaSolo(input?: string | Date): string {
+  if (!input) return "—";
+  try {
+    const d = typeof input === "string" ? new Date(input) : input;
+    if (isNaN(d.getTime())) return String(input);
+    const dd = String(d.getDate()).padStart(2, "0");
+    const mm = String(d.getMonth() + 1).padStart(2, "0");
+    const yyyy = d.getFullYear();
+    return `${dd}/${mm}/${yyyy}`;
+  } catch {
+    return String(input);
+  }
+}
+
+export interface DatosConfirmacionPago {
+  email: string;
+  nombre: string;
+  plan: string;            // slug (pro, premium, enterprise, free)
+  ciclo: string;           // "mensual" | "anual"
+  monto: number;           // CLP cobrado
+  hasta: Date;             // fecha hasta la que queda activo el plan
+  authorizationCode?: string | null;
+  buyOrder?: string;
+  cardType?: string;       // Visa, MasterCard, AmericanExpress, ...
+  cardLast4?: string;      // últimos 4 dígitos
+  paymentTypeCode?: string; // VD, VC, VP
+  installments?: number;   // 0 = sin cuotas
+  transactionDate?: string;
+}
+
+/**
+ * Envía el email de confirmación de pago a la dirección del usuario.
+ * Devuelve true si se envió, false si falló o no había API key.
+ * NUNCA lanza — el llamador puede ignorar el retorno sin riesgo de romper el flujo.
+ */
+export async function enviarConfirmacionPago(datos: DatosConfirmacionPago): Promise<boolean> {
+  const resend = getResend();
+  if (!resend) {
+    console.warn("[email] RESEND_API_KEY no configurada — se omite email de confirmación de pago.");
+    return false;
+  }
+  const from = process.env.RESEND_FROM_EMAIL || "onboarding@resend.dev";
+
+  const plan = nombrePlan(datos.plan);
+  const cicloLabel = datos.ciclo === "anual" ? "Anual" : "Mensual";
+  const cuotasLabel =
+    datos.installments && datos.installments > 0
+      ? `En ${datos.installments} cuota${datos.installments > 1 ? "s" : ""} sin interés`
+      : "Pago en una sola cuota";
+
+  try {
+    const { error } = await resend.emails.send({
+      from,
+      to: datos.email,
+      subject: `Pago confirmado — Plan ${plan} ${cicloLabel} activado`,
+      html: templateConfirmacionPago({
+        datos,
+        plan,
+        cicloLabel,
+        cuotasLabel,
+      }),
+    });
+    if (error) {
+      console.error("[email confirmación] error Resend:", error);
+      return false;
+    }
+    console.log(`[email] confirmación de pago enviada a ${datos.email} (orden ${datos.buyOrder})`);
+    return true;
+  } catch (e) {
+    console.error("[email confirmación] excepción:", e);
+    return false;
+  }
+}
+
+/** Template HTML inline-styled para máxima compatibilidad con clientes de email. */
+export function templateConfirmacionPago(args: {
+  datos: DatosConfirmacionPago;
+  plan: string;
+  cicloLabel: string;
+  cuotasLabel: string;
+}): string {
+  const { datos, plan, cicloLabel, cuotasLabel } = args;
+  const tarjeta =
+    datos.cardType || datos.cardLast4
+      ? `${datos.cardType || "Tarjeta"}${datos.cardLast4 ? ` ····${datos.cardLast4}` : ""}${
+          datos.paymentTypeCode ? ` (${tipoPago(datos.paymentTypeCode)})` : ""
+        }`
+      : "—";
+
+  const fila = (label: string, valor: string) => `
+    <tr>
+      <td style="padding:10px 0;font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#64748b;border-bottom:1px solid #f1f5f9;width:55%;">${label}</td>
+      <td style="padding:10px 0;font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#0f172a;font-weight:600;text-align:right;border-bottom:1px solid #f1f5f9;">${valor}</td>
+    </tr>`;
+
+  return `<!DOCTYPE html>
+<html lang="es">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
+<body style="margin:0;padding:0;background:#f8fafc;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f8fafc;padding:24px 0;">
+    <tr><td align="center">
+      <table role="presentation" width="560" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:12px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.08);">
+
+        <!-- Header -->
+        <tr>
+          <td style="background:#0ea5e9;padding:28px 32px;text-align:center;">
+            <div style="font-family:Arial,Helvetica,sans-serif;font-size:22px;font-weight:700;color:#ffffff;letter-spacing:-0.3px;">AkuoSplash</div>
+            <div style="font-family:Arial,Helvetica,sans-serif;font-size:12px;color:#e0f2fe;margin-top:4px;">Agua a domicilio en Chile</div>
+          </td>
+        </tr>
+
+        <!-- Cuerpo -->
+        <tr>
+          <td style="padding:32px;">
+            <div style="font-family:Arial,Helvetica,sans-serif;font-size:26px;font-weight:700;color:#0f172a;margin:0 0 8px;">¡Pago confirmado! ✅</div>
+            <p style="font-family:Arial,Helvetica,sans-serif;font-size:15px;color:#475569;line-height:1.6;margin:0 0 24px;">
+              Hola <strong style="color:#0f172a;">${escapeHtml(datos.nombre)}</strong>, recibimos tu pago y tu plan ya está activo.
+              Aquí tienes el comprobante de la transacción.
+            </p>
+
+            <!-- Resumen del plan -->
+            <div style="background:#ecfeff;border:1px solid #cffafe;border-radius:8px;padding:18px 20px;margin:0 0 24px;">
+              <div style="font-family:Arial,Helvetica,sans-serif;font-size:13px;color:#0e7490;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px;">Plan activado</div>
+              <div style="font-family:Arial,Helvetica,sans-serif;font-size:20px;font-weight:700;color:#0f172a;">Plan ${escapeHtml(plan)} · ${escapeHtml(cicloLabel)}</div>
+              <div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#475569;margin-top:4px;">
+                Válido hasta el <strong style="color:#0f172a;">${formatFechaSolo(datos.hasta)}</strong>
+              </div>
+            </div>
+
+            <!-- Tabla recibo -->
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 8px;">
+              ${fila("Plan", escapeHtml(plan) + " (" + escapeHtml(cicloLabel) + ")")}
+              ${fila("Monto pagado", `<span style="font-size:16px;color:#0ea5e9;">${formatCLP(datos.monto)}</span>`)}
+              ${fila("Fecha del pago", formatFecha(datos.transactionDate))}
+              ${fila("Válido hasta", formatFechaSolo(datos.hasta))}
+              ${fila("Tarjeta", escapeHtml(tarjeta))}
+              ${fila("Cuotas", escapeHtml(cuotasLabel))}
+              ${fila("Código de autorización", escapeHtml(datos.authorizationCode || "—"))}
+              ${fila("Orden de compra", escapeHtml(datos.buyOrder || "—"))}
+            </table>
+
+            <p style="font-family:Arial,Helvetica,sans-serif;font-size:13px;color:#64748b;line-height:1.6;margin:24px 0 0;">
+              Guarda este correo como comprobante. Si vas a usarlo para tu contabilidad,
+              el monto y la fecha de arriba corresponden al pago procesado por Transbank Webpay.
+            </p>
+
+            <!-- CTA -->
+            <div style="text-align:center;margin:28px 0 8px;">
+              <a href="https://akuosplash.cl/akuosplash/transportista?tab=subscripcion"
+                 style="display:inline-block;background:#0ea5e9;color:#ffffff;font-family:Arial,Helvetica,sans-serif;font-size:14px;font-weight:600;text-decoration:none;padding:12px 28px;border-radius:8px;">
+                Ver mi suscripción
+              </a>
+            </div>
+          </td>
+        </tr>
+
+        <!-- Footer -->
+        <tr>
+          <td style="background:#f8fafc;padding:20px 32px;border-top:1px solid #f1f5f9;">
+            <p style="font-family:Arial,Helvetica,sans-serif;font-size:12px;color:#94a3b8;line-height:1.5;margin:0;text-align:center;">
+              Este email se envió automáticamente tras confirmarse tu pago en AkuoSplash.<br>
+              AkuoSplash es una marca de Akuologistic SpA · akuosplash.cl
+            </p>
+          </td>
+        </tr>
+
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>`;
+}
+
+function escapeHtml(s: string): string {
+  return s
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
