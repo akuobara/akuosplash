@@ -251,3 +251,91 @@ function escapeHtml(s: string): string {
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#39;");
 }
+
+/**
+ * Email de invitación para que un chofer complete su registro.
+ * Devuelve true si se envió al chofer, false si no había API key o el remitente
+ * es el de testing (onboarding@resend.dev, que solo entrega al dueño de la cuenta).
+ * En ese caso el llamador debe devolver el link para compartir manualmente.
+ */
+export async function enviarInvitacionChofer(args: {
+  email: string;
+  nombreTransportista: string;
+  link: string;
+}): Promise<boolean> {
+  const resend = getResend();
+  if (!resend) {
+    console.warn("[email] RESEND_API_KEY no configurada — se omite email de invitación chofer.");
+    return false;
+  }
+  const from = process.env.RESEND_FROM_EMAIL || "onboarding@resend.dev";
+  // El sender de testing solo entrega al dueño de la cuenta Resend, no al chofer.
+  if (from === "onboarding@resend.dev") {
+    console.warn("[email] RESEND_FROM_EMAIL es el de testing (onboarding@resend.dev) — no llegará al chofer. Devolver link manual.");
+    return false;
+  }
+  try {
+    const { error } = await resend.emails.send({
+      from,
+      to: args.email,
+      subject: `${args.nombreTransportista} te invitó a ser chofer en AkuoSplash`,
+      html: templateInvitacionChofer(args),
+    });
+    if (error) {
+      console.error("[email invitación chofer] error Resend:", error);
+      return false;
+    }
+    console.log(`[email] invitación chofer enviada a ${args.email}`);
+    return true;
+  } catch (e) {
+    console.error("[email invitación chofer] excepción:", e);
+    return false;
+  }
+}
+
+function templateInvitacionChofer(args: {
+  email: string;
+  nombreTransportista: string;
+  link: string;
+}): string {
+  return `<!DOCTYPE html>
+<html lang="es">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
+<body style="margin:0;padding:0;background:#f8fafc;font-family:Arial,Helvetica,sans-serif;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f8fafc;padding:24px 0;">
+    <tr><td align="center">
+      <table role="presentation" width="560" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:12px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.08);">
+        <tr>
+          <td style="background:#0ea5e9;padding:28px 32px;text-align:center;">
+            <div style="font-size:22px;font-weight:700;color:#ffffff;">AkuoSplash</div>
+            <div style="font-size:12px;color:#e0f2fe;margin-top:4px;">Agua a domicilio en Chile</div>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:32px;">
+            <div style="font-size:24px;font-weight:700;color:#0f172a;margin:0 0 8px;">¡${escapeHtml(args.nombreTransportista)} te invita! 🚚</div>
+            <p style="font-size:15px;color:#475569;line-height:1.6;margin:0 0 24px;">
+              <strong style="color:#0f172a;">${escapeHtml(args.nombreTransportista)}</strong> te invitó a ser chofer en AkuoSplash.
+              Para aceptar y crear tu cuenta, hacé clic en el botón:
+            </p>
+            <div style="text-align:center;margin:28px 0;">
+              <a href="${escapeHtml(args.link)}" style="display:inline-block;background:#0ea5e9;color:#ffffff;font-size:14px;font-weight:600;text-decoration:none;padding:12px 28px;border-radius:8px;">Aceptar invitación y registrarme</a>
+            </div>
+            <p style="font-size:13px;color:#64748b;line-height:1.6;margin:24px 0 0;">
+              El link expira en 7 días. Si no esperabas esta invitación, ignorá este correo.
+            </p>
+          </td>
+        </tr>
+        <tr>
+          <td style="background:#f8fafc;padding:20px 32px;border-top:1px solid #f1f5f9;">
+            <p style="font-size:12px;color:#94a3b8;line-height:1.5;margin:0;text-align:center;">
+              AkuoSplash es una marca de Akuologistic SpA · akuosplash.cl
+            </p>
+          </td>
+        </tr>
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>`;
+}

@@ -77,6 +77,7 @@ export function EquipoTab({ refreshKey, onRefresh }: EquipoTabProps) {
   const [soltarClientes, setSoltarClientes] = useState(false);
   const [soltarReemplazo, setSoltarReemplazo] = useState("");
   const [soltandoSaving, setSoltandoSaving] = useState(false);
+  const [invitacionResult, setInvitacionResult] = useState<{ email: string; link: string; emailEnviado: boolean } | null>(null);
 
   // Campos del formulario
   const [nombre, setNombre] = useState("");
@@ -129,8 +130,8 @@ export function EquipoTab({ refreshKey, onRefresh }: EquipoTabProps) {
 
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
-    if (!nombre.trim() || !email.trim()) {
-      toast.error("Nombre y email son obligatorios");
+    if (!email.trim()) {
+      toast.error("Email obligatorio");
       return;
     }
     // Contraseña opcional: si no se proporciona, el backend busca si el usuario ya existe
@@ -159,8 +160,14 @@ export function EquipoTab({ refreshKey, onRefresh }: EquipoTabProps) {
         await apiPatch(`/api/akuosplash/usuarios/${editando.id}`, payload);
         toast.success("Chofer actualizado");
       } else {
-        await apiPost("/api/akuosplash/usuarios", payload);
-        toast.success("Chofer creado");
+        const res = await apiPost<{ ok: boolean; modo: string; email?: string; link?: string; emailEnviado?: boolean; usuario?: { id: string; nombre: string; email: string } }>("/api/akuosplash/usuarios", payload);
+        if (res.modo === "vinculado") {
+          toast.success(`Chofer vinculado — ${res.usuario?.email ?? ""} ya tenía cuenta`);
+        } else if (res.modo === "creado") {
+          toast.success("Chofer creado");
+        } else if (res.modo === "invitacion") {
+          setInvitacionResult({ email: res.email ?? "", link: res.link ?? "", emailEnviado: !!res.emailEnviado });
+        }
       }
       setFormOpen(false);
       onRefresh();
@@ -366,18 +373,17 @@ export function EquipoTab({ refreshKey, onRefresh }: EquipoTabProps) {
             <DialogDescription>
               {editando
                 ? "Actualiza los datos del chofer. Deja la contraseña vacía para no cambiarla."
-                : "Crea una cuenta de chofer. El chofer podrá iniciar sesión con email y contraseña."}
+                : "Si el chofer ya tiene cuenta, se vincula. Si no, dejá la contraseña vacía y se le enviará un link para que se registre solo."}
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={handleSave} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="choferNombre">Nombre completo *</Label>
+              <Label htmlFor="choferNombre">Nombre completo (opcional si invitás por link)</Label>
               <Input
                 id="choferNombre"
                 value={nombre}
                 onChange={(e) => setNombre(e.target.value)}
                 placeholder="Ej. Juan Pérez"
-                required
               />
             </div>
             <div className="space-y-2">
@@ -393,7 +399,7 @@ export function EquipoTab({ refreshKey, onRefresh }: EquipoTabProps) {
             </div>
             <div className="space-y-2">
               <Label htmlFor="choferPassword">
-                Contraseña {editando && "(dejar vacío para no cambiar)"} — dejar vacío si el chofer ya tiene cuenta
+                Contraseña {editando && "(dejar vacío para no cambiar)"} — dejar vacío para invitar por link
               </Label>
               <Input
                 id="choferPassword"
@@ -589,6 +595,40 @@ export function EquipoTab({ refreshKey, onRefresh }: EquipoTabProps) {
             >
               {soltandoSaving ? "Soltando…" : "Soltar pedidos"}
             </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Resultado de invitación: link para compartir con el chofer */}
+      <Dialog open={!!invitacionResult} onOpenChange={(o) => !o && setInvitacionResult(null)}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Invitación para chofer</DialogTitle>
+            <DialogDescription>
+              {invitacionResult?.emailEnviado
+                ? `Le enviamos un email a ${invitacionResult?.email} con el link de registro. También podés compartilo manualmente:`
+                : `No se pudo enviar el email a ${invitacionResult?.email} (falta configurar el remitente en Resend). Compartí este link con el chofer por WhatsApp o el medio que prefieras:`}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-3">
+            <div className="rounded-md border border-border bg-muted/30 p-3 text-xs break-all max-h-24 overflow-y-auto">
+              {invitacionResult?.link}
+            </div>
+            <Button
+              className="w-full"
+              onClick={() => {
+                if (invitacionResult?.link) {
+                  navigator.clipboard?.writeText(invitacionResult.link)
+                    .then(() => toast.success("Link copiado"))
+                    .catch(() => toast.error("No se pudo copiar"));
+                }
+              }}
+            >
+              Copiar link
+            </Button>
+          </div>
+          <DialogFooter>
+            <Button onClick={() => setInvitacionResult(null)}>Listo</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

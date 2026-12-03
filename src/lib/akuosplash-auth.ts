@@ -26,6 +26,42 @@ export async function akuoVerifyToken(token: string): Promise<AkuoSession | null
   try { const { payload } = await jwtVerify(token, await getKey()); return { userId: payload.userId as string, rol: payload.rol as string, nombre: payload.nombre as string, exp: payload.exp as number }; } catch { return null; }
 }
 
+// --- Token de invitación para choferes (válido 7 días) ---
+// El transportista invita por email; el chofer completa su registro con este token.
+export interface AkuoInvitacionChofer {
+  transportistaId: string;
+  transportistaNombre: string;
+  email: string;
+  exp: number;
+}
+
+export async function akuoSignInvitacionChofer(p: {
+  transportistaId: string;
+  transportistaNombre: string;
+  email: string;
+}) {
+  return await new SignJWT({ ...p, tipo: "invitacion_chofer" })
+    .setProtectedHeader({ alg: "HS256" })
+    .setIssuedAt()
+    .setExpirationTime("7d")
+    .sign(await getKey());
+}
+
+export async function akuoVerifyInvitacionChofer(token: string): Promise<AkuoInvitacionChofer | null> {
+  try {
+    const { payload } = await jwtVerify(token, await getKey());
+    if (payload.tipo !== "invitacion_chofer") return null;
+    return {
+      transportistaId: payload.transportistaId as string,
+      transportistaNombre: payload.transportistaNombre as string,
+      email: payload.email as string,
+      exp: payload.exp as number,
+    };
+  } catch {
+    return null;
+  }
+}
+
 export async function akuoGetSession() {
   const c = await cookies(); const t = c.get(COOKIE)?.value; if (!t) return null; return akuoVerifyToken(t);
 }
