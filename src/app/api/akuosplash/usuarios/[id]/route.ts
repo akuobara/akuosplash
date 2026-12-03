@@ -24,6 +24,17 @@ export async function DELETE(req: NextRequest, { params }: { params: Promise<{ i
   if (user.rol !== "transportista" && user.rol !== "superadmin") return NextResponse.json({ error: "Solo transportistas" }, { status: 403 });
   const { id } = await params;
   if (id === user.id) return NextResponse.json({ error: "No podés eliminarte a vos mismo" }, { status: 400 });
+  // Desasignar de todos los camiones + desactivar (soft delete). Así desaparece del equipo.
+  const { createClient } = await import("@libsql/client");
+  const client = createClient({
+    url: process.env.AKUOSPLASH_DATABASE_URL || process.env.DATABASE_URL || "",
+    authToken: process.env.DATABASE_AUTH_TOKEN,
+  });
+  try {
+    await client.execute({ sql: "DELETE FROM AkuoVehiculoChofer WHERE choferId = ?", args: [id] });
+  } catch (e) {
+    console.error("[delete chofer] unassign:", e);
+  }
   await akuosplashDb.akuoUsuario.update({ where: { id }, data: { activo: false } }).catch(() => {});
   return NextResponse.json({ ok: true });
 }

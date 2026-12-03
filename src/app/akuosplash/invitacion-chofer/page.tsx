@@ -38,7 +38,7 @@ function InvitacionForm() {
         telefono: telefono.trim() || null,
       });
       toast.success("¡Cuenta creada! Redirigiendo…");
-      router.push("/akuosplash/transportista");
+      router.push("/akuosplash/chofer");
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "No se pudo completar el registro");
     } finally {

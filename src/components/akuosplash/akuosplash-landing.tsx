@@ -66,6 +66,7 @@ export function AkuosplashLanding() {
       if (d.user) {
         if (d.user.rol === "transportista") router.push("/akuosplash/transportista");
         else if (d.user.rol === "superadmin") router.push("/akuosplash/superadmin");
+        else if (d.user.rol === "chofer") router.push("/akuosplash/chofer");
         else router.push("/akuosplash/cliente");
       }
     }).catch(() => {
@@ -94,6 +95,7 @@ export function AkuosplashLanding() {
   function redirectByRole(u: AkuoUser) {
     if (u.rol === "transportista") router.push("/akuosplash/transportista");
     else if (u.rol === "superadmin") router.push("/akuosplash/superadmin");
+    else if (u.rol === "chofer") router.push("/akuosplash/chofer");
     else router.push("/akuosplash/cliente");
   }
 

@@ -397,19 +397,18 @@ export function EquipoTab({ refreshKey, onRefresh }: EquipoTabProps) {
                 required
               />
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="choferPassword">
-                Contraseña {editando && "(dejar vacío para no cambiar)"} — dejar vacío para invitar por link
-              </Label>
-              <Input
-                id="choferPassword"
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••"
-                required={false}
-              />
-            </div>
+            {editando && (
+              <div className="space-y-2">
+                <Label htmlFor="choferPassword">Contraseña (dejar vacío para no cambiar)</Label>
+                <Input
+                  id="choferPassword"
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="••••••"
+                />
+              </div>
+            )}
             <div className="space-y-2">
               <Label htmlFor="choferTelefono">Teléfono (opcional)</Label>
               <Input

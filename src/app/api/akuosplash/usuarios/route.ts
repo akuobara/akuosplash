@@ -25,7 +25,7 @@ export async function GET() {
     const r = await client.execute({
       sql: `SELECT id, email, nombre, telefono, rol, activo, creadoEn, licenciaConducirUrl
             FROM AkuoUsuario
-            WHERE id = ? OR rol = 'chofer'
+            WHERE id = ? OR (rol = 'chofer' AND activo = 1)
             ORDER BY CASE WHEN id = ? THEN 0 ELSE 1 END, nombre`,
       args: [user.id, user.id],
     });
