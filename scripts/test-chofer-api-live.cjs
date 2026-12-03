@@ -48,7 +48,7 @@ async function getRenderEnvs() {
 
   // Llamar a las APIs con la cookie de sesión
   const cookie = `akuosplash_session=${token}`;
-  for (const path of ["/api/akuosplash/auth/me", "/api/akuosplash/chofer/data", "/api/akuosplash/vueltas/activa", "/api/akuosplash/vehiculos"]) {
+  for (const path of ["/api/akuosplash/auth/me", "/api/akuosplash/auth/me?perfil=true", "/api/akuosplash/chofer/data", "/api/akuosplash/vueltas/activa", "/api/akuosplash/vehiculos", "/api/akuosplash/clientes", "/api/akuosplash/configuracion", "/api/akuosplash/reportes/resumen?period=hoy", "/api/akuosplash/vueltas?cerradas=true&limit=5"]) {
     const res = await fetch(BASE + path, { headers: { Cookie: cookie }, redirect: "manual" });
     const text = (await res.text()).slice(0, 600);
     console.log(`\n→ GET ${path}: HTTP ${res.status}`);
