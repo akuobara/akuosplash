@@ -306,6 +306,20 @@ export async function ensureAkuoConfigColumns() {
       console.warn("[auto-migrate create]", sql.substring(0, 60), e?.message);
     }
   }
+  // Backfill: choferes existentes sin transportistaId → derivar del camión asignado.
+  // (choferes creados antes de que existiera la columna transportistaId, para que no
+  // desaparezcan del equipo del transportista que los invito)
+  try {
+    await akuosplashDb.$executeRawUnsafe(
+      `UPDATE AkuoUsuario SET transportistaId = (
+        SELECT v.transportistaId FROM AkuoVehiculoChofer vc
+        JOIN AkuoVehiculo v ON vc.vehiculoId = v.id
+        WHERE vc.choferId = AkuoUsuario.id LIMIT 1
+      ) WHERE rol = 'chofer' AND transportistaId IS NULL`,
+    );
+  } catch (e: any) {
+    console.warn("[auto-migrate backfill choferes]", e?.message);
+  }
 }
 
 // Migración automática: sobreescribe los 3 planes base con los defaults correctos
