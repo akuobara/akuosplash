@@ -27,6 +27,7 @@ import { CuentaDialog } from "@/components/akuosplash/cuenta-dialog";
 import { HistorialVueltasTab } from "@/components/akuosplash/historial-vueltas-tab";
 import { PerfilTransportista } from "@/components/akuosplash/akuosplash-transportista";
 import { PerfilGratis } from "@/components/akuosplash/perfil-gratis";
+import { ConfiguracionTab } from "@/components/akuosplash/configuracion-tab";
 import { SubscripcionTab } from "@/components/akuosplash/subscripcion-tab";
 import { BasicPanel } from "@/components/akuosplash/basic-panel";
 import { LegalFooter } from "@/components/akuosplash/legal-footer";
@@ -339,11 +340,29 @@ function TransportistaPage() {
           {allowedTabs.includes("perfil") && (
             <TabsContent value="perfil" className="mt-4">
               <ErrorBoundary>
-                {useBasicPanel ? (
-                  <PerfilGratis user={user} onUpdated={refresh} />
-                ) : (
-                  <PerfilTransportista user={user} onUpdated={refresh} />
-                )}
+                {/* Igual que Aljibe: "Mi perfil" + "Ajustes" (ConfiguracionTab completo) */}
+                <Tabs defaultValue="miperfil">
+                  <TabsList className="mb-4">
+                    <TabsTrigger value="miperfil">👤 Mi perfil</TabsTrigger>
+                    <TabsTrigger value="ajustes">⚙️ Ajustes</TabsTrigger>
+                  </TabsList>
+                  <TabsContent value="miperfil">
+                    {useBasicPanel ? (
+                      <PerfilGratis user={user} onUpdated={refresh} />
+                    ) : (
+                      <PerfilTransportista user={user} onUpdated={refresh} />
+                    )}
+                  </TabsContent>
+                  <TabsContent value="ajustes">
+                    <ConfiguracionTab
+                      config={config}
+                      onConfigChange={(c) => setConfig(c)}
+                      refreshKey={refreshKey}
+                      onRefresh={refresh}
+                      onCamionesChange={(cs) => setCamiones(cs as Camion[])}
+                    />
+                  </TabsContent>
+                </Tabs>
               </ErrorBoundary>
             </TabsContent>
           )}

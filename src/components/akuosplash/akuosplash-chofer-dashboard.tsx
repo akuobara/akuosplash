@@ -102,12 +102,14 @@ function formatDate(d: string | Date): string {
   return date.toLocaleDateString("es-CL", { day: "2-digit", month: "short" });
 }
 
-export function AkuosplashChoferDashboard({ user, onLogout, onGoToPerfil, onGoToMensajes, pedidosPendientes = [] }: {
+export function AkuosplashChoferDashboard({ user, onLogout, onGoToPerfil, onGoToMensajes, pedidosPendientes = [], embedded = false }: {
   user: { id: string; nombre: string; email: string | null; rol: string; plan: string };
-  onLogout: () => void;
+  onLogout?: () => void;
   onGoToPerfil?: () => void;
   onGoToMensajes?: () => void;
   pedidosPendientes?: any[];
+  /** true → se renderiza dentro de una página con tabs propia (sin header ni fondo). */
+  embedded?: boolean;
 }) {
   const router = useRouter();
   const [period, setPeriod] = useState("hoy");
@@ -183,8 +185,9 @@ export function AkuosplashChoferDashboard({ user, onLogout, onGoToPerfil, onGoTo
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className={embedded ? "" : "min-h-screen bg-gray-50"}>
       {/* Header */}
+      {!embedded && (
       <header className="sticky top-0 z-40 bg-white/80 backdrop-blur-lg border-b border-gray-100">
         <div className="mx-auto max-w-6xl px-4 py-3 flex items-center justify-between sm:px-6">
           <button onClick={() => router.push("/akuosplash")} className="flex items-center gap-2">
@@ -209,15 +212,16 @@ export function AkuosplashChoferDashboard({ user, onLogout, onGoToPerfil, onGoTo
           </div>
         </div>
       </header>
+      )}
 
       {/* Banner superadmin */}
-      {user.rol === "superadmin" && (
+      {!embedded && user.rol === "superadmin" && (
         <Link href="/akuosplash/superadmin" className="block bg-violet-600 text-white text-xs py-1.5 text-center font-medium hover:bg-violet-700 transition">
           Estás viendo como repartidor (modo superadmin) — Tocá para volver al panel de administración
         </Link>
       )}
 
-      <main className="mx-auto max-w-6xl space-y-5 px-4 py-6 sm:px-6">
+      <main className={embedded ? "space-y-5" : "mx-auto max-w-6xl space-y-5 px-4 py-6 sm:px-6"}>
         {/* Encabezado con selector de período + acciones */}
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
