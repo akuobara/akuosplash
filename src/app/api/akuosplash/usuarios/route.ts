@@ -2,17 +2,41 @@ import { NextRequest, NextResponse } from "next/server";
 import { akuosplashDb } from "@/lib/akuosplash-db";
 import { akuoGetCurrentUser, akuoNotificar, akuoSignInvitacionChofer } from "@/lib/akuosplash-auth";
 import { enviarInvitacionChofer } from "@/lib/akuosplash-email";
+import { ensureAkuoConfigColumns } from "@/lib/akuosplash-plans";
 import bcrypt from "bcryptjs";
 
-// GET /api/akuosplash/usuarios — equipo del transportista: el dueño + los choferes.
-// Los choferes (rol=chofer) se listan para poder asignarlos a camiones desde la pestaña Camiones.
-// El dueño aparece primero con role "dueno".
+// Setea transportistaId + licencia via raw SQL (columnas agregadas por auto-migración,
+// Prisma no las conoce hasta que corra prisma generate — así es robusto sin depender de eso).
+async function setChoferExtras(
+  id: string,
+  transportistaId: string,
+  lic: { clase?: string | null; numero?: string | null; vencimiento?: string | null },
+) {
+  try {
+    const { createClient } = await import("@libsql/client");
+    const client = createClient({
+      url: process.env.AKUOSPLASH_DATABASE_URL || process.env.DATABASE_URL || "",
+      authToken: process.env.DATABASE_AUTH_TOKEN,
+    });
+    await client.execute({
+      sql: "UPDATE AkuoUsuario SET transportistaId = ?, licenciaClase = ?, licenciaNumero = ?, licenciaVencimiento = ? WHERE id = ?",
+      args: [transportistaId, lic.clase || null, lic.numero || null, lic.vencimiento || null, id],
+    });
+  } catch (e) {
+    console.error("[chofer extras] transportistaId/licencia:", e);
+  }
+}
+
+// GET /api/akuosplash/usuarios — equipo del transportista: el dueño + SUS choferes.
+// SCOPE: un chofer invitado por el transportista X solo aparece para X (transportistaId).
+// Los choferes (rol=chofer) se listan para poder asignarlos a camiones desde Camiones.
 export async function GET() {
   const user = await akuoGetCurrentUser();
   if (!user) return NextResponse.json({ error: "No autorizado" }, { status: 401 });
   if (user.rol !== "transportista" && user.rol !== "superadmin") {
     return NextResponse.json({ error: "Solo transportistas" }, { status: 403 });
   }
+  await ensureAkuoConfigColumns();
 
   const { createClient } = await import("@libsql/client");
   const client = createClient({
@@ -21,13 +45,14 @@ export async function GET() {
   });
 
   try {
-    // Dueño + todos los choferes (rol=chofer), dueño primero.
+    // Dueño + choferes del transportista (rol=chofer, activos, transportistaId = dueño).
     const r = await client.execute({
-      sql: `SELECT id, email, nombre, telefono, rol, activo, creadoEn, licenciaConducirUrl
+      sql: `SELECT id, email, nombre, telefono, rol, activo, creadoEn, licenciaConducirUrl,
+                   licenciaClase, licenciaNumero, licenciaVencimiento, transportistaId, aprobado
             FROM AkuoUsuario
-            WHERE id = ? OR (rol = 'chofer' AND activo = 1)
+            WHERE id = ? OR (rol = 'chofer' AND activo = 1 AND transportistaId = ?)
             ORDER BY CASE WHEN id = ? THEN 0 ELSE 1 END, nombre`,
-      args: [user.id, user.id],
+      args: [user.id, user.id, user.id],
     });
     const usuarios = r.rows.map((row: any) => ({
       id: row.id,
@@ -36,9 +61,13 @@ export async function GET() {
       telefono: row.telefono,
       role: row.id === user.id ? "dueno" : "chofer",
       activo: !!Number(row.activo),
+      aprobado: !!Number(row.aprobado),
       creadoEn: row.creadoEn,
       licenciaFotoUrl: row.licenciaConducirUrl ?? null,
-      transportistaId: null,
+      licenciaClase: row.licenciaClase ?? null,
+      licenciaNumero: row.licenciaNumero ?? null,
+      licenciaVencimiento: row.licenciaVencimiento ?? null,
+      transportistaId: row.transportistaId ?? null,
     }));
     return NextResponse.json({ usuarios });
   } catch (e: any) {
@@ -46,24 +75,31 @@ export async function GET() {
   }
 }
 
-// POST /api/akuosplash/usuarios — agregar un chofer al equipo.
-//  - Si el email ya existe: lo vincula como chofer (rol=chofer, activo). NO falla por email duplicado.
-//  - Si no existe y llega password: crea el chofer con esa contraseña.
+// POST /api/akuosplash/usuarios — agregar un chofer al equipo del transportista.
+//  - Si el email ya existe: lo vincula como chofer (rol=chofer, transportistaId=dueño, aprobado=false pendiente).
+//  - Si no existe y llega password: crea el chofer con esa contraseña (aprobado=false pendiente).
 //  - Si no existe y sin password: envía un email con un link para que el chofer se registre solo.
+// aprobado=false = pendiente de aprobación del marketplace (el superadmin verifica la licencia).
 export async function POST(req: NextRequest) {
   const user = await akuoGetCurrentUser();
   if (!user) return NextResponse.json({ error: "No autorizado" }, { status: 401 });
   if (user.rol !== "transportista" && user.rol !== "superadmin") {
     return NextResponse.json({ error: "Solo transportistas" }, { status: 403 });
   }
+  await ensureAkuoConfigColumns();
   const body = await req.json();
   if (!body.email?.trim()) {
     return NextResponse.json({ error: "Email obligatorio" }, { status: 400 });
   }
   const email = body.email.trim().toLowerCase();
   const nombre = body.nombre?.trim() || null;
+  const lic = {
+    clase: body.licenciaClase || null,
+    numero: body.licenciaNumero || null,
+    vencimiento: body.licenciaVencimiento || null,
+  };
 
-  // Caso 1: ¿ya existe el usuario? → vincular como chofer (no fallar por email duplicado).
+  // Caso 1: ¿ya existe el usuario? → vincular como chofer del transportista.
   const existente = await akuosplashDb.akuoUsuario.findUnique({ where: { email } });
   if (existente) {
     await akuosplashDb.akuoUsuario.update({
@@ -71,16 +107,18 @@ export async function POST(req: NextRequest) {
       data: {
         rol: "chofer",
         activo: true,
+        aprobado: false,
         ...(nombre ? { nombre } : {}),
         ...(body.telefono ? { telefono: body.telefono } : {}),
       },
     });
+    await setChoferExtras(existente.id, user.id, lic);
     await akuoNotificar(
       existente.id,
       "chofer_vinculado",
       "Fuiste agregado como chofer",
       `${user.nombre} te agregó como chofer. Iniciá sesión para empezar a conducir.`,
-      "/akuosplash/transportista",
+      "/akuosplash/chofer",
     );
     return NextResponse.json({
       ok: true,
@@ -89,7 +127,7 @@ export async function POST(req: NextRequest) {
     });
   }
 
-  // Caso 2: no existe + password → crear chofer directamente.
+  // Caso 2: no existe + password → crear chofer directamente (pendiente de aprobación).
   if (body.password && String(body.password).length >= 4) {
     const passwordHash = await bcrypt.hash(String(body.password), 10);
     const nuevo = await akuosplashDb.akuoUsuario.create({
@@ -99,18 +137,19 @@ export async function POST(req: NextRequest) {
         telefono: body.telefono || null,
         passwordHash,
         rol: "chofer",
-        aprobado: true,
+        aprobado: false,
         activo: true,
         plan: "free",
         vehiculosPermitidos: 1,
       },
     });
+    await setChoferExtras(nuevo.id, user.id, lic);
     await akuoNotificar(
       nuevo.id,
       "chofer_creado",
       "Cuenta de chofer creada",
       `${user.nombre} creó tu cuenta de chofer. Iniciá sesión con tu email y contraseña.`,
-      "/akuosplash/transportista",
+      "/akuosplash/chofer",
     );
     return NextResponse.json(
       { ok: true, modo: "creado", usuario: { id: nuevo.id, nombre: nuevo.nombre, email: nuevo.email } },

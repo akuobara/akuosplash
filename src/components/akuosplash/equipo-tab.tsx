@@ -409,6 +409,40 @@ export function EquipoTab({ refreshKey, onRefresh }: EquipoTabProps) {
                 />
               </div>
             )}
+            {editando && (
+              <div className="space-y-3 rounded-lg border border-border p-3 bg-muted/30">
+                <Label className="text-sm font-medium">Licencia de conducir (obligatoria para aprobar en el marketplace)</Label>
+                <div className="grid grid-cols-2 gap-2">
+                  <div className="space-y-1">
+                    <Label htmlFor="licClase" className="text-xs text-muted-foreground">Clase</Label>
+                    <Input id="licClase" value={licenciaClase} onChange={(e) => setLicenciaClase(e.target.value)} placeholder="A2, B, etc." />
+                  </div>
+                  <div className="space-y-1">
+                    <Label htmlFor="licNum" className="text-xs text-muted-foreground">Nº licencia</Label>
+                    <Input id="licNum" value={licenciaNumero} onChange={(e) => setLicenciaNumero(e.target.value)} placeholder="12345678" />
+                  </div>
+                </div>
+                <div className="space-y-1">
+                  <Label htmlFor="licVenc" className="text-xs text-muted-foreground">Vencimiento</Label>
+                  <Input id="licVenc" type="date" value={licenciaVenc} onChange={(e) => setLicenciaVenc(e.target.value)} />
+                </div>
+                <div className="space-y-1">
+                  <Label htmlFor="licFoto" className="text-xs text-muted-foreground">Foto de la licencia</Label>
+                  <Input id="licFoto" type="file" accept="image/*" onChange={async (e) => {
+                    const f = e.target.files?.[0];
+                    if (!f) return;
+                    try {
+                      const result = await uploadFile(f, { tipo: "licencia" });
+                      setLicenciaFoto(result.url);
+                      toast.success("Licencia subida");
+                    } catch {
+                      toast.error("No se pudo subir la licencia");
+                    }
+                  }} />
+                  {licenciaFoto && <img src={licenciaFoto} alt="licencia" className="mt-1 h-20 w-auto rounded border" />}
+                </div>
+              </div>
+            )}
             <div className="space-y-2">
               <Label htmlFor="choferTelefono">Teléfono (opcional)</Label>
               <Input

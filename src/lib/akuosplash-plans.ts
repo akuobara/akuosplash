@@ -245,6 +245,11 @@ export async function ensureAkuoConfigColumns() {
     "ALTER TABLE AkuoUsuario ADD COLUMN estadoAprobacionNota TEXT",
     "ALTER TABLE AkuoUsuario ADD COLUMN estadoAprobacionActualizadoEn DATETIME",
     "ALTER TABLE AkuoUsuario ADD COLUMN estadoAprobacionActualizadoPor TEXT",
+    // Scope de choferes: un chofer pertenece a un transportista + licencia (aprobación marketplace)
+    "ALTER TABLE AkuoUsuario ADD COLUMN transportistaId TEXT",
+    "ALTER TABLE AkuoUsuario ADD COLUMN licenciaClase TEXT",
+    "ALTER TABLE AkuoUsuario ADD COLUMN licenciaNumero TEXT",
+    "ALTER TABLE AkuoUsuario ADD COLUMN licenciaVencimiento TEXT",
   ];
   // Las tablas nuevas (AkuoCupon, AkuoUsuarioCupon) se crean con CREATE TABLE IF NOT EXISTS
   const createStatements = [

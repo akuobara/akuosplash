@@ -13,7 +13,27 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
   if (body.nombre !== undefined) data.nombre = body.nombre.trim();
   if (body.telefono !== undefined) data.telefono = body.telefono || null;
   if (body.activo !== undefined) data.activo = !!body.activo;
+  if (body.licenciaFotoUrl !== undefined) data.licenciaConducirUrl = body.licenciaFotoUrl || null;
   const actualizado = await akuosplashDb.akuoUsuario.update({ where: { id }, data });
+  // Guardar datos de licencia (columnas agregadas por auto-migración) via raw SQL.
+  if (body.licenciaClase !== undefined || body.licenciaNumero !== undefined || body.licenciaVencimiento !== undefined) {
+    try {
+      const { createClient } = await import("@libsql/client");
+      const licClient = createClient({
+        url: process.env.AKUOSPLASH_DATABASE_URL || process.env.DATABASE_URL || "",
+        authToken: process.env.DATABASE_AUTH_TOKEN,
+      });
+      const sets: string[] = [];
+      const args: any[] = [];
+      if (body.licenciaClase !== undefined) { sets.push("licenciaClase = ?"); args.push(body.licenciaClase || null); }
+      if (body.licenciaNumero !== undefined) { sets.push("licenciaNumero = ?"); args.push(body.licenciaNumero || null); }
+      if (body.licenciaVencimiento !== undefined) { sets.push("licenciaVencimiento = ?"); args.push(body.licenciaVencimiento || null); }
+      args.push(id);
+      await licClient.execute({ sql: `UPDATE AkuoUsuario SET ${sets.join(", ")} WHERE id = ?`, args });
+    } catch (e) {
+      console.error("[PATCH chofer] licencia:", e);
+    }
+  }
   return NextResponse.json({ ok: true, usuario: { id: actualizado.id, nombre: actualizado.nombre, email: actualizado.email, role: actualizado.rol, activo: actualizado.activo } });
 }
 

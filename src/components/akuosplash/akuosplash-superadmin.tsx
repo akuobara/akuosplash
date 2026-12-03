@@ -448,6 +448,7 @@ function UsuariosTab({ refreshKey, onRefresh }: { refreshKey: number; onRefresh:
             <SelectItem value="todos">Todos los roles</SelectItem>
             <SelectItem value="cliente">Clientes</SelectItem>
             <SelectItem value="transportista">Transportistas</SelectItem>
+            <SelectItem value="chofer">Choferes</SelectItem>
             <SelectItem value="superadmin">Superadmins</SelectItem>
           </SelectContent>
         </Select>
