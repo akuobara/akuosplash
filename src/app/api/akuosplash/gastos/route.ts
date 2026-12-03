@@ -1,15 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import { akuosplashDb } from "@/lib/akuosplash-db";
-import { akuoGetCurrentUser } from "@/lib/akuosplash-auth";
+import { akuoGetScope } from "@/lib/akuo-scope";
 import { getPeriodRange } from "@/lib/akuosplash-period";
 
-// GET /api/akuosplash/gastos?period=hoy — lista de gastos del transportista
+// GET /api/akuosplash/gastos?period=hoy — lista de gastos
+// (transportista: los suyos; chofer: los del transportista al que pertenece)
 export async function GET(req: NextRequest) {
-  const user = await akuoGetCurrentUser();
-  if (!user) return NextResponse.json({ error: "No autorizado" }, { status: 401 });
-  if (user.rol !== "transportista" && user.rol !== "superadmin") {
-    return NextResponse.json({ error: "Solo transportistas" }, { status: 403 });
-  }
+  const scope = await akuoGetScope();
+  if (!scope) return NextResponse.json({ error: "No autorizado" }, { status: 401 });
+  const tid = scope.transportistaId;
+  if (!tid) return NextResponse.json({ gastos: [] });
 
   const { searchParams } = new URL(req.url);
   const period = searchParams.get("period") || "hoy";
@@ -17,7 +17,7 @@ export async function GET(req: NextRequest) {
 
   const gastos = await akuosplashDb.akuoGasto.findMany({
     where: {
-      transportistaId: user.id,
+      transportistaId: tid,
       fecha: { gte: start, lte: end },
     },
     orderBy: { fecha: "desc" },
@@ -29,10 +29,11 @@ export async function GET(req: NextRequest) {
 
 // POST /api/akuosplash/gastos — crear nuevo gasto
 export async function POST(req: NextRequest) {
-  const user = await akuoGetCurrentUser();
-  if (!user) return NextResponse.json({ error: "No autorizado" }, { status: 401 });
-  if (user.rol !== "transportista" && user.rol !== "superadmin") {
-    return NextResponse.json({ error: "Solo transportistas" }, { status: 403 });
+  const scope = await akuoGetScope();
+  if (!scope) return NextResponse.json({ error: "No autorizado" }, { status: 401 });
+  const tid = scope.transportistaId;
+  if (!tid) {
+    return NextResponse.json({ error: "No tenés un transportista asignado. Pedile al administrador que te asigne un camión." }, { status: 400 });
   }
 
   const body = await req.json();
@@ -43,14 +44,14 @@ export async function POST(req: NextRequest) {
   let vueltaId: string | null = body.vueltaId || null;
   if (!vueltaId) {
     const vueltaActiva = await akuosplashDb.akuoVuelta.findFirst({
-      where: { transportistaId: user.id, activa: true, cerradaEn: null },
+      where: { transportistaId: tid, activa: true, cerradaEn: null },
     });
     if (vueltaActiva) vueltaId = vueltaActiva.id;
   }
 
   const gasto = await akuosplashDb.akuoGasto.create({
     data: {
-      transportistaId: user.id,
+      transportistaId: tid,
       tipo: body.tipo.trim(),
       monto: Number(body.monto),
       descripcion: body.descripcion || null,

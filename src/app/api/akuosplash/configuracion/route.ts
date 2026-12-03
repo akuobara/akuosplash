@@ -1,23 +1,40 @@
 import { NextRequest, NextResponse } from "next/server";
 import { akuosplashDb } from "@/lib/akuosplash-db";
+import { akuoGetScope } from "@/lib/akuo-scope";
 import { akuoGetCurrentUser } from "@/lib/akuosplash-auth";
 
-// GET /api/akuosplash/configuracion — devuelve la configuración del transportista
+// GET /api/akuosplash/configuracion — devuelve la configuración
+// (transportista: la suya; chofer: la del transportista al que pertenece)
 // En Aljibe cada admin tiene su propia Configuracion. En AkuoSplash, usamos
 // los campos del AkuoUsuario + defaults
 export async function GET() {
-  const user = await akuoGetCurrentUser();
-  if (!user) return NextResponse.json({ error: "No autorizado" }, { status: 401 });
-  if (user.rol !== "transportista" && user.rol !== "superadmin") {
-    return NextResponse.json({ error: "Solo transportistas" }, { status: 403 });
+  const scope = await akuoGetScope();
+  if (!scope) return NextResponse.json({ error: "No autorizado" }, { status: 401 });
+  const tid = scope.transportistaId;
+  if (!tid) return NextResponse.json({ configuracion: null });
+
+  // Para el chofer, leer los datos del transportista (nombre, capacidad)
+  let nombreDueno = scope.user.nombre;
+  let capacidadCamion = (scope.user as any).capacidadVehiculoKg || 5000;
+  if (scope.esChofer) {
+    try {
+      const dueno = await akuosplashDb.akuoUsuario.findUnique({
+        where: { id: tid },
+        select: { nombre: true, capacidadVehiculoKg: true },
+      });
+      if (dueno) {
+        nombreDueno = dueno.nombre;
+        capacidadCamion = (dueno as any).capacidadVehiculoKg || 5000;
+      }
+    } catch { /* defaults */ }
   }
 
   return NextResponse.json({
     configuracion: {
-      id: user.id,
-      nombreChofer: user.nombre,
-      nombreDueno: user.nombre, // el transportista es el dueño
-      capacidadCamion: (user as any).capacidadVehiculoKg || 5000,
+      id: tid,
+      nombreChofer: scope.user.nombre,
+      nombreDueno,
+      capacidadCamion,
       modoLiquidacion: "porcentaje",
       porcentajeComisionChofer: 50,
       porcentajeComisionDueno: 50,

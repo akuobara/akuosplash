@@ -1,17 +1,18 @@
 import { NextRequest, NextResponse } from "next/server";
 import { akuosplashDb } from "@/lib/akuosplash-db";
+import { akuoGetScope } from "@/lib/akuo-scope";
 import { akuoGetCurrentUser } from "@/lib/akuosplash-auth";
 
-// GET /api/akuosplash/clientes — lista de clientes del transportista
+// GET /api/akuosplash/clientes — lista de clientes
+// (transportista: los suyos; chofer: los del transportista al que pertenece — para el form de entrega)
 export async function GET() {
   try {
-    const user = await akuoGetCurrentUser();
-    if (!user) return NextResponse.json({ error: "No autorizado" }, { status: 401 });
-    if (user.rol !== "transportista" && user.rol !== "superadmin") {
-      return NextResponse.json({ error: "Solo transportistas" }, { status: 403 });
-    }
+    const scope = await akuoGetScope();
+    if (!scope) return NextResponse.json({ error: "No autorizado" }, { status: 401 });
+    const tid = scope.transportistaId;
+    if (!tid) return NextResponse.json({ clientes: [] });
     const clientes = await akuosplashDb.akuoCliente.findMany({
-      where: { transportistaId: user.id, activo: true },
+      where: { transportistaId: tid, activo: true },
       orderBy: { nombre: "asc" },
     });
     // Mapear campos para compatibilidad con el frontend de Aljibe

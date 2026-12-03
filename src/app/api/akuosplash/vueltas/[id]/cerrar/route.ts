@@ -1,19 +1,18 @@
 import { NextRequest, NextResponse } from "next/server";
 import { akuosplashDb } from "@/lib/akuosplash-db";
-import { akuoGetCurrentUser } from "@/lib/akuosplash-auth";
+import { akuoGetScope } from "@/lib/akuo-scope";
 
 // POST /api/akuosplash/vueltas/[id]/cerrar — cerrar vuelta activa
+// (transportista o chofer del mismo transportista)
 export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  const user = await akuoGetCurrentUser();
-  if (!user) return NextResponse.json({ error: "No autorizado" }, { status: 401 });
-  if (user.rol !== "transportista" && user.rol !== "superadmin") {
-    return NextResponse.json({ error: "Solo transportistas" }, { status: 403 });
-  }
+  const scope = await akuoGetScope();
+  if (!scope) return NextResponse.json({ error: "No autorizado" }, { status: 401 });
+  const tid = scope.transportistaId;
 
   const { id } = await params;
   const vuelta = await akuosplashDb.akuoVuelta.findUnique({ where: { id } });
   if (!vuelta) return NextResponse.json({ error: "Vuelta no encontrada" }, { status: 404 });
-  if (vuelta.transportistaId !== user.id) {
+  if (!tid || vuelta.transportistaId !== tid) {
     return NextResponse.json({ error: "No autorizado" }, { status: 403 });
   }
   if (vuelta.cerradaEn) {

@@ -1,22 +1,21 @@
 import { NextRequest, NextResponse } from "next/server";
 import { akuosplashDb } from "@/lib/akuosplash-db";
-import { akuoGetCurrentUser } from "@/lib/akuosplash-auth";
+import { akuoGetScope, akuoPrimerCamionAsignado } from "@/lib/akuo-scope";
 
 // GET /api/akuosplash/vueltas — lista de vueltas (con filtros: ?activa=true, ?cerradas=true, etc.)
 // POST /api/akuosplash/vueltas — iniciar nueva vuelta
 export async function GET(req: NextRequest) {
-  const user = await akuoGetCurrentUser();
-  if (!user) return NextResponse.json({ error: "No autorizado" }, { status: 401 });
-  if (user.rol !== "transportista" && user.rol !== "superadmin") {
-    return NextResponse.json({ error: "Solo transportistas" }, { status: 403 });
-  }
+  const scope = await akuoGetScope();
+  if (!scope) return NextResponse.json({ error: "No autorizado" }, { status: 401 });
+  const tid = scope.transportistaId;
+  if (!tid) return NextResponse.json({ vueltas: [] });
 
   const { searchParams } = new URL(req.url);
   const soloActivas = searchParams.get("activa") === "true";
   const soloCerradas = searchParams.get("cerradas") === "true";
   const limit = Number(searchParams.get("limit") || 20);
 
-  const where: any = { transportistaId: user.id };
+  const where: any = { transportistaId: tid };
   if (soloActivas) where.activa = true;
   if (soloCerradas) where.cerradaEn = { not: null };
 
@@ -61,25 +60,35 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
-  const user = await akuoGetCurrentUser();
-  if (!user) return NextResponse.json({ error: "No autorizado" }, { status: 401 });
-  if (user.rol !== "transportista" && user.rol !== "superadmin") {
-    return NextResponse.json({ error: "Solo transportistas" }, { status: 403 });
+  const scope = await akuoGetScope();
+  if (!scope) return NextResponse.json({ error: "No autorizado" }, { status: 401 });
+  const tid = scope.transportistaId;
+  if (!tid) {
+    return NextResponse.json({ error: "No tenés un transportista asignado. Pedile al administrador que te asigne un camión." }, { status: 400 });
   }
 
   const body = await req.json().catch(() => ({}));
 
+  // Chofer: si no eligió camión, usar el primero que tiene asignado
+  let vehiculoId = body.vehiculoId || null;
+  if (scope.esChofer && !vehiculoId) {
+    vehiculoId = akuoPrimerCamionAsignado(scope);
+    if (!vehiculoId) {
+      return NextResponse.json({ error: "No tenés un camión asignado. Pedile al administrador que te asigne uno." }, { status: 400 });
+    }
+  }
+
   // Verificar que no haya otra vuelta activa
   const activa = await akuosplashDb.akuoVuelta.findFirst({
-    where: { transportistaId: user.id, activa: true, cerradaEn: null },
+    where: { transportistaId: tid, activa: true, cerradaEn: null },
   });
   if (activa) {
-    return NextResponse.json({ error: "Ya tenés una vuelta activa. Cerrala antes de iniciar otra." }, { status: 400 });
+    return NextResponse.json({ error: "Ya hay una vuelta activa. Cerrala antes de iniciar otra." }, { status: 400 });
   }
 
   // Calcular siguiente número de vuelta
   const ultima = await akuosplashDb.akuoVuelta.findFirst({
-    where: { transportistaId: user.id },
+    where: { transportistaId: tid },
     orderBy: { numero: "desc" },
   });
   const numero = (ultima?.numero || 0) + 1;
@@ -87,8 +96,8 @@ export async function POST(req: NextRequest) {
   const vuelta = await akuosplashDb.akuoVuelta.create({
     data: {
       numero,
-      transportistaId: user.id,
-      vehiculoId: body.vehiculoId || null,
+      transportistaId: tid,
+      vehiculoId,
       nota: body.nota || null,
     },
   });

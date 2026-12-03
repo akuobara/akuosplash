@@ -1,12 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { akuosplashDb } from "@/lib/akuosplash-db";
-import { akuoGetCurrentUser } from "@/lib/akuosplash-auth";
+import { akuoGetScope } from "@/lib/akuo-scope";
 
 // GET /api/akuosplash/liquidacion/resumen-mensual?year=2026&month=10
 export async function GET(req: NextRequest) {
-  const user = await akuoGetCurrentUser();
-  if (!user) return NextResponse.json({ error: "No autorizado" }, { status: 401 });
-  if (user.rol !== "transportista" && user.rol !== "superadmin") return NextResponse.json({ error: "Solo transportistas" }, { status: 403 });
+  const scope = await akuoGetScope();
+  if (!scope) return NextResponse.json({ error: "No autorizado" }, { status: 401 });
+  const tid = scope.transportistaId;
+  if (!tid) return NextResponse.json({ entregas: [], gastos: [], vueltas: [], resumen: null });
   const { searchParams } = new URL(req.url);
   const year = Number(searchParams.get("year") || new Date().getFullYear());
   const month = Number(searchParams.get("month") || new Date().getMonth() + 1);
@@ -18,11 +19,11 @@ export async function GET(req: NextRequest) {
 
   const [entregas, gastos] = await Promise.all([
     akuosplashDb.akuoEntrega.findMany({
-      where: { transportistaId: user.id, creadoEn: { gte: inicio, lte: fin } },
+      where: { transportistaId: tid, creadoEn: { gte: inicio, lte: fin } },
       select: { litros: true, total: true, montoEfectivo: true, montoTransferencia: true },
     }),
     akuosplashDb.akuoGasto.findMany({
-      where: { transportistaId: user.id, fecha: { gte: inicio, lte: fin } },
+      where: { transportistaId: tid, fecha: { gte: inicio, lte: fin } },
       select: { monto: true, tipo: true },
     }),
   ]);

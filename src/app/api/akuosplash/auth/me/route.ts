@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { akuoGetCurrentUser } from "@/lib/akuosplash-auth";
+import { akuoGetScope } from "@/lib/akuo-scope";
 import { akuosplashDb } from "@/lib/akuosplash-db";
 import { getPlanActivo, getPlanConfigs, PLAN_ORDER, normalizePlanId } from "@/lib/akuosplash-plans";
 
@@ -13,19 +14,36 @@ export async function GET(req: Request) {
 
   if (withPerfil) {
     // Versión con datos completos del perfil (como Aljibe /api/auth/me?perfil=true)
-    const vehiculos = await akuosplashDb.akuoVehiculo.findMany({
-      where: { transportistaId: user.id, activo: true },
-      orderBy: { creadoEn: "desc" },
-    });
-    const totalEntregas = await akuosplashDb.akuoEntrega.count({ where: { transportistaId: user.id } });
-    const entregas = await akuosplashDb.akuoEntrega.findMany({
-      where: { transportistaId: user.id },
+    // Chofer: camiones ASIGNADOS + stats del transportista + contacto del dueño.
+    const scope = await akuoGetScope();
+    const tid = scope?.transportistaId || null;
+    const vehiculos = tid
+      ? await akuosplashDb.akuoVehiculo.findMany({
+          where: scope!.esChofer
+            ? { id: { in: scope!.camionesAsignadosIds }, activo: true }
+            : { transportistaId: tid, activo: true },
+          orderBy: { creadoEn: "desc" },
+        })
+      : [];
+    const totalEntregas = tid ? await akuosplashDb.akuoEntrega.count({ where: { transportistaId: tid } }) : 0;
+    const entregas = tid ? await akuosplashDb.akuoEntrega.findMany({
+      where: { transportistaId: tid },
       select: { litros: true, total: true, creadoEn: true },
-    });
+    }) : [];
     const totalLitros = entregas.reduce((s, e) => s + e.litros, 0);
     const inicioMes = new Date(); inicioMes.setDate(1); inicioMes.setHours(0, 0, 0, 0);
     const ventasMes = entregas.filter(e => new Date(e.creadoEn) >= inicioMes).reduce((s, e) => s + e.total, 0);
-    const totalVueltas = await akuosplashDb.akuoVuelta.count({ where: { transportistaId: user.id } });
+    const totalVueltas = tid ? await akuosplashDb.akuoVuelta.count({ where: { transportistaId: tid } }) : 0;
+
+    // Para el chofer: datos de contacto del transportista (dueño)
+    let dueno: { nombre: string; email: string; telefono: string | null } | null = null;
+    if (scope?.esChofer && tid) {
+      const d = await akuosplashDb.akuoUsuario.findUnique({
+        where: { id: tid },
+        select: { nombre: true, email: true, telefono: true },
+      });
+      dueno = d || null;
+    }
 
     return NextResponse.json({
       usuario: {
@@ -37,7 +55,7 @@ export async function GET(req: Request) {
         patente: v.patente, capacidad: v.capacidadLitros, activo: v.activo,
       })),
       stats: { totalEntregas, totalLitros, totalVueltas, ventasMes },
-      dueno: null,
+      dueno,
     });
   }
 

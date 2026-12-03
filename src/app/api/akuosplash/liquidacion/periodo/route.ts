@@ -1,14 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import { akuosplashDb } from "@/lib/akuosplash-db";
-import { akuoGetCurrentUser } from "@/lib/akuosplash-auth";
+import { akuoGetScope } from "@/lib/akuo-scope";
 
 // GET /api/akuosplash/liquidacion/periodo?offset=0
 // Devuelve datos de liquidación con la estructura que espera el LiquidacionTab de Aljibe:
 // { periodo: { label, cerrado }, resumen: { ... }, config: { ... } }
 export async function GET(req: NextRequest) {
-  const user = await akuoGetCurrentUser();
-  if (!user) return NextResponse.json({ error: "No autorizado" }, { status: 401 });
-  if (user.rol !== "transportista" && user.rol !== "superadmin") return NextResponse.json({ error: "Solo transportistas" }, { status: 403 });
+  const scope = await akuoGetScope();
+  if (!scope) return NextResponse.json({ error: "No autorizado" }, { status: 401 });
+  const tid = scope.transportistaId;
+  if (!tid) return NextResponse.json({ entregas: [], gastos: [], vueltas: [], resumen: null });
 
   const { searchParams } = new URL(req.url);
   const offset = Number(searchParams.get("offset") || 0);
@@ -21,15 +22,15 @@ export async function GET(req: NextRequest) {
 
   const [entregas, gastos, vueltas] = await Promise.all([
     akuosplashDb.akuoEntrega.findMany({
-      where: { transportistaId: user.id, creadoEn: { gte: inicio, lte: fin } },
+      where: { transportistaId: tid, creadoEn: { gte: inicio, lte: fin } },
       select: { litros: true, total: true, montoEfectivo: true, montoTransferencia: true, montoRecibido: true, estadoPago: true, descuento: true },
     }),
     akuosplashDb.akuoGasto.findMany({
-      where: { transportistaId: user.id, fecha: { gte: inicio, lte: fin } },
+      where: { transportistaId: tid, fecha: { gte: inicio, lte: fin } },
       select: { monto: true, tipo: true },
     }),
     akuosplashDb.akuoVuelta.findMany({
-      where: { transportistaId: user.id, iniciadaEn: { gte: inicio, lte: fin } },
+      where: { transportistaId: tid, iniciadaEn: { gte: inicio, lte: fin } },
       select: { id: true, numero: true, iniciadaEn: true, cerradaEn: true, validadaManualmente: true },
     }),
   ]);
@@ -52,6 +53,23 @@ export async function GET(req: NextRequest) {
   const gastosChofer = Math.round(totalGastos * porcentajeChofer / 100);
   const gastosDueno = totalGastos - gastosChofer;
   const saldoChofer = pagoChofer - gastosChofer;
+
+  // Config para el frontend: si es chofer, los datos del dueño son los del transportista
+  let nombreChoferCfg = scope.user.nombre;
+  let nombreDuenoCfg = scope.user.nombre;
+  let capacidadCfg = (scope.user as any).capacidadVehiculoKg || 5000;
+  if (scope.esChofer) {
+    try {
+      const d = await akuosplashDb.akuoUsuario.findUnique({
+        where: { id: tid },
+        select: { nombre: true, capacidadVehiculoKg: true },
+      });
+      if (d) {
+        nombreDuenoCfg = d.nombre;
+        capacidadCfg = (d as any).capacidadVehiculoKg || 5000;
+      }
+    } catch { /* defaults */ }
+  }
 
   return NextResponse.json({
     periodo: {
@@ -84,14 +102,14 @@ export async function GET(req: NextRequest) {
       cantidadVueltas: vueltas.length,
     },
     config: {
-      nombreChofer: user.nombre,
-      nombreDueno: user.nombre,
+      nombreChofer: nombreChoferCfg,
+      nombreDueno: nombreDuenoCfg,
       modoLiquidacion: "porcentaje",
       porcentajeComisionChofer: porcentajeChofer,
       porcentajeComisionDueno: 100 - porcentajeChofer,
       montoPorVueltaUnicoCliente: 0,
       montoPorVueltaMultiple: 0,
-      capacidadCamion: (user as any).capacidadVehiculoKg || 5000,
+      capacidadCamion: capacidadCfg,
       periodoLiquidacion: "mensual",
     },
     vueltas: vueltas.map(v => ({ id: v.id, numero: v.numero, iniciadaEn: v.iniciadaEn, cerradaEn: v.cerradaEn })),

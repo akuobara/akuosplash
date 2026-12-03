@@ -1,15 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import { akuosplashDb } from "@/lib/akuosplash-db";
-import { akuoGetCurrentUser } from "@/lib/akuosplash-auth";
+import { akuoGetScope } from "@/lib/akuo-scope";
 
 // PATCH /api/akuosplash/entregas/[id] — actualizar entrega
 export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  const user = await akuoGetCurrentUser();
-  if (!user) return NextResponse.json({ error: "No autorizado" }, { status: 401 });
-  if (user.rol !== "transportista" && user.rol !== "superadmin") return NextResponse.json({ error: "Solo transportistas" }, { status: 403 });
+  const scope = await akuoGetScope();
+  if (!scope) return NextResponse.json({ error: "No autorizado" }, { status: 401 });
+  const tid = scope.transportistaId;
   const { id } = await params;
   const entrega = await akuosplashDb.akuoEntrega.findUnique({ where: { id } });
-  if (!entrega || entrega.transportistaId !== user.id) return NextResponse.json({ error: "No encontrada" }, { status: 404 });
+  if (!entrega || !tid || entrega.transportistaId !== tid) return NextResponse.json({ error: "No encontrada" }, { status: 404 });
   const body = await req.json();
   const data: any = {};
   if (body.litros !== undefined) data.litros = Number(body.litros);
@@ -30,12 +30,12 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
 
 // DELETE /api/akuosplash/entregas/[id] — eliminar entrega
 export async function DELETE(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  const user = await akuoGetCurrentUser();
-  if (!user) return NextResponse.json({ error: "No autorizado" }, { status: 401 });
-  if (user.rol !== "transportista" && user.rol !== "superadmin") return NextResponse.json({ error: "Solo transportistas" }, { status: 403 });
+  const scope = await akuoGetScope();
+  if (!scope) return NextResponse.json({ error: "No autorizado" }, { status: 401 });
+  const tid = scope.transportistaId;
   const { id } = await params;
   const entrega = await akuosplashDb.akuoEntrega.findUnique({ where: { id } });
-  if (!entrega || entrega.transportistaId !== user.id) return NextResponse.json({ error: "No encontrada" }, { status: 404 });
+  if (!entrega || !tid || entrega.transportistaId !== tid) return NextResponse.json({ error: "No encontrada" }, { status: 404 });
   await akuosplashDb.akuoEntrega.delete({ where: { id } });
   return NextResponse.json({ ok: true });
 }

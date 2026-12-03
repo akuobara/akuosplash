@@ -1,16 +1,17 @@
 import { NextRequest, NextResponse } from "next/server";
 import { akuosplashDb } from "@/lib/akuosplash-db";
+import { akuoGetScope } from "@/lib/akuo-scope";
 import { akuoGetCurrentUser } from "@/lib/akuosplash-auth";
 
-// GET /api/akuosplash/vehiculos — lista de vehículos del transportista
+// GET /api/akuosplash/vehiculos — lista de vehículos
+// (transportista: los suyos; chofer: los del transportista al que pertenece — vista)
 export async function GET() {
-  const user = await akuoGetCurrentUser();
-  if (!user) return NextResponse.json({ error: "No autorizado" }, { status: 401 });
-  if (user.rol !== "transportista" && user.rol !== "superadmin") {
-    return NextResponse.json({ error: "Solo transportistas" }, { status: 403 });
-  }
+  const scope = await akuoGetScope();
+  if (!scope) return NextResponse.json({ error: "No autorizado" }, { status: 401 });
+  const tid = scope.transportistaId;
+  if (!tid) return NextResponse.json({ camiones: [] });
   const vehiculos = await akuosplashDb.akuoVehiculo.findMany({
-    where: { transportistaId: user.id },
+    where: { transportistaId: tid },
     orderBy: { creadoEn: "desc" },
   });
 
