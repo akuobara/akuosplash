@@ -88,17 +88,8 @@ export async function POST(req: NextRequest) {
   if (!body.patente?.trim()) return NextResponse.json({ error: "Patente obligatoria" }, { status: 400 });
   if (!body.capacidad || Number(body.capacidad) <= 0) return NextResponse.json({ error: "Capacidad obligatoria" }, { status: 400 });
 
-  // Las 4 fotos del vehículo NO son obligatorias para crear/usar el camión en la app.
-  // Se exigen solo al aprobar el vehículo para el marketplace (ver .../verificar).
-
-  // Validar documentos
-  const docsFaltantes: string[] = [];
-  if (!body.permisoCircUrl) docsFaltantes.push("Permiso de circulación");
-  if (!body.revisionTecUrl) docsFaltantes.push("Revisión técnica");
-  if (!body.seguroUrl) docsFaltantes.push("Seguro");
-  if (docsFaltantes.length > 0) {
-    return NextResponse.json({ error: `Faltan documentos: ${docsFaltantes.join(", ")}` }, { status: 400 });
-  }
+  // Las fotos del vehículo (4) y de los documentos NO son obligatorias para crear/usar
+  // el camión en la app. Se exigen solo al aprobar el vehículo para el marketplace (ver .../verificar).
 
   const vehiculo = await akuosplashDb.akuoVehiculo.create({
     data: {

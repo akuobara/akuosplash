@@ -320,6 +320,18 @@ export default function SuperadminPage() {
                 </CardContent>
               </Card>
             </Link>
+            <Link href="/akuosplash/superadmin/vehiculos" className="block mt-2">
+              <Card className="border-gray-100 hover:border-blue-200 hover:bg-blue-50/50 transition cursor-pointer">
+                <CardContent className="p-3 flex items-center gap-3">
+                  <div className="rounded-lg bg-blue-500/10 p-2"><Truck className="h-5 w-5 text-blue-600" /></div>
+                  <div className="flex-1">
+                    <p className="font-medium text-sm">Aprobar vehículos (marketplace)</p>
+                    <p className="text-xs text-gray-500">Revisar fotos y documentos · aprobar / bloquear</p>
+                  </div>
+                  <ChevronRight className="h-4 w-4 text-gray-400" />
+                </CardContent>
+              </Card>
+            </Link>
           </TabsContent>
 
           {/* === CLIENTES === */}
