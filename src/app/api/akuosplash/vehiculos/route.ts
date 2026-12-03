@@ -88,15 +88,11 @@ export async function POST(req: NextRequest) {
   if (!body.patente?.trim()) return NextResponse.json({ error: "Patente obligatoria" }, { status: 400 });
   if (!body.capacidad || Number(body.capacidad) <= 0) return NextResponse.json({ error: "Capacidad obligatoria" }, { status: 400 });
 
-  // Validar que tenga las 4 fotos del vehículo
-  const fotos = [body.fotoFrenteUrl, body.fotoAtrasUrl, body.fotoDerechaUrl, body.fotoIzquierdaUrl];
-  const fotosFaltantes = fotos.filter(f => !f).length;
-  if (fotosFaltantes > 0) {
-    return NextResponse.json({ error: `Faltan ${fotosFaltantes} foto(s) del vehículo. Se requieren: frente, atrás, derecha, izquierda.` }, { status: 400 });
-  }
+  // Las 4 fotos del vehículo NO son obligatorias para crear/usar el camión en la app.
+  // Se exigen solo al aprobar el vehículo para el marketplace (ver .../verificar).
 
   // Validar documentos
-  const docsFaltantes = [];
+  const docsFaltantes: string[] = [];
   if (!body.permisoCircUrl) docsFaltantes.push("Permiso de circulación");
   if (!body.revisionTecUrl) docsFaltantes.push("Revisión técnica");
   if (!body.seguroUrl) docsFaltantes.push("Seguro");

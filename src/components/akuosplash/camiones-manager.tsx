@@ -68,13 +68,18 @@ interface Camion {
   numeroMotor?: string | null;
   numeroChasis?: string | null;
   permisoCirculacionVencimiento?: string | null;
-  permisoCirculacionFotoUrl?: string | null;
+  permisoCircUrl?: string | null;
   revisionTecnicaVencimiento?: string | null;
-  revisionTecnicaFotoUrl?: string | null;
+  revisionTecUrl?: string | null;
   seguroVencimiento?: string | null;
-  seguroFotoUrl?: string | null;
+  seguroUrl?: string | null;
   seguroCompania?: string | null;
   seguroNumero?: string | null;
+  // 4 fotos del vehículo (para aprobación marketplace)
+  fotoFrenteUrl?: string | null;
+  fotoAtrasUrl?: string | null;
+  fotoDerechaUrl?: string | null;
+  fotoIzquierdaUrl?: string | null;
 }
 
 interface Usuario {
@@ -130,6 +135,11 @@ export function CamionesManager({ refreshKey, onRefresh, onCamionesChange, isDue
   const [permisoCircFoto, setPermisoCircFoto] = useState<string | null>(null);
   const [revisionTecFoto, setRevisionTecFoto] = useState<string | null>(null);
   const [seguroFoto, setSeguroFoto] = useState<string | null>(null);
+  // 4 fotos del vehículo (opcionales para crear; requeridas para aprobar en marketplace)
+  const [fotoFrente, setFotoFrente] = useState<string | null>(null);
+  const [fotoAtras, setFotoAtras] = useState<string | null>(null);
+  const [fotoDerecha, setFotoDerecha] = useState<string | null>(null);
+  const [fotoIzquierda, setFotoIzquierda] = useState<string | null>(null);
 
   // Choferes seleccionados para asignar
   const [choferesSeleccionados, setChoferesSeleccionados] = useState<Set<string>>(new Set());
@@ -162,6 +172,7 @@ export function CamionesManager({ refreshKey, onRefresh, onCamionesChange, isDue
     setMarca(""); setModelo(""); setAnio(""); setColor(""); setNumeroMotor(""); setNumeroChasis("");
     setPermisoCircVenc(""); setRevisionTecVenc(""); setSeguroVenc(""); setSeguroCompania(""); setSeguroNumero("");
     setPermisoCircFoto(null); setRevisionTecFoto(null); setSeguroFoto(null);
+    setFotoFrente(null); setFotoAtras(null); setFotoDerecha(null); setFotoIzquierda(null);
     setFormOpen(true);
   }
 
@@ -174,9 +185,13 @@ export function CamionesManager({ refreshKey, onRefresh, onCamionesChange, isDue
     setRevisionTecVenc(c.revisionTecnicaVencimiento ? c.revisionTecnicaVencimiento.split("T")[0] : "");
     setSeguroVenc(c.seguroVencimiento ? c.seguroVencimiento.split("T")[0] : "");
     setSeguroCompania(c.seguroCompania ?? ""); setSeguroNumero(c.seguroNumero ?? "");
-    setPermisoCircFoto(c.permisoCirculacionFotoUrl ?? null);
-    setRevisionTecFoto(c.revisionTecnicaFotoUrl ?? null);
-    setSeguroFoto(c.seguroFotoUrl ?? null);
+    setPermisoCircFoto(c.permisoCircUrl ?? null);
+    setRevisionTecFoto(c.revisionTecUrl ?? null);
+    setSeguroFoto(c.seguroUrl ?? null);
+    setFotoFrente(c.fotoFrenteUrl ?? null);
+    setFotoAtras(c.fotoAtrasUrl ?? null);
+    setFotoDerecha(c.fotoDerechaUrl ?? null);
+    setFotoIzquierda(c.fotoIzquierdaUrl ?? null);
     setFormOpen(true);
   }
 
@@ -212,13 +227,18 @@ export function CamionesManager({ refreshKey, onRefresh, onCamionesChange, isDue
         numeroMotor: numeroMotor.trim() || null,
         numeroChasis: numeroChasis.trim() || null,
         permisoCirculacionVencimiento: permisoCircVenc || null,
-        permisoCirculacionFotoUrl: permisoCircFoto,
+        permisoCircUrl: permisoCircFoto,
         revisionTecnicaVencimiento: revisionTecVenc || null,
-        revisionTecnicaFotoUrl: revisionTecFoto,
+        revisionTecUrl: revisionTecFoto,
         seguroVencimiento: seguroVenc || null,
-        seguroFotoUrl: seguroFoto,
+        seguroUrl: seguroFoto,
         seguroCompania: seguroCompania.trim() || null,
         seguroNumero: seguroNumero.trim() || null,
+        // 4 fotos del vehículo (opcionales al crear; requeridas para aprobar en marketplace)
+        fotoFrenteUrl: fotoFrente,
+        fotoAtrasUrl: fotoAtras,
+        fotoDerechaUrl: fotoDerecha,
+        fotoIzquierdaUrl: fotoIzquierda,
       };
       if (editando) {
         await apiPatch(`/api/akuosplash/vehiculos/${editando.id}`, payload);
@@ -278,6 +298,32 @@ export function CamionesManager({ refreshKey, onRefresh, onCamionesChange, isDue
       else next.add(id);
       return next;
     });
+  }
+
+  function renderFotoVehiculo(label: string, value: string | null, setter: (v: string | null) => void, tipo: string) {
+    return (
+      <div className="space-y-1">
+        <Label className="text-xs">{label}</Label>
+        <div className="flex gap-2">
+          <label className="flex-1 cursor-pointer">
+            <span className="inline-flex items-center justify-center gap-1 rounded-md border border-gray-300 bg-white px-3 py-2 text-xs font-medium hover:bg-gray-50 w-full">
+              <Camera className="h-3.5 w-3.5" /> {value ? "Cambiar foto" : "Subir foto"}
+            </span>
+            <input type="file" accept="image/*" className="hidden" onChange={async (e) => {
+              const f = e.target.files?.[0]; if (!f) return;
+              setSubiendoDoc(true);
+              try {
+                const result = await uploadFile(f, { tipo });
+                setter(result.url);
+                if (result.uploadedToServer) toast.success("Foto subida");
+                else toast.success("Foto guardada en el dispositivo (sin señal). Se subirá cuando tengas conexión.", { duration: 8000 });
+              } catch { toast.error("Error al subir"); } finally { setSubiendoDoc(false); }
+            }} />
+          </label>
+          {value && <a href={value} target="_blank" className="text-xs text-primary hover:underline">Ver</a>}
+        </div>
+      </div>
+    );
   }
 
   return (
@@ -607,7 +653,23 @@ export function CamionesManager({ refreshKey, onRefresh, onCamionesChange, isDue
               </div>
             </div>
 
-            {subiendoDoc && <p className="text-xs text-muted-foreground text-center">Subiendo documento…</p>}
+            {/* Fotos del vehículo (para marketplace) */}
+            <div className="rounded-lg border border-border bg-muted/20 p-3 space-y-3">
+              <div>
+                <p className="text-xs font-medium uppercase text-muted-foreground">Fotos del vehículo</p>
+                <p className="text-[11px] text-muted-foreground mt-0.5">
+                  Opcionales para usar la app. Obligatorias para aprobar el vehículo en el marketplace.
+                </p>
+              </div>
+              <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+                {renderFotoVehiculo("Frente", fotoFrente, setFotoFrente, "foto_frente")}
+                {renderFotoVehiculo("Atrás", fotoAtras, setFotoAtras, "foto_atras")}
+                {renderFotoVehiculo("Derecha", fotoDerecha, setFotoDerecha, "foto_derecha")}
+                {renderFotoVehiculo("Izquierda", fotoIzquierda, setFotoIzquierda, "foto_izquierda")}
+              </div>
+            </div>
+
+            {subiendoDoc && <p className="text-xs text-muted-foreground text-center">Subiendo…</p>}
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => setFormOpen(false)}>Cancelar</Button>
               <Button type="submit" disabled={saving || subiendoDoc}>
