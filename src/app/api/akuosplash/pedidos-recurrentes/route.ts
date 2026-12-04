@@ -1,16 +1,17 @@
 import { NextRequest, NextResponse } from "next/server";
 import { akuosplashDb } from "@/lib/akuosplash-db";
-import { akuoGetCurrentUser } from "@/lib/akuosplash-auth";
+import { akuoGetScope } from "@/lib/akuo-scope";
 
 // GET /api/akuosplash/pedidos-recurrentes — lista de pedidos recurrentes
 export async function GET() {
-  const user = await akuoGetCurrentUser();
-  if (!user) return NextResponse.json({ error: "No autorizado" }, { status: 401 });
-  if (user.rol !== "transportista" && user.rol !== "superadmin") return NextResponse.json({ error: "Solo transportistas" }, { status: 403 });
-  
+  const scope = await akuoGetScope();
+  if (!scope) return NextResponse.json({ error: "No autorizado" }, { status: 401 });
+  if (!scope.transportistaId) return NextResponse.json({ error: "Sin transportista vinculado" }, { status: 403 });
+  const tid = scope.transportistaId;
+
   try {
     const recurrentes = await akuosplashDb.akuoPedidoRecurrente.findMany({
-      where: { transportistaId: user.id, activo: true },
+      where: { transportistaId: tid, activo: true },
       include: {
         cliente: { select: { id: true, nombre: true, direccion: true, telefono: true, zona: true, lat: true, lng: true } },
       },
@@ -25,22 +26,23 @@ export async function GET() {
 
 // POST /api/akuosplash/pedidos-recurrentes — crear pedido recurrente
 export async function POST(req: NextRequest) {
-  const user = await akuoGetCurrentUser();
-  if (!user) return NextResponse.json({ error: "No autorizado" }, { status: 401 });
-  if (user.rol !== "transportista" && user.rol !== "superadmin") return NextResponse.json({ error: "Solo transportistas" }, { status: 403 });
-  
+  const scope = await akuoGetScope();
+  if (!scope) return NextResponse.json({ error: "No autorizado" }, { status: 401 });
+  if (!scope.transportistaId) return NextResponse.json({ error: "Sin transportista vinculado" }, { status: 403 });
+  const tid = scope.transportistaId;
+
   try {
     const body = await req.json();
     if (!body.clienteId || !body.litrosSolicitados || !body.frecuenciaDias) {
       return NextResponse.json({ error: "Faltan campos obligatorios" }, { status: 400 });
     }
-    
+
     const fechaInicio = body.fechaInicio ? new Date(body.fechaInicio) : new Date();
     const fechaProxima = body.fechaProximaGeneracion ? new Date(body.fechaProximaGeneracion) : fechaInicio;
-    
+
     const recurrente = await akuosplashDb.akuoPedidoRecurrente.create({
       data: {
-        transportistaId: user.id,
+        transportistaId: tid,
         clienteId: body.clienteId,
         litrosSolicitados: Number(body.litrosSolicitados),
         metodoPagoPreferido: body.metodoPagoPreferido || "credito",

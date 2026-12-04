@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { akuosplashDb } from "@/lib/akuosplash-db";
 import { akuoGetCurrentUser, akuoNotificar, akuoSignInvitacionChofer } from "@/lib/akuosplash-auth";
+import { akuoGetScope } from "@/lib/akuo-scope";
 import { enviarInvitacionChofer } from "@/lib/akuosplash-email";
 import { ensureAkuoConfigColumns } from "@/lib/akuosplash-plans";
 import bcrypt from "bcryptjs";
@@ -31,11 +32,10 @@ async function setChoferExtras(
 // SCOPE: un chofer invitado por el transportista X solo aparece para X (transportistaId).
 // Los choferes (rol=chofer) se listan para poder asignarlos a camiones desde Camiones.
 export async function GET() {
-  const user = await akuoGetCurrentUser();
-  if (!user) return NextResponse.json({ error: "No autorizado" }, { status: 401 });
-  if (user.rol !== "transportista" && user.rol !== "superadmin") {
-    return NextResponse.json({ error: "Solo transportistas" }, { status: 403 });
-  }
+  const scope = await akuoGetScope();
+  if (!scope) return NextResponse.json({ error: "No autorizado" }, { status: 401 });
+  if (!scope.transportistaId) return NextResponse.json({ error: "Sin transportista vinculado" }, { status: 403 });
+  const tid = scope.transportistaId;
   await ensureAkuoConfigColumns();
 
   const { createClient } = await import("@libsql/client");
@@ -52,14 +52,14 @@ export async function GET() {
             FROM AkuoUsuario
             WHERE id = ? OR (rol = 'chofer' AND activo = 1 AND transportistaId = ?)
             ORDER BY CASE WHEN id = ? THEN 0 ELSE 1 END, nombre`,
-      args: [user.id, user.id, user.id],
+      args: [tid, tid, tid],
     });
     const usuarios = r.rows.map((row: any) => ({
       id: row.id,
       email: row.email,
       nombre: row.nombre,
       telefono: row.telefono,
-      role: row.id === user.id ? "dueno" : "chofer",
+      role: row.id === tid ? "dueno" : "chofer",
       activo: !!Number(row.activo),
       aprobado: !!Number(row.aprobado),
       creadoEn: row.creadoEn,

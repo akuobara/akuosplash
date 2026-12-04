@@ -1,14 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import { akuosplashDb } from "@/lib/akuosplash-db";
-import { akuoGetCurrentUser } from "@/lib/akuosplash-auth";
+import { akuoGetScope } from "@/lib/akuo-scope";
 
 // GET /api/akuosplash/pedidos — lista de pedidos internos del transportista
 export async function GET() {
-  const user = await akuoGetCurrentUser();
-  if (!user) return NextResponse.json({ error: "No autorizado" }, { status: 401 });
-  if (user.rol !== "transportista" && user.rol !== "superadmin") return NextResponse.json({ error: "Solo transportistas" }, { status: 403 });
+  const scope = await akuoGetScope();
+  if (!scope) return NextResponse.json({ error: "No autorizado" }, { status: 401 });
+  if (!scope.transportistaId) return NextResponse.json({ error: "Sin transportista vinculado" }, { status: 403 });
+  const tid = scope.transportistaId;
   const pedidos = await akuosplashDb.akuoPedido.findMany({
-    where: { transportistaId: user.id },
+    where: { transportistaId: tid },
     orderBy: { creadoEn: "desc" },
     include: { cliente: { select: { id: true, nombre: true, direccion: true } } },
   });
@@ -21,14 +22,15 @@ export async function GET() {
 
 // POST /api/akuosplash/pedidos — crear pedido
 export async function POST(req: NextRequest) {
-  const user = await akuoGetCurrentUser();
-  if (!user) return NextResponse.json({ error: "No autorizado" }, { status: 401 });
-  if (user.rol !== "transportista" && user.rol !== "superadmin") return NextResponse.json({ error: "Solo transportistas" }, { status: 403 });
+  const scope = await akuoGetScope();
+  if (!scope) return NextResponse.json({ error: "No autorizado" }, { status: 401 });
+  if (!scope.transportistaId) return NextResponse.json({ error: "Sin transportista vinculado" }, { status: 403 });
+  const tid = scope.transportistaId;
   const body = await req.json();
   if (!body.clienteNombre?.trim()) return NextResponse.json({ error: "Cliente obligatorio" }, { status: 400 });
   const pedido = await akuosplashDb.akuoPedido.create({
     data: {
-      transportistaId: user.id,
+      transportistaId: tid,
       clienteId: body.clienteId || null,
       clienteNombre: body.clienteNombre.trim(),
       clienteDireccion: body.clienteDireccion || null,
