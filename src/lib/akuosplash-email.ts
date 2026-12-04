@@ -1,27 +1,47 @@
 /**
- * Email transaccional vía Resend.
- * Docs: https://resend.com/docs
+ * Email transaccional vía SMTP (Gmail / Google Workspace) con nodemailer.
  *
- * Variables de entorno (en .env o el panel del host):
- * - RESEND_API_KEY    → API key de Resend. Si no está, NO se envían emails (no rompe el flujo de pago).
- * - RESEND_FROM_EMAIL → remitente verificado en Resend.
- *   • Testing:   "onboarding@resend.dev" (default — solo envía al email dueño de la cuenta Resend).
- *   • Producción: "AkuoSplash <noreply@akuosplash.cl>" (requiere dominio verificado en Resend).
+ * Variables de entorno (panel del host / Render):
+ * - SMTP_HOST   → "smtp.gmail.com"
+ * - SMTP_PORT   → "587" (STARTTLS)
+ * - SMTP_USER   → cuenta principal de Google Workspace (la que generó la App Password).
+ *                 Un alias NO tiene su propia App Password: se autentica con la cuenta principal.
+ * - SMTP_PASS   → App Password de 16 chars generada en la cuenta principal (con 2FA activado).
+ * - SMTP_FROM   → remitente visible (el alias), ej. "AkuoSplash <noreply@akuosplash.cl>".
+ *                 Si no se setea, se usa SMTP_USER como remitente.
+ *
+ * Si falta SMTP_USER o SMTP_PASS, NO se envían emails (no rompe el flujo de pago ni de invitación:
+ * el llamador recibe false y, en el caso de invitación chofer, devuelve el link para compartir manual).
  */
-import { Resend } from "resend";
+import nodemailer from "nodemailer";
 
-let resendClient: Resend | null = null;
+let transporter: nodemailer.Transporter | null = null;
 
-function getResend(): Resend | null {
-  const apiKey = process.env.RESEND_API_KEY;
-  if (!apiKey) return null;
-  if (!resendClient) resendClient = new Resend(apiKey);
-  return resendClient;
+/** Transporte SMTP reutilizable (singleton). Null si no hay credenciales. */
+function getTransport(): nodemailer.Transporter | null {
+  const user = process.env.SMTP_USER;
+  const pass = process.env.SMTP_PASS;
+  if (!user || !pass) return null;
+  if (!transporter) {
+    transporter = nodemailer.createTransport({
+      host: process.env.SMTP_HOST || "smtp.gmail.com",
+      port: Number(process.env.SMTP_PORT) || 587,
+      secure: (Number(process.env.SMTP_PORT) || 587) === 465, // true solo para 465 (TLS implícito)
+      auth: { user, pass },
+      requireTLS: true, // Gmail 587 exige STARTTLS
+    });
+  }
+  return transporter;
 }
 
-/** True si hay API key configurada (para mostrar estado en el panel admin si hace falta). */
+/** Remitente visible: el alias si está seteado, sino la cuenta principal. */
+function getFrom(): string {
+  return process.env.SMTP_FROM || process.env.SMTP_USER || "noreply@akuosplash.cl";
+}
+
+/** True si hay credenciales SMTP configuradas (para mostrar estado en el panel admin si hace falta). */
 export function emailConfigurado(): boolean {
-  return !!process.env.RESEND_API_KEY;
+  return !!(process.env.SMTP_USER && process.env.SMTP_PASS);
 }
 
 const NOMBRES_PLAN: Record<string, string> = {
@@ -102,16 +122,15 @@ export interface DatosConfirmacionPago {
 
 /**
  * Envía el email de confirmación de pago a la dirección del usuario.
- * Devuelve true si se envió, false si falló o no había API key.
+ * Devuelve true si se envió, false si falló o no había credenciales SMTP.
  * NUNCA lanza — el llamador puede ignorar el retorno sin riesgo de romper el flujo.
  */
 export async function enviarConfirmacionPago(datos: DatosConfirmacionPago): Promise<boolean> {
-  const resend = getResend();
-  if (!resend) {
-    console.warn("[email] RESEND_API_KEY no configurada — se omite email de confirmación de pago.");
+  const transport = getTransport();
+  if (!transport) {
+    console.warn("[email] SMTP_USER/SMTP_PASS no configurados — se omite email de confirmación de pago.");
     return false;
   }
-  const from = process.env.RESEND_FROM_EMAIL || "onboarding@resend.dev";
 
   const plan = nombrePlan(datos.plan);
   const cicloLabel = datos.ciclo === "anual" ? "Anual" : "Mensual";
@@ -121,22 +140,13 @@ export async function enviarConfirmacionPago(datos: DatosConfirmacionPago): Prom
       : "Pago en una sola cuota";
 
   try {
-    const { error } = await resend.emails.send({
-      from,
+    const info = await transport.sendMail({
+      from: getFrom(),
       to: datos.email,
       subject: `Pago confirmado — Plan ${plan} ${cicloLabel} activado`,
-      html: templateConfirmacionPago({
-        datos,
-        plan,
-        cicloLabel,
-        cuotasLabel,
-      }),
+      html: templateConfirmacionPago({ datos, plan, cicloLabel, cuotasLabel }),
     });
-    if (error) {
-      console.error("[email confirmación] error Resend:", error);
-      return false;
-    }
-    console.log(`[email] confirmación de pago enviada a ${datos.email} (orden ${datos.buyOrder})`);
+    console.log(`[email] confirmación de pago enviada a ${datos.email} (orden ${datos.buyOrder}) messageId=${info.messageId}`);
     return true;
   } catch (e) {
     console.error("[email confirmación] excepción:", e);
@@ -254,38 +264,27 @@ function escapeHtml(s: string): string {
 
 /**
  * Email de invitación para que un chofer complete su registro.
- * Devuelve true si se envió al chofer, false si no había API key o el remitente
- * es el de testing (onboarding@resend.dev, que solo entrega al dueño de la cuenta).
- * En ese caso el llamador debe devolver el link para compartir manualmente.
+ * Devuelve true si se envió al chofer, false si no había credenciales SMTP o falló el envío.
+ * En ese caso el llamador devuelve el link para compartir manualmente.
  */
 export async function enviarInvitacionChofer(args: {
   email: string;
   nombreTransportista: string;
   link: string;
 }): Promise<boolean> {
-  const resend = getResend();
-  if (!resend) {
-    console.warn("[email] RESEND_API_KEY no configurada — se omite email de invitación chofer.");
-    return false;
-  }
-  const from = process.env.RESEND_FROM_EMAIL || "onboarding@resend.dev";
-  // El sender de testing solo entrega al dueño de la cuenta Resend, no al chofer.
-  if (from === "onboarding@resend.dev") {
-    console.warn("[email] RESEND_FROM_EMAIL es el de testing (onboarding@resend.dev) — no llegará al chofer. Devolver link manual.");
+  const transport = getTransport();
+  if (!transport) {
+    console.warn("[email] SMTP_USER/SMTP_PASS no configurados — se omite email de invitación chofer.");
     return false;
   }
   try {
-    const { error } = await resend.emails.send({
-      from,
+    const info = await transport.sendMail({
+      from: getFrom(),
       to: args.email,
       subject: `${args.nombreTransportista} te invitó a ser chofer en AkuoSplash`,
       html: templateInvitacionChofer(args),
     });
-    if (error) {
-      console.error("[email invitación chofer] error Resend:", error);
-      return false;
-    }
-    console.log(`[email] invitación chofer enviada a ${args.email}`);
+    console.log(`[email] invitación chofer enviada a ${args.email} messageId=${info.messageId}`);
     return true;
   } catch (e) {
     console.error("[email invitación chofer] excepción:", e);
