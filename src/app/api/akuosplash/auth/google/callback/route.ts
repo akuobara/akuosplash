@@ -85,7 +85,10 @@ export async function GET(req: NextRequest) {
       }).catch(() => usuario);
     }
 
-    if (!usuario || !usuario.activo || usuario.banned) return redirectTo("/akuosplash?oauth_error=banned");
+    // Distinguir desactivada de bloqueada (antes se mostraba "bloqueada" para ambas)
+    if (!usuario) return redirectTo("/akuosplash?oauth_error=not_found");
+    if (usuario.banned) return redirectTo("/akuosplash?oauth_error=banned");
+    if (!usuario.activo) return redirectTo("/akuosplash?oauth_error=inactive");
 
     await akuosplashDb.akuoUsuario.update({ where: { id: usuario.id }, data: { ultimoLoginEn: new Date() } }).catch(() => {});
     const token = await akuoSignToken({ userId: usuario.id, rol: usuario.rol, nombre: usuario.nombre });

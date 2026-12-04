@@ -81,7 +81,9 @@ export function AkuosplashLanding() {
       // Mensaje corto y limpio, no el error técnico completo
       const msg = oauthError.includes("token_exchange") ? "No se pudo conectar con Google. Verificá que el redirect URI esté autorizado en Google Cloud Console."
         : oauthError.includes("no such column") ? "Error de base de datos. Contactá soporte."
-        : oauthError.includes("banned") ? "Tu cuenta está bloqueada."
+        : oauthError.includes("banned") ? "Tu cuenta está bloqueada. Contactá al administrador."
+        : oauthError.includes("inactive") ? "Tu cuenta está desactivada. Pedí al administrador que la active."
+        : oauthError.includes("not_found") ? "No existe una cuenta con ese email de Google."
         : "No se pudo iniciar sesión con Google. Intentá de nuevo.";
       toast.error(msg, { duration: 5000 });
       // Limpiar la URL inmediatamente
