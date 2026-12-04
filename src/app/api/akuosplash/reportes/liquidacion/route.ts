@@ -27,18 +27,15 @@ export async function GET(req: NextRequest) {
   const period = (searchParams.get("period") || "mes") as string;
   const { start, end } = getRange(period);
 
-  const entregaWhere = {
-    transportistaId: tid,
-    AND: [start ? { creadoEn: { gte: start } } : {}, end ? { creadoEn: { lt: end } } : {}],
-  };
-  const gastoWhere = {
-    transportistaId: tid,
-    AND: [start ? { fecha: { gte: start } } : {}, end ? { fecha: { lt: end } } : {}],
-  };
-  const vueltaWhere = {
-    transportistaId: tid,
-    AND: [start ? { iniciadaEn: { gte: start } } : {}, end ? { iniciadaEn: { lt: end } } : {}],
-  };
+  // Where inline (sin AND:[{},{}]) — el adaptador libsql de Prisma no filtra bien
+  // con arrays AND que contienen objetos vacíos: /vueltas sin AND devuelve las 2
+  // vueltas del chofer, con AND devolvía 0.
+  const entregaWhere: any = { transportistaId: tid };
+  if (start || end) entregaWhere.creadoEn = { ...(start ? { gte: start } : {}), ...(end ? { lt: end } : {}) };
+  const gastoWhere: any = { transportistaId: tid };
+  if (start || end) gastoWhere.fecha = { ...(start ? { gte: start } : {}), ...(end ? { lt: end } : {}) };
+  const vueltaWhere: any = { transportistaId: tid };
+  if (start || end) vueltaWhere.iniciadaEn = { ...(start ? { gte: start } : {}), ...(end ? { lt: end } : {}) };
 
   const [entregas, gastos, vueltas, configRow] = await Promise.all([
     akuosplashDb.akuoEntrega.findMany({ where: entregaWhere, orderBy: { creadoEn: "desc" }, include: { vuelta: true } }),

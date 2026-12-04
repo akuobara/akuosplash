@@ -28,13 +28,15 @@ export async function GET(req: NextRequest) {
   const fin = new Date(now.getFullYear(), now.getMonth() + offset + 1, 0, 23, 59, 59, 999);
   const label = `${MESES[inicio.getMonth()]} ${inicio.getFullYear()}`;
 
-  const rango = (campo: string) => ({ AND: [inicio ? { [campo]: { gte: inicio } } : {}, fin ? { [campo]: { lte: fin } } : {}] });
+  // Filtro de fecha inline (sin AND:[{},{}]) — mismo fix que /reportes/liquidacion.
+  const fechaFiltro = (campo: string): any =>
+    (inicio || fin) ? { [campo]: { ...(inicio ? { gte: inicio } : {}), ...(fin ? { lte: fin } : {}) } } : {};
 
   const [entregas, gastos, vueltas] = await Promise.all([
-    akuosplashDb.akuoEntrega.findMany({ where: { transportistaId: tid, ...rango("creadoEn") }, orderBy: { creadoEn: "desc" } }),
-    akuosplashDb.akuoGasto.findMany({ where: { transportistaId: tid, ...rango("fecha") }, orderBy: { fecha: "desc" } }),
+    akuosplashDb.akuoEntrega.findMany({ where: { transportistaId: tid, ...fechaFiltro("creadoEn") }, orderBy: { creadoEn: "desc" } }),
+    akuosplashDb.akuoGasto.findMany({ where: { transportistaId: tid, ...fechaFiltro("fecha") }, orderBy: { fecha: "desc" } }),
     akuosplashDb.akuoVuelta.findMany({
-      where: { transportistaId: tid, ...rango("iniciadaEn") },
+      where: { transportistaId: tid, ...fechaFiltro("iniciadaEn") },
       include: { vehiculo: { select: { patente: true, capacidadLitros: true } }, entregas: { select: { litros: true, total: true } } },
       orderBy: { iniciadaEn: "desc" },
     }),
