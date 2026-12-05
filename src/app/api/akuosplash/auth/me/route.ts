@@ -45,10 +45,37 @@ export async function GET(req: Request) {
       dueno = d || null;
     }
 
+    // Licencia de conducir del usuario logueado (campos licenciaClase/Numero/Vencimiento/FotoUrl
+    // existen en AkuoUsuario pero akuoGetCurrentUser no los carga). Vía libsql directo.
+    let licencia: { clase: string | null; numero: string | null; vencimiento: string | null; fotoUrl: string | null } = { clase: null, numero: null, vencimiento: null, fotoUrl: null };
+    try {
+      const { createClient } = await import("@libsql/client");
+      const client = createClient({
+        url: process.env.AKUOSPLASH_DATABASE_URL || process.env.DATABASE_URL || "",
+        authToken: process.env.DATABASE_AUTH_TOKEN,
+      });
+      const r = await client.execute({
+        sql: "SELECT licenciaClase, licenciaNumero, licenciaVencimiento, licenciaFotoUrl FROM AkuoUsuario WHERE id = ?",
+        args: [user.id],
+      });
+      const row = r.rows[0] as any;
+      if (row) {
+        licencia = {
+          clase: row.licenciaClase ?? null,
+          numero: row.licenciaNumero ?? null,
+          vencimiento: row.licenciaVencimiento ?? null,
+          fotoUrl: row.licenciaFotoUrl ?? null,
+        };
+      }
+    } catch (e: any) {
+      console.error("[auth/me perfil] licencia:", e?.message);
+    }
+
     return NextResponse.json({
       usuario: {
         id: user.id, userId: user.id, nombre: user.nombre, email: user.email,
         telefono: user.telefono, role: user.rol, activo: user.activo,
+        licencia,
       },
       camiones: vehiculos.map(v => ({
         id: v.id, nombre: `${v.marca || ""} ${v.modelo || ""}`.trim() || v.patente,

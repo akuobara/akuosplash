@@ -88,7 +88,8 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
   }
   const { id } = await params;
   const veh = await akuosplashDb.akuoVehiculo.findUnique({ where: { id } });
-  if (!veh || veh.transportistaId !== user.id) return NextResponse.json({ error: "No encontrado" }, { status: 404 });
+  if (!veh) return NextResponse.json({ error: "No encontrado" }, { status: 404 });
+  if (user.rol !== "superadmin" && veh.transportistaId !== user.id) return NextResponse.json({ error: "No autorizado" }, { status: 403 });
   const body = await req.json();
   const data: any = {};
   if (body.patente !== undefined) data.patente = body.patente;
@@ -126,7 +127,8 @@ export async function DELETE(req: NextRequest, { params }: { params: Promise<{ i
   }
   const { id } = await params;
   const veh = await akuosplashDb.akuoVehiculo.findUnique({ where: { id } });
-  if (!veh || veh.transportistaId !== user.id) return NextResponse.json({ error: "No encontrado" }, { status: 404 });
+  if (!veh) return NextResponse.json({ error: "No encontrado" }, { status: 404 });
+  if (user.rol !== "superadmin" && veh.transportistaId !== user.id) return NextResponse.json({ error: "No autorizado" }, { status: 403 });
   await akuosplashDb.akuoVehiculo.delete({ where: { id } });
   return NextResponse.json({ ok: true });
 }

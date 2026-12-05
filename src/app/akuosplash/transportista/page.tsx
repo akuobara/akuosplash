@@ -369,7 +369,17 @@ function TransportistaPage() {
         </Tabs>
       </div>
 
-      {cuentaOpen && <CuentaDialog open={cuentaOpen} onOpenChange={setCuentaOpen} />}
+      {cuentaOpen && user && (
+        <CuentaDialog
+          open={cuentaOpen}
+          onOpenChange={setCuentaOpen}
+          userId={user.id}
+          nombreActual={user.nombre}
+          emailActual={user.email || ""}
+          telefonoActual={user.telefono}
+          onUpdated={refresh}
+        />
+      )}
       <LegalFooter />
       <SonnerToaster richColors position="top-center" />
     </div>

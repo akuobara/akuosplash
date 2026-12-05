@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -16,13 +16,14 @@ interface CuentaDialogProps {
   userId: string;
   nombreActual: string;
   emailActual: string;
+  telefonoActual?: string | null;
   onUpdated?: () => void;
 }
 
-export function CuentaDialog({ open, onOpenChange, userId, nombreActual, emailActual, onUpdated }: CuentaDialogProps) {
+export function CuentaDialog({ open, onOpenChange, userId, nombreActual, emailActual, telefonoActual, onUpdated }: CuentaDialogProps) {
   const [nombre, setNombre] = useState(nombreActual);
   const [email, setEmail] = useState(emailActual);
-  const [telefono, setTelefono] = useState("");
+  const [telefono, setTelefono] = useState(telefonoActual || "");
   const [savingProfile, setSavingProfile] = useState(false);
 
   // Cambiar contraseña
@@ -32,13 +33,14 @@ export function CuentaDialog({ open, onOpenChange, userId, nombreActual, emailAc
   const [showPasswords, setShowPasswords] = useState(false);
   const [savingPassword, setSavingPassword] = useState(false);
 
-  // Cargar datos actuales al abrir
-  useState(() => {
+  // Sincronizar datos actuales al abrir el diálogo.
+  useEffect(() => {
     if (open) {
       setNombre(nombreActual);
       setEmail(emailActual);
+      setTelefono(telefonoActual || "");
     }
-  });
+  }, [open, nombreActual, emailActual, telefonoActual]);
 
   async function guardarPerfil() {
     if (!nombre.trim() || !email.trim()) {

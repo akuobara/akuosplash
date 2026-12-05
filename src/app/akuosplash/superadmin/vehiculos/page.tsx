@@ -5,9 +5,10 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Truck, Check, X, Camera } from "lucide-react";
+import { Truck, Check, X, Camera, FileText } from "lucide-react";
 import { toast } from "sonner";
 import { apiGet, apiPost } from "@/components/akuosplash/akuosplash-api-client";
+import Link from "next/link";
 
 export const dynamic = "force-dynamic";
 
@@ -221,6 +222,11 @@ export default function SuperadminVehiculosPage() {
                     </div>
 
                     <div className="flex flex-col gap-2 shrink-0">
+                      <Button asChild size="sm" variant="outline">
+                        <Link href={`/akuosplash/camiones/${v.id}`}>
+                          <FileText className="h-3.5 w-3.5 mr-1" /> Ficha
+                        </Link>
+                      </Button>
                       {v.estadoMarketplace !== "aprobado" && (
                         <Button
                           size="sm"
