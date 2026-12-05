@@ -370,7 +370,7 @@ export function CamionesManager({ refreshKey, onRefresh, onCamionesChange, isDue
                     <div className="flex flex-wrap items-center gap-2">
                       <button
                         className="font-medium text-left hover:text-primary hover:underline"
-                        onClick={() => router.push(`/camiones/${c.id}`)}
+                        onClick={() => router.push(`/akuosplash/camiones/${c.id}`)}
                       >
                         {c.nombre}
                       </button>
@@ -445,7 +445,7 @@ export function CamionesManager({ refreshKey, onRefresh, onCamionesChange, isDue
                       size="sm"
                       variant="outline"
                       className="h-7 px-2 text-[11px]"
-                      onClick={() => router.push(`/camiones/${c.id}`)}
+                      onClick={() => router.push(`/akuosplash/camiones/${c.id}`)}
                     >
                       <ExternalLink className="mr-1 h-3 w-3" /> Ficha
                     </Button>
@@ -457,7 +457,7 @@ export function CamionesManager({ refreshKey, onRefresh, onCamionesChange, isDue
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
-                        <DropdownMenuItem onClick={() => router.push(`/camiones/${c.id}`)}>
+                        <DropdownMenuItem onClick={() => router.push(`/akuosplash/camiones/${c.id}`)}>
                           <ExternalLink className="mr-2 h-4 w-4" /> Ver ficha
                         </DropdownMenuItem>
                         <DropdownMenuItem onClick={() => abrirAsignar(c)}>

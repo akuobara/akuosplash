@@ -14,9 +14,12 @@ import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter,
 } from "@/components/ui/dialog";
 import {
+  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuLabel, DropdownMenuSeparator,
+} from "@/components/ui/dropdown-menu";
+import {
   Droplets, DollarSign, Wallet, TrendingDown, TrendingUp, Plus, Fuel, Gauge,
   ArrowRight, Banknote, Clock, ChevronDown, ChevronRight, Loader2, Play, Square,
-  Truck, User, MessageSquare, Settings,
+  Truck, User, MessageSquare, Settings, Download, CalendarPlus,
 } from "lucide-react";
 import { StatCard } from "./stat-card";
 import { akuoGet, akuoPost, akuoApi, formatCLP } from "./akuosplash-utils";
@@ -102,11 +105,13 @@ function formatDate(d: string | Date): string {
   return date.toLocaleDateString("es-CL", { day: "2-digit", month: "short" });
 }
 
-export function AkuosplashChoferDashboard({ user, onLogout, onGoToPerfil, onGoToMensajes, pedidosPendientes = [], embedded = false }: {
+export function AkuosplashChoferDashboard({ user, onLogout, onGoToPerfil, onGoToMensajes, onAgendarPedido, pedidosPendientes = [], embedded = false }: {
   user: { id: string; nombre: string; email: string | null; rol: string; plan: string };
   onLogout?: () => void;
   onGoToPerfil?: () => void;
   onGoToMensajes?: () => void;
+  /** Abre el formulario de pedido (switch al tab Pedidos con cliente preseleccionado). */
+  onAgendarPedido?: (clienteId?: string | null) => void;
   pedidosPendientes?: any[];
   /** true → se renderiza dentro de una página con tabs propia (sin header ni fondo). */
   embedded?: boolean;
@@ -184,6 +189,11 @@ export function AkuosplashChoferDashboard({ user, onLogout, onGoToPerfil, onGoTo
     } catch (e: any) { toast.error(e.message || "Error"); }
   }
 
+  // Descarga el resumen de liquidación en PDF o Excel (mes actual o anterior).
+  function descargarResumen(formato: "pdf" | "excel", offset: number) {
+    window.open(`/api/akuosplash/reportes/liquidacion-pdf?formato=${formato}&offset=${offset}`, "_blank");
+  }
+
   return (
     <div className={embedded ? "" : "min-h-screen bg-gray-50"}>
       {/* Header */}
@@ -238,6 +248,27 @@ export function AkuosplashChoferDashboard({ user, onLogout, onGoToPerfil, onGoTo
             >
               {PERIODS.map(p => <option key={p.value} value={p.value}>{p.label}</option>)}
             </select>
+            {onAgendarPedido && (
+              <Button size="sm" variant="outline" onClick={() => onAgendarPedido(null)}>
+                <CalendarPlus className="h-4 w-4 mr-1" /> Pedido
+              </Button>
+            )}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button size="sm" variant="outline">
+                  <Download className="h-4 w-4 mr-1" /> Descargar <ChevronDown className="h-3 w-3 ml-0.5" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuLabel>Resumen PDF</DropdownMenuLabel>
+                <DropdownMenuItem onClick={() => descargarResumen("pdf", 0)}>Mes actual (PDF)</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => descargarResumen("pdf", -1)}>Mes anterior (PDF)</DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuLabel>Excel</DropdownMenuLabel>
+                <DropdownMenuItem onClick={() => descargarResumen("excel", 0)}>Mes actual (Excel)</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => descargarResumen("excel", -1)}>Mes anterior (Excel)</DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
             <Button size="sm" onClick={() => setEntregaFormOpen(true)} className="bg-blue-600 hover:bg-blue-700">
               <Plus className="h-4 w-4 mr-1" /> Entrega
             </Button>

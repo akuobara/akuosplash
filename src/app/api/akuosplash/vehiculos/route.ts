@@ -4,14 +4,21 @@ import { akuoGetScope } from "@/lib/akuo-scope";
 import { akuoGetCurrentUser } from "@/lib/akuosplash-auth";
 
 // GET /api/akuosplash/vehiculos — lista de vehículos
-// (transportista: los suyos; chofer: los del transportista al que pertenece — vista)
+// (transportista: los suyos; chofer: SOLO los que tiene asignados vía AkuoVehiculoChofer)
 export async function GET() {
   const scope = await akuoGetScope();
   if (!scope) return NextResponse.json({ error: "No autorizado" }, { status: 401 });
   const tid = scope.transportistaId;
   if (!tid) return NextResponse.json({ camiones: [] });
+  // Chofer: solo los camiones asignados a él (no todos los del transportista).
+  // Transportista/superadmin: todos los del transportista.
+  const where = scope.esChofer && scope.camionesAsignadosIds.length > 0
+    ? { id: { in: scope.camionesAsignadosIds }, transportistaId: tid }
+    : scope.esChofer
+      ? { id: { in: ["__ninguno__"] }, transportistaId: tid } // chofer sin asignaciones → lista vacía
+      : { transportistaId: tid };
   const vehiculos = await akuosplashDb.akuoVehiculo.findMany({
-    where: { transportistaId: tid },
+    where,
     orderBy: { creadoEn: "desc" },
   });
 

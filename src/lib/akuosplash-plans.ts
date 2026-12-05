@@ -286,6 +286,25 @@ export async function ensureAkuoConfigColumns() {
     `CREATE INDEX IF NOT EXISTS idx_AkuoCupon_fechas ON AkuoCupon(fechaInicio, fechaFin)`,
     `CREATE INDEX IF NOT EXISTS idx_AkuoUsuarioCupon_cupon_usuario ON AkuoUsuarioCupon(cuponId, usuarioId)`,
     `CREATE INDEX IF NOT EXISTS idx_AkuoUsuarioCupon_usuario ON AkuoUsuarioCupon(usuarioId)`,
+    // Bitácora de vehículos (ficha de camión) — espejo de BitacoraCamion de aljibe-app.
+    // Se accede vía libsql directo (no está en el schema Prisma), igual que AkuoVehiculoChofer.
+    `CREATE TABLE IF NOT EXISTS AkuoBitacoraVehiculo (
+      id TEXT PRIMARY KEY,
+      creadoEn TEXT NOT NULL,
+      vehiculoId TEXT NOT NULL,
+      autorId TEXT NOT NULL,
+      tipo TEXT NOT NULL DEFAULT 'observacion',
+      descripcion TEXT NOT NULL,
+      monto REAL,
+      fecha TEXT NOT NULL,
+      kilometraje INTEGER,
+      severidad TEXT,
+      resuelta INTEGER NOT NULL DEFAULT 0,
+      resueltaEn TEXT,
+      resueltaPorId TEXT,
+      FOREIGN KEY (vehiculoId) REFERENCES AkuoVehiculo(id) ON DELETE CASCADE
+    )`,
+    `CREATE INDEX IF NOT EXISTS idx_AkuoBitacoraVehiculo_vehiculo ON AkuoBitacoraVehiculo(vehiculoId, creadoEn)`,
   ];
   for (const sql of statements) {
     try {

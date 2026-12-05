@@ -232,6 +232,7 @@ export default function ChoferPage() {
                 embedded
                 user={{ id: user.id, nombre: user.nombre, email: user.email, rol: user.rol, plan: user.plan || "gratis" }}
                 onGoToPerfil={() => setTab("perfil")}
+                onAgendarPedido={() => { setInterfazSimple(false); setPedidoClientePreselect(null); setTab("pedidos"); }}
                 pedidosPendientes={pedidosPendientes}
               />
             </ErrorBoundary>
