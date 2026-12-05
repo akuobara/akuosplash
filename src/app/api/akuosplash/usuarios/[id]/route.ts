@@ -6,15 +6,24 @@ import { akuoGetCurrentUser } from "@/lib/akuosplash-auth";
 export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const user = await akuoGetCurrentUser();
   if (!user) return NextResponse.json({ error: "No autorizado" }, { status: 401 });
-  if (user.rol !== "transportista" && user.rol !== "superadmin") return NextResponse.json({ error: "Solo transportistas" }, { status: 403 });
   const { id } = await params;
   const body = await req.json();
+  // Edición propia (chofer/transportista editando su propio registro): nombre/email/teléfono/licencia.
+  // Edición cruzada (transportista/superadmin editando a un chofer): todos los campos + activo.
+  const isSelf = id === user.id;
+  if (!isSelf && user.rol !== "transportista" && user.rol !== "superadmin") {
+    return NextResponse.json({ error: "Solo transportistas" }, { status: 403 });
+  }
   const data: any = {};
   if (body.nombre !== undefined) data.nombre = body.nombre.trim();
+  if (body.email !== undefined && body.email) data.email = body.email.trim();
   if (body.telefono !== undefined) data.telefono = body.telefono || null;
-  if (body.activo !== undefined) data.activo = !!body.activo;
+  if (!isSelf && body.activo !== undefined) data.activo = !!body.activo;
   if (body.licenciaFotoUrl !== undefined) data.licenciaConducirUrl = body.licenciaFotoUrl || null;
-  const actualizado = await akuosplashDb.akuoUsuario.update({ where: { id }, data });
+  let actualizado: any = { id };
+  if (Object.keys(data).length > 0) {
+    actualizado = await akuosplashDb.akuoUsuario.update({ where: { id }, data });
+  }
   // Guardar datos de licencia (columnas agregadas por auto-migración) via raw SQL.
   if (body.licenciaClase !== undefined || body.licenciaNumero !== undefined || body.licenciaVencimiento !== undefined) {
     try {

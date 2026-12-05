@@ -6,13 +6,18 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
   Truck, User, Droplets, Wallet, Calendar, Mail, Phone, LogOut,
   KeyRound, CreditCard, FileText, AlertTriangle, CheckCircle2, ArrowRight,
+  Loader2, Save,
 } from "lucide-react";
-import { apiGet } from "@/components/akuosplash/akuosplash-api-client";
+import { toast } from "sonner";
+import { apiGet, apiPatch } from "@/components/akuosplash/akuosplash-api-client";
 import { formatCurrency, formatNumber, formatDate } from "@/components/akuosplash/akuosplash-helpers";
 import { CuentaDialog } from "./cuenta-dialog";
+import { PhotoUploadField } from "./perfil-gratis";
 
 interface MiPerfilData {
   usuario: {
@@ -63,6 +68,40 @@ export function MiPerfilTab({ onLogout }: { onLogout?: () => void }) {
 
   useEffect(() => { cargar(); }, [cargar]);
 
+  // --- Licencia editable: el chofer sube su propia licencia ---
+  const [licForm, setLicForm] = useState({ clase: "", numero: "", vencimiento: "", fotoUrl: "" });
+  const [licSaving, setLicSaving] = useState(false);
+  useEffect(() => {
+    if (data?.usuario.licencia) {
+      const l = data.usuario.licencia;
+      setLicForm({
+        clase: l.clase || "",
+        numero: l.numero || "",
+        vencimiento: l.vencimiento ? new Date(l.vencimiento).toISOString().split("T")[0] : "",
+        fotoUrl: l.fotoUrl || "",
+      });
+    }
+  }, [data]);
+
+  async function guardarLicencia() {
+    if (!data) return;
+    setLicSaving(true);
+    try {
+      await apiPatch(`/api/akuosplash/usuarios/${data.usuario.id}`, {
+        licenciaClase: licForm.clase || null,
+        licenciaNumero: licForm.numero || null,
+        licenciaVencimiento: licForm.vencimiento ? new Date(licForm.vencimiento).toISOString() : null,
+        licenciaFotoUrl: licForm.fotoUrl || null,
+      });
+      toast.success("Licencia guardada");
+      cargar();
+    } catch (e: any) {
+      toast.error(e?.message || "No se pudo guardar la licencia");
+    } finally {
+      setLicSaving(false);
+    }
+  }
+
   if (loading) {
     return (
       <div className="space-y-3">
@@ -108,53 +147,59 @@ export function MiPerfilTab({ onLogout }: { onLogout?: () => void }) {
         </CardContent>
       </Card>
 
-      {/* Licencia de conducir */}
+      {/* Licencia de conducir — editable por el chofer */}
       <Card>
-        <CardHeader className="pb-3">
+        <CardHeader className="pb-3 flex-row items-center justify-between space-y-0">
           <CardTitle className="flex items-center gap-2 text-base">
-            <CreditCard className="h-4 w-4 text-primary" /> Licencia de conducir
+            <CreditCard className="h-4 w-4 text-primary" /> Mi licencia de conducir
           </CardTitle>
-        </CardHeader>
-        <CardContent>
           {(() => {
-            const lic = data.usuario.licencia;
-            const tiene = lic && (lic.clase || lic.numero || lic.vencimiento || lic.fotoUrl);
-            if (!tiene) {
-              return (
-                <div className="rounded-lg bg-amber-50 dark:bg-amber-900/20 border border-amber-300 dark:border-amber-800 p-3 text-sm text-amber-900 dark:text-amber-200">
-                  <p className="font-medium">Sin licencia cargada</p>
-                  <p className="text-xs mt-1">Pedile al administrador que cargue tu licencia desde Equipo → Choferes.</p>
-                </div>
-              );
-            }
-            const venc = lic!.vencimiento ? new Date(lic!.vencimiento) : null;
-            const dias = venc ? Math.ceil((venc.getTime() - Date.now()) / (1000 * 60 * 60 * 24)) : null;
-            const vencida = dias !== null && dias < 0;
-            const porVencer = dias !== null && dias >= 0 && dias <= 30;
-            return (
-              <div className="space-y-2 text-sm">
-                <div className="grid grid-cols-2 gap-3">
-                  {lic!.clase && <div><p className="text-[10px] uppercase text-muted-foreground">Clase</p><p className="font-medium">{lic!.clase}</p></div>}
-                  {lic!.numero && <div><p className="text-[10px] uppercase text-muted-foreground">Número</p><p className="font-medium">{lic!.numero}</p></div>}
-                  {venc && <div><p className="text-[10px] uppercase text-muted-foreground">Vencimiento</p><p className="font-medium">{formatDate(venc)}</p></div>}
-                </div>
-                {venc && (
-                  vencida ? (
-                    <Badge variant="outline" className="text-[10px] text-red-700 border-red-300 bg-red-50"><AlertTriangle className="h-3 w-3 mr-1" /> Vencida ({Math.abs(dias!)}d)</Badge>
-                  ) : porVencer ? (
-                    <Badge variant="outline" className="text-[10px] text-amber-700 border-amber-300 bg-amber-50"><AlertTriangle className="h-3 w-3 mr-1" /> Vence en {dias}d</Badge>
-                  ) : (
-                    <Badge variant="outline" className="text-[10px] text-emerald-700 border-emerald-300 bg-emerald-50"><CheckCircle2 className="h-3 w-3 mr-1" /> Vigente</Badge>
-                  )
-                )}
-                {lic!.fotoUrl && (
-                  <a href={lic!.fotoUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-xs text-primary hover:underline">
-                    <FileText className="h-3 w-3" /> Ver foto de la licencia
-                  </a>
-                )}
-              </div>
-            );
+            const venc = licForm.vencimiento ? new Date(licForm.vencimiento + "T00:00:00") : null;
+            if (!venc) return <Badge variant="outline" className="text-[10px] text-muted-foreground">Sin vencimiento</Badge>;
+            const dias = Math.ceil((venc.getTime() - Date.now()) / (1000 * 60 * 60 * 24));
+            if (dias < 0) return <Badge variant="outline" className="text-[10px] text-red-700 border-red-300 bg-red-50"><AlertTriangle className="h-3 w-3 mr-1" /> Vencida</Badge>;
+            if (dias <= 30) return <Badge variant="outline" className="text-[10px] text-amber-700 border-amber-300 bg-amber-50"><AlertTriangle className="h-3 w-3 mr-1" /> Vence en {dias}d</Badge>;
+            return <Badge variant="outline" className="text-[10px] text-emerald-700 border-emerald-300 bg-emerald-50"><CheckCircle2 className="h-3 w-3 mr-1" /> Vigente</Badge>;
           })()}
+        </CardHeader>
+        <CardContent className="space-y-3">
+          <p className="text-xs text-muted-foreground">
+            Cargá tu propia licencia de conducir. Si la tenés en mano, subila acá nomás.
+          </p>
+          <div className="grid gap-3 sm:grid-cols-3">
+            <div className="space-y-1.5">
+              <Label className="text-xs">Clase</Label>
+              <select
+                value={licForm.clase}
+                onChange={(e) => setLicForm({ ...licForm, clase: e.target.value })}
+                className="w-full rounded-md border px-3 py-2 text-sm bg-background"
+              >
+                <option value="">Seleccionar...</option>
+                {["A1", "A2", "A3", "A4", "A5", "B", "C", "D", "E", "F"].map((c) => (
+                  <option key={c} value={c}>{c}</option>
+                ))}
+              </select>
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-xs">Número</Label>
+              <Input value={licForm.numero} onChange={(e) => setLicForm({ ...licForm, numero: e.target.value })} placeholder="N° de licencia" />
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-xs">Vencimiento</Label>
+              <Input type="date" value={licForm.vencimiento} onChange={(e) => setLicForm({ ...licForm, vencimiento: e.target.value })} />
+            </div>
+          </div>
+          <PhotoUploadField
+            label="Foto de la licencia"
+            value={licForm.fotoUrl}
+            onChange={(v) => setLicForm({ ...licForm, fotoUrl: v })}
+            uploadTipo="licencia_de_conducir"
+            helpText="Foto frontal del carné (frente). JPG/PNG/WebP, máx 5MB."
+          />
+          <Button onClick={guardarLicencia} disabled={licSaving} size="sm" className="w-full">
+            {licSaving ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Save className="h-4 w-4 mr-2" />}
+            Guardar licencia
+          </Button>
         </CardContent>
       </Card>
 

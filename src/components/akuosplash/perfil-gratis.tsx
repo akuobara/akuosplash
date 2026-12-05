@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { Loader2, User, Building2, Truck, FileText, Save, AlertCircle, CheckCircle2, CreditCard, Image as ImageIcon, ExternalLink, X } from "lucide-react";
+import { Loader2, User, Truck, FileText, Save, AlertCircle, CheckCircle2, CreditCard, Image as ImageIcon, ExternalLink, X } from "lucide-react";
 import { akuoGet, akuoApi, formatCLP } from "@/components/akuosplash/akuosplash-utils";
 import { toast } from "sonner";
 
@@ -67,9 +67,7 @@ export function PerfilGratis({ user, onUpdated }: PerfilGratisProps) {
 
   async function guardar() {
     if (!form.rut.trim()) { toast.error("El RUT personal del chofer es obligatorio"); return; }
-    if (!form.razonSocial.trim()) { toast.error("La razón social de la empresa es obligatoria"); return; }
-    if (!form.rutEmpresa.trim()) { toast.error("El RUT de la empresa es obligatorio"); return; }
-    if (!form.patenteVehiculo.trim()) { toast.error("La patente del vehículo es obligatoria"); return; }
+    // Los datos de empresa y del vehículo (patente/capacidad) se cargan y validan en ConfiguracionTab (Ajustes).
     setSaving(true);
     try {
       await akuoApi("/api/akuosplash/cliente/perfil", {
@@ -107,7 +105,6 @@ export function PerfilGratis({ user, onUpdated }: PerfilGratisProps) {
   }
 
   // Estado de completitud
-  const tieneEmpresa = !!(form.razonSocial && form.rutEmpresa);
   const tieneChofer = !!(form.rut && form.licenciaConducirUrl);
   const tieneVehiculo = !!(form.patenteVehiculo && form.capacidadVehiculoKg);
 
@@ -119,7 +116,7 @@ export function PerfilGratis({ user, onUpdated }: PerfilGratisProps) {
           <p className="text-xs text-amber-900 flex items-start gap-2">
             <AlertCircle className="h-3.5 w-3.5 shrink-0 mt-0.5" />
             <span>
-              Estás en <strong>Plan Gratis</strong>. Marketplace próximamente. Necesitás registrar tu empresa, un chofer (persona natural con licencia) y un vehículo para poder aceptar pedidos cuando el marketplace esté disponible.
+              Estás en <strong>Plan Gratis</strong>. Marketplace próximamente. Acá subí los <strong>documentos del chofer y las fotos del vehículo</strong> para el marketplace. Los datos de la empresa y del vehículo (patente, capacidad) los cargás abajo en <strong>Ajustes</strong>.
               <br />
               <strong>El chofer no puede ser la empresa</strong> — debe ser una persona natural, aunque seas el representante legal.
             </span>
@@ -167,57 +164,6 @@ export function PerfilGratis({ user, onUpdated }: PerfilGratisProps) {
         </CardContent>
       </Card>
 
-      {/* === EMPRESA === */}
-      <Card className={tieneEmpresa ? "border-emerald-200" : "border-amber-200"}>
-        <CardHeader className="pb-3">
-          <CardTitle className="text-base flex items-center justify-between">
-            <span className="flex items-center gap-2"><Building2 className="h-4 w-4 text-primary" /> Empresa</span>
-            {tieneEmpresa ? (
-              <Badge className="bg-emerald-100 text-emerald-800 text-[10px]"><CheckCircle2 className="h-3 w-3 mr-0.5" /> Completo</Badge>
-            ) : (
-              <Badge variant="outline" className="text-amber-700 text-[10px]">Falta</Badge>
-            )}
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-3">
-          <p className="text-xs text-muted-foreground">Datos legales de tu empresa (persona jurídica) para identificación ante la plataforma.</p>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div>
-              <Label>Razón social *</Label>
-              <Input value={form.razonSocial} onChange={(e) => update("razonSocial", e.target.value)} placeholder="Agua San Pedro Ltda." />
-            </div>
-            <div>
-              <Label>RUT empresa *</Label>
-              <Input value={form.rutEmpresa} onChange={(e) => update("rutEmpresa", e.target.value)} placeholder="76.123.456-7" />
-            </div>
-            <div>
-              <Label>Giro</Label>
-              <Input value={form.giro} onChange={(e) => update("giro", e.target.value)} placeholder="Distribución de agua potable" />
-            </div>
-            <div>
-              <Label>Dirección fiscal</Label>
-              <Input value={form.direccionEmpresa} onChange={(e) => update("direccionEmpresa", e.target.value)} placeholder="Av. Las Condes 123" />
-            </div>
-            <div>
-              <Label>Comuna</Label>
-              <Input value={form.comunaEmpresa} onChange={(e) => update("comunaEmpresa", e.target.value)} placeholder="Las Condes" />
-            </div>
-            <div>
-              <Label>Ciudad</Label>
-              <Input value={form.ciudadEmpresa} onChange={(e) => update("ciudadEmpresa", e.target.value)} placeholder="Santiago" />
-            </div>
-            <div>
-              <Label>Teléfono empresa</Label>
-              <Input value={form.telefonoEmpresa} onChange={(e) => update("telefonoEmpresa", e.target.value)} placeholder="+56 2 2345 6789" />
-            </div>
-            <div>
-              <Label>Email empresa</Label>
-              <Input value={form.emailEmpresa} onChange={(e) => update("emailEmpresa", e.target.value)} placeholder="contacto@empresa.cl" />
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-
       {/* === VEHÍCULO === */}
       <Card className={tieneVehiculo ? "border-emerald-200" : "border-amber-200"}>
         <CardHeader className="pb-3">
@@ -231,29 +177,7 @@ export function PerfilGratis({ user, onUpdated }: PerfilGratisProps) {
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
-          <p className="text-xs text-muted-foreground">Datos del camión aljibe que vas a usar para las entregas.</p>
-          <div className="grid gap-3 sm:grid-cols-3">
-            <div>
-              <Label>Patente *</Label>
-              <Input value={form.patenteVehiculo} onChange={(e) => update("patenteVehiculo", e.target.value)} placeholder="AB-CD-12" />
-            </div>
-            <div>
-              <Label>Tipo de vehículo</Label>
-              <select
-                value={form.tipoVehiculo}
-                onChange={(e) => update("tipoVehiculo", e.target.value)}
-                className="w-full rounded-md border px-3 py-2 text-sm"
-              >
-                <option value="aljibe">Camión aljibe</option>
-                <option value="camioneta">Camioneta</option>
-                <option value="otro">Otro</option>
-              </select>
-            </div>
-            <div>
-              <Label>Capacidad (litros) *</Label>
-              <Input type="number" value={form.capacidadVehiculoKg} onChange={(e) => update("capacidadVehiculoKg", e.target.value)} placeholder="5000" />
-            </div>
-          </div>
+          <p className="text-xs text-muted-foreground">Fotos del vehículo para el marketplace. La patente, tipo y capacidad los cargás en <strong>Ajustes → Camiones</strong>.</p>
           {/* Fotos del vehículo (4 ángulos) */}
           <div className="grid gap-3 sm:grid-cols-2 mt-3">
             <PhotoUploadField label="Foto del vehículo (frente)" value={form.fotoVehiculoFrenteUrl} onChange={(v) => update("fotoVehiculoFrenteUrl", v)} uploadTipo="foto_frente" helpText="Frente del camión — la patente debe verse claramente." />
@@ -287,7 +211,7 @@ export function PerfilGratis({ user, onUpdated }: PerfilGratisProps) {
 // Componente para mostrar/cargar un documento o foto
 // - Si hay URL guardada: muestra preview de imagen + link para ver original
 // - Permite pegar URL nueva o SUBIR archivo directamente (vía /api/akuosplash/upload)
-function PhotoUploadField({ label, value, onChange, helpText, uploadTipo }: { label: string; value: string; onChange: (v: string) => void; helpText?: string; uploadTipo?: string }) {
+export function PhotoUploadField({ label, value, onChange, helpText, uploadTipo }: { label: string; value: string; onChange: (v: string) => void; helpText?: string; uploadTipo?: string }) {
   const hasValue = value && value.trim().length > 0;
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
