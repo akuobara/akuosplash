@@ -36,6 +36,11 @@ export interface PlanFeatureFlags {
   wasabil: boolean;        // integración Wasabil (plan Growth de wasabil.cl, facturación SII automática)
   subscripcion: boolean;   // tab de subscripción (ver/mejorar plan)
   docUpload: boolean;      // subir documentos tributarios manualmente (Plan Gratis)
+  // Funciones DENTRO del tab Perfil (control granular por plan, no solo a nivel tab).
+  // Permiten activar/desactivar Cards concretas de ConfiguracionTab según el plan.
+  ajustesLiquidacion: boolean;  // Card "Liquidación e impuestos del chofer" (modo/período/impuestos)
+  permisosChoferes: boolean;    // Card "Permisos para choferes"
+  facturacionSii: boolean;      // Card "Facturación electrónica (SII / wasabil)"
 }
 
 export interface PlanConfig {
@@ -85,6 +90,9 @@ export const DEFAULT_PLAN_CONFIGS: Record<PlanId, PlanConfig> = {
       wasabil: false,
       subscripcion: true,
       docUpload: true,
+      ajustesLiquidacion: false,
+      permisosChoferes: false,
+      facturacionSii: false,
     },
     activa: true,
     highlightColor: "amber",
@@ -115,6 +123,9 @@ export const DEFAULT_PLAN_CONFIGS: Record<PlanId, PlanConfig> = {
       wasabil: false,
       subscripcion: true,
       docUpload: false,
+      ajustesLiquidacion: false,
+      permisosChoferes: false,
+      facturacionSii: true,
     },
     activa: true,
     highlightColor: "blue",
@@ -145,6 +156,9 @@ export const DEFAULT_PLAN_CONFIGS: Record<PlanId, PlanConfig> = {
       wasabil: false,
       subscripcion: true,
       docUpload: false,
+      ajustesLiquidacion: false,
+      permisosChoferes: false,
+      facturacionSii: true,
     },
     activa: true,
     highlightColor: "blue",
@@ -175,6 +189,9 @@ export const DEFAULT_PLAN_CONFIGS: Record<PlanId, PlanConfig> = {
       wasabil: false,
       subscripcion: true,
       docUpload: false,
+      ajustesLiquidacion: true,
+      permisosChoferes: true,
+      facturacionSii: true,
     },
     activa: true,
     highlightColor: "violet",
@@ -345,7 +362,7 @@ export async function ensureAkuoConfigColumns() {
 // la primera vez que se carga la app después de un deploy con nuevos defaults.
 // Usa un version flag en AkuoConfig para que solo corra cuando cambian los defaults.
 let _planDefaultsChecked = false;
-const PLAN_DEFAULTS_VERSION = "2026-11-11-v1"; // <- cambiar cuando cambien los defaults
+const PLAN_DEFAULTS_VERSION = "2026-12-06-v1"; // <- cambiar cuando cambien los defaults
 
 async function ensurePlanDefaults(): Promise<void> {
   if (_planDefaultsChecked) return;
@@ -418,12 +435,12 @@ export async function getPlanConfigs(): Promise<Record<string, PlanConfig>> {
       const configs: Record<string, PlanConfig> = {};
       for (const row of r.rows) {
         const p = row as any;
-        // Features: usar EXACTAMENTE lo guardado en la DB. Solo si está vacío usar defaults.
+        // Features: usar lo guardado en la DB, rellenando flags faltantes con los defaults del
+        // plan (para planes guardados antes de agregar funciones granulares como ajustesLiquidacion,
+        // permisosChoferes, facturacionSii). No pisa los valores que el admin ya guardó explícitamente.
         let features = (() => { try { return JSON.parse(p.features || '{}'); } catch { return {}; } })();
-        if (!features || Object.keys(features).length === 0) {
-          const defaultCfg = (DEFAULT_PLAN_CONFIGS as any)[p.id];
-          if (defaultCfg) features = { ...defaultCfg.features };
-        }
+        const defaultFeatsForId = (DEFAULT_PLAN_CONFIGS as any)[p.id]?.features;
+        if (defaultFeatsForId) features = { ...defaultFeatsForId, ...(features || {}) };
         const ciclosDefault = (p.precioDiario && p.precioDiario > 0) ? ["diario"] :
                               (p.precioSemanal && p.precioSemanal > 0) ? ["semanal"] :
                               (p.precioAnual && p.precioAnual > 0) ? ["mensual","anual"] : ["mensual"];

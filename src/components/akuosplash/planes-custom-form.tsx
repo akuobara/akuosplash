@@ -33,7 +33,7 @@ interface CustomPlan {
   features: Record<string, boolean>;
 }
 
-const ALL_FEATURES: Array<{ key: string; label: string; description: string }> = [
+const ALL_FEATURES: Array<{ key: string; label: string; description: string; grupo?: "tab" | "ajuste" }> = [
   { key: "dashboard", label: "Panel y métricas", description: "Resumen del día" },
   { key: "entregas", label: "Entregas activas", description: "Vueltas activas" },
   { key: "historial", label: "Historial de vueltas", description: "Historial completo" },
@@ -47,6 +47,10 @@ const ALL_FEATURES: Array<{ key: string; label: string; description: string }> =
   { key: "wasabil", label: "Wasabil (SII)", description: "Facturación automática" },
   { key: "perfil", label: "Perfil", description: "Perfil del transportista" },
   { key: "subscripcion", label: "Tab subscripción", description: "Ver/mejorar plan" },
+  // Funciones DENTRO del tab Perfil (control granular, no solo a nivel tab).
+  { key: "ajustesLiquidacion", label: "Ajustes de liquidación", description: "Modo, período e impuestos del chofer", grupo: "ajuste" },
+  { key: "permisosChoferes", label: "Permisos para choferes", description: "Configurar qué pueden hacer los choferes", grupo: "ajuste" },
+  { key: "facturacionSii", label: "Facturación SII (wasabil)", description: "Configurar API key de wasabil.com", grupo: "ajuste" },
 ];
 
 const CICLOS = [
@@ -87,6 +91,9 @@ const EMPTY_PLAN: CustomPlan = {
     wasabil: false,
     perfil: true,
     subscripcion: true,
+    ajustesLiquidacion: false,
+    permisosChoferes: false,
+    facturacionSii: false,
   },
 };
 
@@ -413,24 +420,50 @@ export function PlanesCustomForm() {
             </div>
 
             {/* ¿Qué incluye el plan? */}
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2">
-                ¿Qué incluye el plan?
-              </p>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-                {ALL_FEATURES.map(({ key, label, description }) => (
-                  <div
-                    key={key}
-                    className="flex items-center justify-between rounded-md border border-border p-2 cursor-pointer hover:bg-muted/30"
-                    onClick={() => toggleFeature(key)}
-                  >
-                    <div className="min-w-0 flex-1">
-                      <p className="text-sm font-medium">{label}</p>
-                      <p className="text-[10px] text-muted-foreground truncate">{description}</p>
+            <div className="space-y-3">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2">
+                  ¿Qué incluye el plan? (tabs y secciones)
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                  {ALL_FEATURES.filter((f) => f.grupo !== "ajuste").map(({ key, label, description }) => (
+                    <div
+                      key={key}
+                      className="flex items-center justify-between rounded-md border border-border p-2 cursor-pointer hover:bg-muted/30"
+                      onClick={() => toggleFeature(key)}
+                    >
+                      <div className="min-w-0 flex-1">
+                        <p className="text-sm font-medium">{label}</p>
+                        <p className="text-[10px] text-muted-foreground truncate">{description}</p>
+                      </div>
+                      <Switch checked={!!editing.features[key]} disabled={saving} />
                     </div>
-                    <Switch checked={!!editing.features[key]} disabled={saving} />
-                  </div>
-                ))}
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wider text-primary mb-2">
+                  Funciones dentro del tab Perfil (control granular)
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                  {ALL_FEATURES.filter((f) => f.grupo === "ajuste").map(({ key, label, description }) => (
+                    <div
+                      key={key}
+                      className="flex items-center justify-between rounded-md border border-dashed border-primary/40 bg-primary/5 p-2 cursor-pointer hover:bg-primary/10"
+                      onClick={() => toggleFeature(key)}
+                    >
+                      <div className="min-w-0 flex-1">
+                        <p className="text-sm font-medium">{label}</p>
+                        <p className="text-[10px] text-muted-foreground truncate">{description}</p>
+                      </div>
+                      <Switch checked={!!editing.features[key]} disabled={saving} />
+                    </div>
+                  ))}
+                </div>
+                <p className="text-[10px] text-muted-foreground mt-1">
+                  Activá o desactivá funciones concretas dentro del tab Perfil. Así un plan puede tener el tab Perfil visible pero sin los ajustes de liquidación, los permisos de choferes o la facturación SII. Por ejemplo: el plan Premium no lleva ajustes de liquidación ni choferes (solo Pro).
+                </p>
               </div>
             </div>
 

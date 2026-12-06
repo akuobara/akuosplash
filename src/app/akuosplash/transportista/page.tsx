@@ -350,6 +350,9 @@ function TransportistaPage() {
                     refreshKey={refreshKey}
                     onRefresh={refresh}
                     onCamionesChange={(cs) => setCamiones(cs as Camion[])}
+                    features={features as Record<string, boolean> | null}
+                    planId={planId}
+                    onUpgrade={() => { if (features?.subscripcion) setTab("subscripcion"); }}
                   />
                 </div>
               </ErrorBoundary>

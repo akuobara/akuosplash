@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -14,7 +14,7 @@ import {
 } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 import { Switch } from "@/components/ui/switch";
-import { Loader2, Save, Info, Droplets, HandCoins, Users, Receipt, FileText, Calendar, Smartphone } from "lucide-react";
+import { Loader2, Save, Info, Droplets, HandCoins, Users, Receipt, FileText, Calendar, Smartphone, Lock, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { apiPut } from "@/components/akuosplash/akuosplash-api-client";
 import {
@@ -72,6 +72,38 @@ interface ConfiguracionTabProps {
   refreshKey: number;
   onRefresh: () => void;
   onCamionesChange: (camiones: { id: string; nombre: string; patente: string | null; capacidad: number; activo: boolean }[]) => void;
+  // Features del plan activo del transportista (control granular de Cards dentro de este tab).
+  // Si un flag es false, la Card correspondiente se reemplaza por un teaser bloqueado (lock).
+  features?: Record<string, boolean> | null;
+  planId?: string;
+  onUpgrade?: () => void;
+}
+
+// Card teaser bloqueada: se muestra cuando una función no está incluida en el plan del
+// transportista. Sirve de gancho para invitar a mejorar de plan en lugar de ocultar la
+// funcionalidad por completo.
+function LockedFeatureCard({ icon, title, hint, onUpgrade }: { icon: ReactNode; title: string; hint: string; onUpgrade?: () => void }) {
+  return (
+    <Card className="border-dashed">
+      <CardHeader className="pb-3">
+        <div className="flex items-center gap-2">
+          <span className="text-muted-foreground">{icon}</span>
+          <CardTitle className="text-base text-muted-foreground">{title}</CardTitle>
+          <Lock className="ml-auto h-4 w-4 text-muted-foreground" />
+        </div>
+      </CardHeader>
+      <CardContent>
+        <div className="rounded-lg bg-muted/40 p-3 text-sm">
+          <p className="text-muted-foreground">{hint}</p>
+          {onUpgrade && (
+            <Button variant="outline" size="sm" className="mt-2" onClick={onUpgrade}>
+              <Sparkles className="mr-2 h-3.5 w-3.5" /> Mejorar plan
+            </Button>
+          )}
+        </div>
+      </CardContent>
+    </Card>
+  );
 }
 
 export function ConfiguracionTab({
@@ -80,6 +112,9 @@ export function ConfiguracionTab({
   refreshKey,
   onRefresh,
   onCamionesChange,
+  features,
+  planId,
+  onUpgrade,
 }: ConfiguracionTabProps) {
   const [nombreChofer, setNombreChofer] = useState("");
   const [nombreDueno, setNombreDueno] = useState("");
@@ -432,6 +467,7 @@ export function ConfiguracionTab({
       </Card>
 
       {/* Modo de liquidación */}
+      {(features?.ajustesLiquidacion ?? true) ? (
       <Card>
         <CardHeader className="pb-3">
           <div className="flex items-center gap-2">
@@ -703,8 +739,17 @@ export function ConfiguracionTab({
           )}
         </CardContent>
       </Card>
+      ) : (
+        <LockedFeatureCard
+          icon={<HandCoins className="h-4 w-4" />}
+          title="Liquidación e impuestos del chofer"
+          hint="Los ajustes de liquidación e impuestos del chofer (modo de reparto, período de cierre y boleta de honorarios) no están incluidos en tu plan. Disponible en el plan Pro."
+          onUpgrade={onUpgrade}
+        />
+      )}
 
       {/* Permisos para choferes */}
+      {(features?.permisosChoferes ?? true) ? (
       <Card>
         <CardHeader className="pb-3">
           <div className="flex items-center gap-2">
@@ -755,8 +800,17 @@ export function ConfiguracionTab({
           </div>
         </CardContent>
       </Card>
+      ) : (
+        <LockedFeatureCard
+          icon={<Users className="h-4 w-4" />}
+          title="Permisos para choferes"
+          hint="La configuración de permisos para choferes (si pueden editar clientes, crear pedidos, etc.) no está incluida en tu plan. Disponible en el plan Pro."
+          onUpgrade={onUpgrade}
+        />
+      )}
 
       {/* Facturación electrónica SII — wasabil.com */}
+      {(features?.facturacionSii ?? true) ? (
       <Card>
         <CardHeader className="pb-3">
           <div className="flex items-center gap-2">
@@ -785,6 +839,14 @@ export function ConfiguracionTab({
           </div>
         </CardContent>
       </Card>
+      ) : (
+        <LockedFeatureCard
+          icon={<FileText className="h-4 w-4" />}
+          title="Facturación electrónica (SII)"
+          hint="La facturación electrónica automática ante el SII (integración con wasabil.com) no está incluida en tu plan. Disponible en los planes de pago."
+          onUpgrade={onUpgrade}
+        />
+      )}
 
       <div className="flex justify-end">
         <Button onClick={handleSave} disabled={saving} size="lg">
