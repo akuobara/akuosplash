@@ -436,10 +436,16 @@ export function ConfiguracionTab({
         <CardHeader className="pb-3">
           <div className="flex items-center gap-2">
             <HandCoins className="h-4 w-4 text-primary" />
-            <CardTitle className="text-base">Modo de liquidación con la administración</CardTitle>
+            <CardTitle className="text-base">Liquidación e impuestos del chofer</CardTitle>
           </div>
+          <p className="text-xs text-muted-foreground mt-1">
+            Cómo se calcula el pago del chofer: modo y reparto de utilidad, período de cierre, e impuestos/imposiciones que se descuentan al chofer (boleta de honorarios, retención, previsión). <strong>No</strong> incluye el IVA de las ventas.
+          </p>
         </CardHeader>
         <CardContent className="space-y-4">
+          <div className="flex items-center gap-2">
+            <h3 className="text-sm font-semibold">Modo de liquidación</h3>
+          </div>
           <div className="space-y-2">
             <Label htmlFor="cfgModoLiquidacion">Modo</Label>
             <Select value={modoLiquidacion} onValueChange={setModoLiquidacion}>
@@ -550,18 +556,11 @@ export function ConfiguracionTab({
               </div>
             </div>
           )}
-        </CardContent>
-      </Card>
-
-      {/* PERÍODO DE LIQUIDACIÓN */}
-      <Card>
-        <CardHeader className="pb-3">
+          <Separator className="my-4" />
           <div className="flex items-center gap-2">
             <Calendar className="h-4 w-4 text-primary" />
-            <CardTitle className="text-base">Período de liquidación</CardTitle>
+            <h3 className="text-sm font-semibold">Período de liquidación</h3>
           </div>
-        </CardHeader>
-        <CardContent className="space-y-4">
           <div className="space-y-2">
             <Label htmlFor="cfgPeriodo">Tipo de período</Label>
             <Select value={periodoLiquidacion} onValueChange={setPeriodoLiquidacion}>
@@ -618,18 +617,14 @@ export function ConfiguracionTab({
               </p>
             </div>
           )}
-        </CardContent>
-      </Card>
-
-      {/* IMPUESTOS — nueva sección */}
-      <Card>
-        <CardHeader className="pb-3">
+          <Separator className="my-4" />
           <div className="flex items-center gap-2">
             <Receipt className="h-4 w-4 text-primary" />
-            <CardTitle className="text-base">Impuestos</CardTitle>
+            <h3 className="text-sm font-semibold">Impuestos / imposiciones del chofer</h3>
           </div>
-        </CardHeader>
-        <CardContent className="space-y-4">
+          <p className="text-xs text-muted-foreground">
+            Impuestos e imposiciones que se descuentan al chofer en cada liquidación (boleta de honorarios: 10.75% retención + 4.5% previsión). No es el IVA de las ventas.
+          </p>
           <div className="space-y-2">
             <Label htmlFor="cfgTipoTributo">Tipo de tributo</Label>
             <Select value={tipoTributo} onValueChange={onChangeTipoTributo}>

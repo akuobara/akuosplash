@@ -20,6 +20,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
   if (body.telefono !== undefined) data.telefono = body.telefono || null;
   if (!isSelf && body.activo !== undefined) data.activo = !!body.activo;
   if (body.licenciaFotoUrl !== undefined) data.licenciaConducirUrl = body.licenciaFotoUrl || null;
+  if (body.licenciaAtrasUrl !== undefined) data.licenciaConducirAtrasUrl = body.licenciaAtrasUrl || null;
   let actualizado: any = { id };
   if (Object.keys(data).length > 0) {
     actualizado = await akuosplashDb.akuoUsuario.update({ where: { id }, data });

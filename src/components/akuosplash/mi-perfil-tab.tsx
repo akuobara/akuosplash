@@ -31,6 +31,7 @@ interface MiPerfilData {
       numero: string | null;
       vencimiento: string | null;
       fotoUrl: string | null;
+      fotoAtrasUrl: string | null;
     };
   };
   camiones: {
@@ -68,8 +69,8 @@ export function MiPerfilTab({ onLogout }: { onLogout?: () => void }) {
 
   useEffect(() => { cargar(); }, [cargar]);
 
-  // --- Licencia editable: el chofer sube su propia licencia ---
-  const [licForm, setLicForm] = useState({ clase: "", numero: "", vencimiento: "", fotoUrl: "" });
+  // --- Licencia editable: el chofer sube su propia licencia (frente + dorso) ---
+  const [licForm, setLicForm] = useState({ clase: "", numero: "", vencimiento: "", fotoUrl: "", fotoAtrasUrl: "" });
   const [licSaving, setLicSaving] = useState(false);
   useEffect(() => {
     if (data?.usuario.licencia) {
@@ -79,6 +80,7 @@ export function MiPerfilTab({ onLogout }: { onLogout?: () => void }) {
         numero: l.numero || "",
         vencimiento: l.vencimiento ? new Date(l.vencimiento).toISOString().split("T")[0] : "",
         fotoUrl: l.fotoUrl || "",
+        fotoAtrasUrl: l.fotoAtrasUrl || "",
       });
     }
   }, [data]);
@@ -92,6 +94,7 @@ export function MiPerfilTab({ onLogout }: { onLogout?: () => void }) {
         licenciaNumero: licForm.numero || null,
         licenciaVencimiento: licForm.vencimiento ? new Date(licForm.vencimiento).toISOString() : null,
         licenciaFotoUrl: licForm.fotoUrl || null,
+        licenciaAtrasUrl: licForm.fotoAtrasUrl || null,
       });
       toast.success("Licencia guardada");
       cargar();
@@ -190,11 +193,18 @@ export function MiPerfilTab({ onLogout }: { onLogout?: () => void }) {
             </div>
           </div>
           <PhotoUploadField
-            label="Foto de la licencia"
+            label="Foto de la licencia (frente)"
             value={licForm.fotoUrl}
             onChange={(v) => setLicForm({ ...licForm, fotoUrl: v })}
             uploadTipo="licencia_de_conducir"
-            helpText="Foto frontal del carné (frente). JPG/PNG/WebP, máx 5MB."
+            helpText="Foto frontal del carné. JPG/PNG/WebP, máx 5MB."
+          />
+          <PhotoUploadField
+            label="Foto de la licencia (atrás)"
+            value={licForm.fotoAtrasUrl}
+            onChange={(v) => setLicForm({ ...licForm, fotoAtrasUrl: v })}
+            uploadTipo="licencia_de_conducir_atras"
+            helpText="Reverso del carné (dorso). JPG/PNG/WebP, máx 5MB."
           />
           <Button onClick={guardarLicencia} disabled={licSaving} size="sm" className="w-full">
             {licSaving ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Save className="h-4 w-4 mr-2" />}

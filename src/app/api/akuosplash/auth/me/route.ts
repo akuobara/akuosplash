@@ -46,9 +46,10 @@ export async function GET(req: Request) {
     }
 
     // Licencia de conducir del usuario logueado (campos licenciaClase/Numero/Vencimiento
-    // vía columnas de auto-migración; la foto vive en licenciaConducirUrl, donde el PATCH la guarda).
-    // akuoGetCurrentUser no carga estos campos, así que vía libsql directo.
-    let licencia: { clase: string | null; numero: string | null; vencimiento: string | null; fotoUrl: string | null } = { clase: null, numero: null, vencimiento: null, fotoUrl: null };
+    // vía columnas de auto-migración; las fotos frente/dorso viven en licenciaConducirUrl /
+    // licenciaConducirAtrasUrl, donde el PATCH las guarda). akuoGetCurrentUser no carga
+    // estos campos, así que vía libsql directo.
+    let licencia: { clase: string | null; numero: string | null; vencimiento: string | null; fotoUrl: string | null; fotoAtrasUrl: string | null } = { clase: null, numero: null, vencimiento: null, fotoUrl: null, fotoAtrasUrl: null };
     try {
       const { createClient } = await import("@libsql/client");
       const client = createClient({
@@ -56,7 +57,7 @@ export async function GET(req: Request) {
         authToken: process.env.DATABASE_AUTH_TOKEN,
       });
       const r = await client.execute({
-        sql: "SELECT licenciaClase, licenciaNumero, licenciaVencimiento, licenciaConducirUrl FROM AkuoUsuario WHERE id = ?",
+        sql: "SELECT licenciaClase, licenciaNumero, licenciaVencimiento, licenciaConducirUrl, licenciaConducirAtrasUrl FROM AkuoUsuario WHERE id = ?",
         args: [user.id],
       });
       const row = r.rows[0] as any;
@@ -66,6 +67,7 @@ export async function GET(req: Request) {
           numero: row.licenciaNumero ?? null,
           vencimiento: row.licenciaVencimiento ?? null,
           fotoUrl: row.licenciaConducirUrl ?? null,
+          fotoAtrasUrl: row.licenciaConducirAtrasUrl ?? null,
         };
       }
     } catch (e: any) {
