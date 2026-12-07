@@ -50,7 +50,9 @@ interface VueltaActual {
   ventas: number;
   efectivo: number;
   transferencia: number;
-  numEntregas: number;
+  cantidadEntregas: number;
+  capacidadCamion?: number;
+  litrosRestantes?: number;
 }
 
 interface Entrega {
@@ -478,15 +480,21 @@ function VueltaWidgetAkuo({ vueltaActual, onIniciar, onCerrar, onRegistrarEntreg
             <Square className="h-4 w-4 mr-1" /> Cerrar
           </Button>
         </div>
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+        <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
           <div className="rounded-lg bg-white/60 p-2 text-center">
             <p className="text-[10px] uppercase text-gray-500">Entregas</p>
-            <p className="text-lg font-bold tabular-nums">{vueltaActual.numEntregas}</p>
+            <p className="text-lg font-bold tabular-nums">{vueltaActual.cantidadEntregas}</p>
           </div>
           <div className="rounded-lg bg-white/60 p-2 text-center">
-            <p className="text-[10px] uppercase text-gray-500">Litros</p>
-            <p className="text-lg font-bold tabular-nums">{formatNumber(vueltaActual.litros)}</p>
+            <p className="text-[10px] uppercase text-gray-500">Entregado</p>
+            <p className="text-lg font-bold tabular-nums">{formatNumber(vueltaActual.litros)} L</p>
           </div>
+          {(vueltaActual.capacidadCamion ?? 0) > 0 && (
+            <div className="rounded-lg bg-white/60 p-2 text-center">
+              <p className="text-[10px] uppercase text-gray-500">Disponible</p>
+              <p className="text-lg font-bold tabular-nums text-blue-600">{formatNumber(vueltaActual.litrosRestantes ?? 0)} L</p>
+            </div>
+          )}
           <div className="rounded-lg bg-white/60 p-2 text-center">
             <p className="text-[10px] uppercase text-gray-500">Efectivo</p>
             <p className="text-sm font-bold tabular-nums text-emerald-600">{formatCLP(vueltaActual.efectivo)}</p>
@@ -496,6 +504,20 @@ function VueltaWidgetAkuo({ vueltaActual, onIniciar, onCerrar, onRegistrarEntreg
             <p className="text-sm font-bold tabular-nums text-blue-600">{formatCLP(vueltaActual.transferencia)}</p>
           </div>
         </div>
+        {(vueltaActual.capacidadCamion ?? 0) > 0 && (
+          <div>
+            <div className="flex justify-between text-[10px] text-gray-500 mb-1">
+              <span>Tanque (resta)</span>
+              <span>{formatNumber(vueltaActual.litrosRestantes ?? 0, 0)} / {formatNumber(vueltaActual.capacidadCamion ?? 0, 0)} L</span>
+            </div>
+            <div className="h-2 rounded-full bg-gray-200 overflow-hidden">
+              <div
+                className="h-full bg-blue-500 transition-all"
+                style={{ width: `${Math.min(100, (vueltaActual.capacidadCamion ?? 0) > 0 ? ((vueltaActual.litrosRestantes ?? 0) / (vueltaActual.capacidadCamion ?? 1)) * 100 : 0)}%` }}
+              />
+            </div>
+          </div>
+        )}
         <Button onClick={onRegistrarEntrega} className="w-full bg-blue-600 hover:bg-blue-700">
           <Plus className="h-4 w-4 mr-1" /> Registrar entrega
         </Button>

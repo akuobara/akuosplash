@@ -20,10 +20,13 @@ export async function GET(req: NextRequest) {
     creadoEn: { gte: start, lte: end },
   };
   if (scope.esChofer) {
-    // Chofer: solo entregas de SUS vueltas (vuelta.choferId) + legacy (vueltas sin choferId de sus camiones)
+    // Chofer: sus entregas. Incluye (a) entregas de sus vueltas, (b) legacy de vueltas sin
+    // choferId pero de sus camiones, y (c) entregas sin vuelta propia de sus camiones
+    // (para no perder entregas registradas antes de que existiera la auto-creación de vuelta).
     entregasWhere.OR = [
       { vuelta: { choferId: scope.user.id } },
       { vuelta: { choferId: null, vehiculoId: { in: scope.camionesAsignadosIds } } },
+      { vueltaId: null, vehiculoId: { in: scope.camionesAsignadosIds } },
     ];
   }
 
@@ -60,19 +63,38 @@ export async function POST(req: NextRequest) {
   const precioPorLitro = body.precioPorLitro ? Number(body.precioPorLitro) : 0;
   const total = body.total !== undefined ? Number(body.total) : Math.round(litros * precioPorLitro);
 
-  // Si hay vuelta activa, asociar la entrega a ella
-  let vueltaId: string | null = body.vueltaId || null;
-  if (!vueltaId) {
-    const vueltaActiva = await akuosplashDb.akuoVuelta.findFirst({
-      where: { transportistaId: tid, activa: true, cerradaEn: null },
-    });
-    if (vueltaActiva) vueltaId = vueltaActiva.id;
-  }
-
-  // Chofer: si no eligió camión, usar el primero que tiene asignado
+  // Chofer: si no eligió camión, usar el primero que tiene asignado (lo necesitamos antes
+  // de resolver/crear la vuelta, porque la vuelta lleva el camión).
   let vehiculoId = body.vehiculoId || null;
   if (scope.esChofer && !vehiculoId) {
     vehiculoId = akuoPrimerCamionAsignado(scope);
+  }
+
+  // Asociar la entrega a una vuelta activa. Si el chofer no tiene una, se crea
+  // automáticamente para que la entrega SIEMPRE quede visible en su lista y sume al
+  // tracking de agua de la vuelta. Sin esto, una entrega sin vuelta quedaba filtrada
+  // por la relación `vuelta` del GET y el chofer veía "no se registró nada".
+  let vueltaId: string | null = body.vueltaId || null;
+  if (!vueltaId) {
+    const activaWhere: any = { transportistaId: tid, activa: true, cerradaEn: null };
+    // Chofer: solo SU vuelta activa (no colgarse de la vuelta de otro chofer).
+    if (scope.esChofer) activaWhere.choferId = scope.user.id;
+    const vueltaActiva = await akuosplashDb.akuoVuelta.findFirst({ where: activaWhere });
+    if (vueltaActiva) {
+      vueltaId = vueltaActiva.id;
+    } else {
+      // Sin vuelta activa → crear una para este chofer (o genérica si es transportista).
+      const choferId = scope.esChofer ? scope.user.id : (body.choferId || null);
+      const ultima = await akuosplashDb.akuoVuelta.findFirst({
+        where: { transportistaId: tid },
+        orderBy: { numero: "desc" },
+      });
+      const numero = (ultima?.numero || 0) + 1;
+      const nueva = await akuosplashDb.akuoVuelta.create({
+        data: { numero, transportistaId: tid, vehiculoId, choferId, nota: null },
+      });
+      vueltaId = nueva.id;
+    }
   }
 
   const entrega = await akuosplashDb.akuoEntrega.create({

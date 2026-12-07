@@ -79,6 +79,8 @@ export async function GET() {
       ventas,
       efectivo,
       transferencia,
+      capacidadCamion: vuelta.vehiculo?.capacidadLitros ?? 0,
+      litrosRestantes: Math.max(0, (vuelta.vehiculo?.capacidadLitros ?? 0) - litros),
       cantidadEntregas: entregasList.length,
       entregas: entregasList,
     } : null,

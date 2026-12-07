@@ -29,6 +29,7 @@ export async function GET(req: NextRequest) {
     ? { OR: [
         { vuelta: { choferId: scope.user.id } },
         { vuelta: { choferId: null, vehiculoId: { in: scope.camionesAsignadosIds } } },
+        { vueltaId: null, vehiculoId: { in: scope.camionesAsignadosIds } },
       ] }
     : {};
   const choferDirectoFiltro = scope.esChofer
