@@ -56,6 +56,16 @@ export async function GET() {
   // Trial activo: plan activo pagado vía la validación de tarjeta
   const esTrial = u.transbankStatus === "TRIAL" && !!u.planActivoHasta && u.planActivoHasta > new Date();
 
+  // Regalo de lanzamiento: plan pagado activo que NO pagó nada ni inscribió tarjeta
+  // (PRO gratis hasta fin de mes al registrarse, sin datos de pago)
+  const esRegalo =
+    !esTrial &&
+    !!u.plan && u.plan !== "gratis" && u.plan !== "free" &&
+    !!u.planActivoHasta && u.planActivoHasta > new Date() &&
+    !u.transbankAuthorizationCode &&
+    !u.mpSubPreapprovalId &&
+    !u.tbkSubscriptionActive;
+
   // Recordar que la prueba termina pronto (una sola vez, faltando 5 días)
   if (esTrial && u.planActivoHasta) {
     const diasRestantes = Math.ceil((u.planActivoHasta.getTime() - Date.now()) / (1000 * 60 * 60 * 24));
@@ -102,6 +112,7 @@ export async function GET() {
       // Mes de prueba gratis
       trialDisponible,
       esTrial,
+      esRegalo,
       transbankBuyOrder: u.transbankBuyOrder,
       transbankStatus: u.transbankStatus,
       transbankAmount: u.transbankAmount,

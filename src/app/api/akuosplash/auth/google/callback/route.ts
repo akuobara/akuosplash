@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { akuosplashDb } from "@/lib/akuosplash-db";
 import { akuoSignToken, akuoSetSessionCookie, akuoNotificar } from "@/lib/akuosplash-auth";
-import { ensureAkuoConfigColumns } from "@/lib/akuosplash-plans";
+import { ensureAkuoConfigColumns, datosPlanRegaloAlta } from "@/lib/akuosplash-plans";
 export async function GET(req: NextRequest) {
   // Asegurar que las columnas nuevas existan antes de cualquier query
   await ensureAkuoConfigColumns();
@@ -53,25 +53,49 @@ export async function GET(req: NextRequest) {
       // Si no hay superadmin, el primero es superadmin
       // Si hay superadmin, usar el rol deseado (cliente o transportista)
       const rol: string = sa ? (quiereSerTransportista ? "transportista" : "cliente") : "superadmin";
+      // Regalo de lanzamiento: transportistas nuevos arrancan en PRO gratis hasta fin de mes
+      const regalo = rol === "transportista" ? await datosPlanRegaloAlta() : null;
       usuario = await akuosplashDb.akuoUsuario.create({
         data: {
           email: g.email.toLowerCase(), nombre: g.name || "Usuario Google",
           avatarUrl: g.picture || null, googleId: g.id, rol,
-          aprobado: true, plan: "free",
-          vehiculosPermitidos: rol === "superadmin" ? 999 : 1,
+          aprobado: true,
+          plan: regalo ? regalo.plan : "free",
+          planActivoDesde: regalo?.planActivoDesde || null,
+          planActivoHasta: regalo?.planActivoHasta || null,
+          suscripcionActiva: !!regalo,
+          vehiculosPermitidos: rol === "superadmin" ? 999 : (regalo?.vehiculosPermitidos ?? 1),
         },
         select: selectFields,
       });
       isNewClient = true;
-      await akuoNotificar(usuario.id, "bienvenida", "¡Bienvenido a AkuoSplash!", `Hola ${usuario.nombre}, te registraste con Google.`, "/akuosplash");
+      await akuoNotificar(
+        usuario.id,
+        "bienvenida",
+        "¡Bienvenido a AkuoSplash!",
+        regalo
+          ? `Hola ${usuario.nombre}, te registraste con Google. 🎁 Tenés el plan PRO de regalo hasta el ${regalo.planActivoHasta.toLocaleDateString("es-CL")} — sin cargos y sin datos de pago.`
+          : `Hola ${usuario.nombre}, te registraste con Google.`,
+        "/akuosplash"
+      );
     } else if (quiereSerTransportista && usuario.rol === "cliente") {
-      // El usuario ya existe como cliente pero quiere ser transportista — upgrade
+      // El usuario ya existe como cliente pero quiere ser transportista — upgrade.
+      // Se le aplica el regalo de lanzamiento solo si no tenía ya un plan pagado.
+      const planActual = (usuario as any).plan;
+      const regalo = !planActual || planActual === "free" || planActual === "gratis" ? await datosPlanRegaloAlta() : null;
       usuario = await akuosplashDb.akuoUsuario.update({
         where: { id: usuario.id },
         data: {
           rol: "transportista",
           googleId: g.id,
           avatarUrl: g.picture || usuario.avatarUrl,
+          ...(regalo ? {
+            plan: regalo.plan,
+            planActivoDesde: regalo.planActivoDesde,
+            planActivoHasta: regalo.planActivoHasta,
+            suscripcionActiva: true,
+            vehiculosPermitidos: regalo.vehiculosPermitidos,
+          } : {}),
         },
         select: selectFields,
       }).catch(() => usuario);

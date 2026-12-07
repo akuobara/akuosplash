@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { akuosplashDb } from "@/lib/akuosplash-db";
 import { akuoSignToken, akuoSetSessionCookie, akuoNotificar } from "@/lib/akuosplash-auth";
 import { detectarZona } from "@/lib/akuosplash-mercadopago";
-import { ensureAkuoConfigColumns } from "@/lib/akuosplash-plans";
+import { ensureAkuoConfigColumns, datosPlanRegaloAlta } from "@/lib/akuosplash-plans";
 import bcrypt from "bcryptjs";
 
 export async function POST(req: NextRequest) {
@@ -49,7 +49,11 @@ export async function POST(req: NextRequest) {
     const superadminExistente = await akuosplashDb.akuoUsuario.findFirst({ where: { rol: "superadmin" } });
     const rolFinal = superadminExistente ? rol : "superadmin";
     const passwordHash = await bcrypt.hash(password, 10);
-    const vehiculosPermitidos = rolFinal === "superadmin" ? 999 : 1;
+
+    // Regalo de lanzamiento: transportistas nuevos arrancan en PRO gratis hasta fin de mes,
+    // sin ingresar datos de pago. Al vencer vuelven a Gratis automáticamente.
+    const regalo = rolFinal === "transportista" ? await datosPlanRegaloAlta() : null;
+    const vehiculosPermitidos = rolFinal === "superadmin" ? 999 : (regalo?.vehiculosPermitidos ?? 1);
 
     // Tipo de persona + datos de empresa (solo para clientes)
     const tipoPersona = rol === "cliente" ? (body.tipoPersona === "empresa" ? "empresa" : "natural") : null;
@@ -72,13 +76,27 @@ export async function POST(req: NextRequest) {
         email, nombre, telefono, passwordHash, rol: rolFinal,
         // Transportista puede usar la app inmediatamente (productividad)
         // La verificación del marketplace es separada (campo verificado)
-        aprobado: true, plan: "free", vehiculosPermitidos,
+        aprobado: true,
+        // Plan PRO de regalo hasta fin de mes (transportistas) — sin datos de pago
+        plan: regalo ? regalo.plan : "free",
+        planActivoDesde: regalo?.planActivoDesde || null,
+        planActivoHasta: regalo?.planActivoHasta || null,
+        suscripcionActiva: !!regalo,
+        vehiculosPermitidos,
         rut, direccion, comuna, lat, lng, indicacionesAcceso, zonaId,
         tipoPersona, rutEmpresa, razonSocial, direccionEmpresa, giro,
         comunaEmpresa, ciudadEmpresa, telefonoEmpresa, emailEmpresa,
       },
     });
-    await akuoNotificar(usuario.id, "bienvenida", "¡Bienvenido a AkuoSplash!", `Hola ${nombre}, tu cuenta fue creada como ${rolFinal}. Ya podés usar la app.`, "/akuosplash");
+    await akuoNotificar(
+      usuario.id,
+      "bienvenida",
+      "¡Bienvenido a AkuoSplash!",
+      regalo
+        ? `Hola ${nombre}, tu cuenta fue creada como ${rolFinal}. 🎁 Tenés el plan PRO de regalo hasta el ${regalo.planActivoHasta.toLocaleDateString("es-CL")} — sin cargos y sin datos de pago.`
+        : `Hola ${nombre}, tu cuenta fue creada como ${rolFinal}. Ya podés usar la app.`,
+      "/akuosplash"
+    );
     const token = await akuoSignToken({ userId: usuario.id, rol: usuario.rol, nombre: usuario.nombre });
     await akuoSetSessionCookie(token);
     return NextResponse.json({ ok: true, user: { id: usuario.id, email: usuario.email, telefono: usuario.telefono, nombre: usuario.nombre, rol: usuario.rol, aprobado: usuario.aprobado } });

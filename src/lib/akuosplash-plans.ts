@@ -698,6 +698,42 @@ export async function puedeUsarTrial(userId: string): Promise<boolean> {
   }
 }
 
+// ==================== Regalo de lanzamiento: PRO gratis hasta fin de mes ====================
+// Cada transportista que se registra arranca en plan PRO SIN ingresar datos de pago.
+// Vigencia: hasta el último día del mes en que se registró (23:59:59).
+// Al vencer, getPlanActivo() lo devuelve como "gratis" automáticamente y el cron
+// expirar-planes lo rebaja en la DB + notifica. Sin cobros ni renovación automática.
+export const PLAN_REGALO: PlanId = "pro";
+
+export function finDeMesActual(desde: Date = new Date()): Date {
+  // día 0 del mes siguiente = último día del mes actual
+  return new Date(desde.getFullYear(), desde.getMonth() + 1, 0, 23, 59, 59, 999);
+}
+
+// Datos de plan a asignar al registrar un transportista nuevo.
+// Lee el límite de vehículos real del plan PRO desde AkuoConfig (default 5).
+export async function datosPlanRegaloAlta(): Promise<{
+  plan: string;
+  planActivoDesde: Date;
+  planActivoHasta: Date;
+  vehiculosPermitidos: number;
+}> {
+  const desde = new Date();
+  let vehiculosPermitidos = 5;
+  try {
+    const config = await akuosplashDb.akuoConfig.findFirst();
+    const configs = JSON.parse(config?.planConfigsJson || "{}");
+    const pro = configs[PLAN_REGALO];
+    if (pro && Number(pro.maxVehiculos) > 0) vehiculosPermitidos = Number(pro.maxVehiculos);
+  } catch {}
+  return {
+    plan: PLAN_REGALO,
+    planActivoDesde: desde,
+    planActivoHasta: finDeMesActual(desde),
+    vehiculosPermitidos,
+  };
+}
+
 // Devuelve la config de MP para el SPLIT (cuando el cliente paga por agua en el marketplace).
 // Una sola cuenta para todos los planes — la comisión la calcula el backend de AkuoSplash.
 // Si mpSplitMode === "none" (Plan Gratis), no se usa MP split → devolver null.

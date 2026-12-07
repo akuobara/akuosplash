@@ -4,6 +4,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { akuosplashDb } from "@/lib/akuosplash-db";
 import { akuoSignToken, akuoSetSessionCookie } from "@/lib/akuosplash-auth";
+import { datosPlanRegaloAlta } from "@/lib/akuosplash-plans";
 
 export async function POST(req: NextRequest) {
   try {
@@ -60,14 +61,19 @@ export async function POST(req: NextRequest) {
       });
       const rolFinal = superadminExistente ? rol : "superadmin";
 
-      const vehiculosPermitidos = rolFinal === "superadmin" ? 999 : 1;
+      // Regalo de lanzamiento: transportistas nuevos arrancan en PRO gratis hasta fin de mes
+      const regalo = rolFinal === "transportista" ? await datosPlanRegaloAlta() : null;
+      const vehiculosPermitidos = rolFinal === "superadmin" ? 999 : (regalo?.vehiculosPermitidos ?? 1);
       usuario = await akuosplashDb.akuoUsuario.create({
         data: {
           email,
           nombre,
           rol: rolFinal,
           aprobado: rolFinal !== "transportista",
-          plan: "free",
+          plan: regalo ? regalo.plan : "free",
+          planActivoDesde: regalo?.planActivoDesde || null,
+          planActivoHasta: regalo?.planActivoHasta || null,
+          suscripcionActiva: !!regalo,
           vehiculosPermitidos,
         },
       });
@@ -77,7 +83,9 @@ export async function POST(req: NextRequest) {
           usuarioId: usuario.id,
           tipo: "bienvenida",
           titulo: "¡Bienvenido a AkuoSplash!",
-          mensaje: `Hola ${nombre}, tu cuenta fue creada como ${rolFinal}.`,
+          mensaje: regalo
+            ? `Hola ${nombre}, tu cuenta fue creada como ${rolFinal}. 🎁 Tenés el plan PRO de regalo hasta el ${regalo.planActivoHasta.toLocaleDateString("es-CL")} — sin cargos y sin datos de pago.`
+            : `Hola ${nombre}, tu cuenta fue creada como ${rolFinal}.`,
           link: "/akuosplash",
         },
       });

@@ -17,9 +17,10 @@ interface SubscripcionInfo {
   plan: string;
   planActivoDesde?: string | null;
   planActivoHasta?: string | null;
-  // Mes de prueba gratis (1 vez por usuario, al contratar)
+  // Mes de prueba gratis (1 vez por usuario, al contratar) / regalo de lanzamiento
   trialDisponible?: boolean;
   esTrial?: boolean;
+  esRegalo?: boolean;
   transbankStatus?: string | null;
   transbankAmount?: number | null;
   transbankPlanSolicitado?: string | null;
@@ -310,6 +311,8 @@ export function SubscripcionTab({ user, onUpdated }: SubscripcionTabProps) {
   // Mes de prueba: activo ahora, u ofrecible al contratar (solo ciclo mensual, como Webpay)
   const esTrial = !!info?.esTrial && !!estaActivo;
   const trialDisponible = !!info?.trialDisponible && !estaActivo && ciclo === "mensual";
+  // Regalo de lanzamiento: PRO gratis hasta fin de mes, sin datos de pago
+  const esRegalo = !!info?.esRegalo && !!estaActivo;
 
   // Helper para renderizar cada plan card
   function PlanCard({ planId, plan }: { planId: PlanId; plan: PlanConfig }) {
@@ -431,6 +434,7 @@ export function SubscripcionTab({ user, onUpdated }: SubscripcionTabProps) {
                 )}
                 Plan actual: <strong className="uppercase">{planActual}</strong>
                 {esTrial && <Badge className="bg-violet-100 text-violet-800 border-violet-200">prueba gratis</Badge>}
+                {esRegalo && <Badge className="bg-emerald-100 text-emerald-800 border-emerald-200">de regalo</Badge>}
               </p>
               {estaActivo ? (
                 esTrial ? (
@@ -440,6 +444,15 @@ export function SubscripcionTab({ user, onUpdated }: SubscripcionTabProps) {
                     </p>
                     <p className="text-xs text-muted-foreground mt-1">
                       Al terminar tu prueba volvés al plan Gratis. Renová desde acá para no perder los beneficios.
+                    </p>
+                  </>
+                ) : esRegalo ? (
+                  <>
+                    <p className="text-xs text-emerald-700 mt-1 font-medium">
+                      🎁 Plan de regalo activo hasta el {planActivoHasta!.toLocaleDateString("es-CL")} ({diasRestantes} días restantes)
+                    </p>
+                    <p className="text-xs text-muted-foreground mt-1">
+                      Sin cargos y sin datos de pago: al terminar pasás al plan Gratis automáticamente.
                     </p>
                   </>
                 ) : (
