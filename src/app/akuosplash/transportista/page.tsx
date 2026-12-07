@@ -264,13 +264,14 @@ function TransportistaPage() {
 
       <div className="mx-auto w-full max-w-6xl px-3 py-4 sm:px-6">
         <Tabs value={effectiveTab} onValueChange={(v) => { if (allowedTabs.includes(v as TabKey)) setTab(v as TabKey); }}>
+          {/* Selector mobile — igual que AljibeApp */}
           <select
             value={effectiveTab}
             onChange={(e) => {
               const v = e.target.value as TabKey;
               if (allowedTabs.includes(v)) setTab(v);
             }}
-            className="w-full mb-4 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-medium"
+            className="sm:hidden w-full mb-4 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-medium"
           >
             {allowedTabs.includes("dashboard") && <option value="dashboard">📊 Panel</option>}
             {allowedTabs.includes("pedidos") && <option value="pedidos">📋 Pedidos</option>}
@@ -285,6 +286,21 @@ function TransportistaPage() {
             {allowedTabs.includes("subscripcion") && <option value="subscripcion">💎 Subscripción</option>}
             {allowedTabs.includes("perfil") && <option value="perfil">⚙️ Perfil y configuración</option>}
           </select>
+          {/* Tabs desktop con iconos — igual que AljibeApp */}
+          <TabsList className="hidden sm:flex sm:w-full sm:gap-1 sm:h-auto bg-muted/40 p-1">
+            {allowedTabs.includes("dashboard") && <TabsTrigger value="dashboard" className="flex-initial shrink-0"><LayoutDashboard className="mr-1 h-4 w-4" /> <span className="inline">Panel</span></TabsTrigger>}
+            {allowedTabs.includes("pedidos") && <TabsTrigger value="pedidos" className="flex-initial shrink-0"><ClipboardList className="mr-1 h-4 w-4" /> <span className="inline">Pedidos</span></TabsTrigger>}
+            {allowedTabs.includes("entregas") && <TabsTrigger value="entregas" className="flex-initial shrink-0"><Droplets className="mr-1 h-4 w-4" /> <span className="inline">Entregas</span></TabsTrigger>}
+            {allowedTabs.includes("camiones") && <TabsTrigger value="camiones" className="flex-initial shrink-0"><Truck className="mr-1 h-4 w-4" /> <span className="inline">Camiones</span></TabsTrigger>}
+            {allowedTabs.includes("gastos") && <TabsTrigger value="gastos" className="flex-initial shrink-0"><Receipt className="mr-1 h-4 w-4" /> <span className="inline">Gastos</span></TabsTrigger>}
+            {allowedTabs.includes("liquidacion") && <TabsTrigger value="liquidacion" className="flex-initial shrink-0"><Calculator className="mr-1 h-4 w-4" /> <span className="inline">Liquidación</span></TabsTrigger>}
+            {allowedTabs.includes("clientes") && <TabsTrigger value="clientes" className="flex-initial shrink-0"><Users className="mr-1 h-4 w-4" /> <span className="inline">Clientes</span></TabsTrigger>}
+            {allowedTabs.includes("recurrentes") && <TabsTrigger value="recurrentes" className="flex-initial shrink-0"><CalendarClock className="mr-1 h-4 w-4" /> <span className="inline">Recurrentes</span></TabsTrigger>}
+            {allowedTabs.includes("historial") && <TabsTrigger value="historial" className="flex-initial shrink-0"><History className="mr-1 h-4 w-4" /> <span className="inline">Historial</span></TabsTrigger>}
+            {allowedTabs.includes("equipo") && <TabsTrigger value="equipo" className="flex-initial shrink-0"><UserCog className="mr-1 h-4 w-4" /> <span className="inline">Equipo</span></TabsTrigger>}
+            {allowedTabs.includes("subscripcion") && <TabsTrigger value="subscripcion" className="flex-initial shrink-0"><Crown className="mr-1 h-4 w-4" /> <span className="inline">Subscripción</span></TabsTrigger>}
+            {allowedTabs.includes("perfil") && <TabsTrigger value="perfil" className="flex-initial shrink-0"><Settings className="mr-1 h-4 w-4" /> <span className="inline">Perfil</span></TabsTrigger>}
+          </TabsList>
 
           {allowedTabs.includes("dashboard") && (
             <TabsContent value="dashboard" className="mt-4">

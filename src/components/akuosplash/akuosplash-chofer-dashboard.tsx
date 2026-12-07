@@ -22,6 +22,8 @@ import {
   Truck, User, MessageSquare, Settings, Download, CalendarPlus,
 } from "lucide-react";
 import { StatCard } from "./stat-card";
+import { VueltaWidget, type CamionOption } from "./vuelta-widget";
+import { GastoForm } from "./gasto-form";
 import { akuoGet, akuoPost, akuoApi, formatCLP } from "./akuosplash-utils";
 import { toast } from "sonner";
 
@@ -107,7 +109,7 @@ function formatDate(d: string | Date): string {
   return date.toLocaleDateString("es-CL", { day: "2-digit", month: "short" });
 }
 
-export function AkuosplashChoferDashboard({ user, onLogout, onGoToPerfil, onGoToMensajes, onAgendarPedido, pedidosPendientes = [], embedded = false }: {
+export function AkuosplashChoferDashboard({ user, onLogout, onGoToPerfil, onGoToMensajes, onAgendarPedido, pedidosPendientes = [], camiones = [], config = null, embedded = false }: {
   user: { id: string; nombre: string; email: string | null; rol: string; plan: string };
   onLogout?: () => void;
   onGoToPerfil?: () => void;
@@ -115,6 +117,10 @@ export function AkuosplashChoferDashboard({ user, onLogout, onGoToPerfil, onGoTo
   /** Abre el formulario de pedido (switch al tab Pedidos con cliente preseleccionado). */
   onAgendarPedido?: (clienteId?: string | null) => void;
   pedidosPendientes?: any[];
+  /** Camiones del chofer (para el selector de vuelta del VueltaWidget). */
+  camiones?: CamionOption[];
+  /** Configuración del transportista (umbralCompletacionVuelta, etc.). */
+  config?: any;
   /** true → se renderiza dentro de una página con tabs propia (sin header ni fondo). */
   embedded?: boolean;
 }) {
@@ -172,24 +178,22 @@ export function AkuosplashChoferDashboard({ user, onLogout, onGoToPerfil, onGoTo
     }
   }
 
-  async function iniciarVuelta() {
-    try {
-      await akuoPost("/api/akuosplash/vueltas", {});
-      toast.success("Vuelta iniciada");
-      cargarVuelta();
-      cargar();
-    } catch (e: any) { toast.error(e.message || "Error"); }
-  }
-
-  async function cerrarVuelta() {
-    if (!vueltaActual) return;
-    try {
-      await akuoPost(`/api/akuosplash/vueltas/${vueltaActual.id}/cerrar`, {});
-      toast.success("Vuelta cerrada");
-      cargarVuelta();
-      cargar();
-    } catch (e: any) { toast.error(e.message || "Error"); }
-  }
+  // VueltaWidget (de AljibeApp) inicia/cierra la vuelta internamente; solo derivamos
+  // la shape que espera (camion en vez de vehiculo) para que salga el nombre del camión
+  // y la capacidad en el widget.
+  const vueltaParaWidget = vueltaActual
+    ? {
+        ...vueltaActual,
+        camion: vueltaActual.vehiculo
+          ? {
+              id: vueltaActual.vehiculo.id,
+              nombre: vueltaActual.vehiculo.nombre,
+              patente: vueltaActual.vehiculo.patente,
+              capacidad: vueltaActual.vehiculo.capacidadLitros,
+            }
+          : null,
+      }
+    : null;
 
   // Descarga el resumen de liquidación en PDF o Excel (mes actual o anterior).
   function descargarResumen(formato: "pdf" | "excel", offset: number) {
@@ -280,13 +284,14 @@ export function AkuosplashChoferDashboard({ user, onLogout, onGoToPerfil, onGoTo
           </div>
         </div>
 
-        {/* Vuelta actual */}
-        <VueltaWidgetAkuo
-          vueltaActual={vueltaActual}
-          onIniciar={iniciarVuelta}
-          onCerrar={cerrarVuelta}
+        {/* Vuelta actual — widget de AljibeApp (camión, Salí con / Entregado / Quedan, barra de capacidad, entregas) */}
+        <VueltaWidget
+          vueltaActual={vueltaParaWidget as any}
+          camiones={camiones}
+          isDueno={false}
+          umbralCompletacionVuelta={config?.umbralCompletacionVuelta ?? 0.975}
+          onVueltaChange={() => { cargarVuelta(); cargar(); }}
           onRegistrarEntrega={() => setEntregaFormOpen(true)}
-          loading={loading}
         />
 
         {/* Stats principales */}
@@ -431,98 +436,13 @@ export function AkuosplashChoferDashboard({ user, onLogout, onGoToPerfil, onGoTo
         <EntregaFormAkuo onClose={() => { setEntregaFormOpen(false); cargar(); cargarVuelta(); }} />
       )}
 
-      {/* Modal Registrar Gasto */}
-      {gastoFormOpen && (
-        <GastoFormAkuo onClose={() => { setGastoFormOpen(false); cargar(); }} />
-      )}
+      {/* Modal Registrar Gasto — formulario de AljibeApp (TIPOS_GASTO, pagadoPor, boleta) */}
+      <GastoForm
+        open={gastoFormOpen}
+        onOpenChange={setGastoFormOpen}
+        onSaved={() => { setGastoFormOpen(false); cargar(); }}
+      />
     </div>
-  );
-}
-
-// === Vuelta Widget simplificado ===
-function VueltaWidgetAkuo({ vueltaActual, onIniciar, onCerrar, onRegistrarEntrega, loading }: {
-  vueltaActual: VueltaActual | null;
-  onIniciar: () => void;
-  onCerrar: () => void;
-  onRegistrarEntrega: () => void;
-  loading: boolean;
-}) {
-  if (loading && !vueltaActual) return <Skeleton className="h-32 rounded-xl" />;
-
-  if (!vueltaActual) {
-    return (
-      <Card className="border-blue-200 bg-blue-50/50">
-        <CardContent className="p-4 flex items-center justify-between gap-3">
-          <div>
-            <p className="font-medium text-sm">No tenés vuelta activa</p>
-            <p className="text-xs text-gray-500">Iniciá una vuelta para registrar entregas.</p>
-          </div>
-          <Button onClick={onIniciar} className="bg-blue-600 hover:bg-blue-700">
-            <Play className="h-4 w-4 mr-1" /> Iniciar vuelta
-          </Button>
-        </CardContent>
-      </Card>
-    );
-  }
-
-  return (
-    <Card className="border-emerald-200 bg-gradient-to-br from-emerald-50 to-white">
-      <CardContent className="p-4 space-y-3">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <div className="rounded-lg bg-emerald-500/10 p-2"><Truck className="h-5 w-5 text-emerald-600" /></div>
-            <div>
-              <p className="font-bold text-sm">Vuelta #{vueltaActual.numero}</p>
-              <p className="text-xs text-gray-500">Iniciada {formatTime(vueltaActual.iniciadaEn)}</p>
-            </div>
-          </div>
-          <Button variant="outline" size="sm" onClick={onCerrar} className="text-red-600 border-red-300 hover:bg-red-50">
-            <Square className="h-4 w-4 mr-1" /> Cerrar
-          </Button>
-        </div>
-        <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
-          <div className="rounded-lg bg-white/60 p-2 text-center">
-            <p className="text-[10px] uppercase text-gray-500">Entregas</p>
-            <p className="text-lg font-bold tabular-nums">{vueltaActual.cantidadEntregas}</p>
-          </div>
-          <div className="rounded-lg bg-white/60 p-2 text-center">
-            <p className="text-[10px] uppercase text-gray-500">Entregado</p>
-            <p className="text-lg font-bold tabular-nums">{formatNumber(vueltaActual.litros)} L</p>
-          </div>
-          {(vueltaActual.capacidadCamion ?? 0) > 0 && (
-            <div className="rounded-lg bg-white/60 p-2 text-center">
-              <p className="text-[10px] uppercase text-gray-500">Disponible</p>
-              <p className="text-lg font-bold tabular-nums text-blue-600">{formatNumber(vueltaActual.litrosRestantes ?? 0)} L</p>
-            </div>
-          )}
-          <div className="rounded-lg bg-white/60 p-2 text-center">
-            <p className="text-[10px] uppercase text-gray-500">Efectivo</p>
-            <p className="text-sm font-bold tabular-nums text-emerald-600">{formatCLP(vueltaActual.efectivo)}</p>
-          </div>
-          <div className="rounded-lg bg-white/60 p-2 text-center">
-            <p className="text-[10px] uppercase text-gray-500">Transfer.</p>
-            <p className="text-sm font-bold tabular-nums text-blue-600">{formatCLP(vueltaActual.transferencia)}</p>
-          </div>
-        </div>
-        {(vueltaActual.capacidadCamion ?? 0) > 0 && (
-          <div>
-            <div className="flex justify-between text-[10px] text-gray-500 mb-1">
-              <span>Tanque (resta)</span>
-              <span>{formatNumber(vueltaActual.litrosRestantes ?? 0, 0)} / {formatNumber(vueltaActual.capacidadCamion ?? 0, 0)} L</span>
-            </div>
-            <div className="h-2 rounded-full bg-gray-200 overflow-hidden">
-              <div
-                className="h-full bg-blue-500 transition-all"
-                style={{ width: `${Math.min(100, (vueltaActual.capacidadCamion ?? 0) > 0 ? ((vueltaActual.litrosRestantes ?? 0) / (vueltaActual.capacidadCamion ?? 1)) * 100 : 0)}%` }}
-              />
-            </div>
-          </div>
-        )}
-        <Button onClick={onRegistrarEntrega} className="w-full bg-blue-600 hover:bg-blue-700">
-          <Plus className="h-4 w-4 mr-1" /> Registrar entrega
-        </Button>
-      </CardContent>
-    </Card>
   );
 }
 
@@ -633,75 +553,6 @@ function EntregaFormAkuo({ onClose }: { onClose: () => void }) {
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>Cancelar</Button>
           <Button onClick={guardar} disabled={saving} className="bg-blue-600 hover:bg-blue-700">
-            {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : "Guardar"}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
-  );
-}
-
-// === Formulario de Gasto simplificado ===
-function GastoFormAkuo({ onClose }: { onClose: () => void }) {
-  const [saving, setSaving] = useState(false);
-  const [form, setForm] = useState({ tipo: "combustible", monto: "", descripcion: "", metodoPago: "efectivo" });
-
-  function update(field: string, value: any) { setForm({ ...form, [field]: value }); }
-
-  async function guardar() {
-    if (!form.tipo || !form.monto) { toast.error("Tipo y monto son obligatorios"); return; }
-    setSaving(true);
-    try {
-      await akuoPost("/api/akuosplash/gastos", {
-        tipo: form.tipo,
-        monto: Number(form.monto),
-        descripcion: form.descripcion || undefined,
-        metodoPago: form.metodoPago,
-      });
-      toast.success("Gasto registrado");
-      onClose();
-    } catch (e: any) { toast.error(e.message || "Error"); }
-    finally { setSaving(false); }
-  }
-
-  return (
-    <Dialog open={true} onOpenChange={(o) => { if (!o) onClose(); }}>
-      <DialogContent className="max-w-md">
-        <DialogHeader>
-          <DialogTitle>Registrar gasto</DialogTitle>
-          <DialogDescription>Cargá los gastos operativos (combustible, peajes, etc.).</DialogDescription>
-        </DialogHeader>
-        <div className="space-y-3">
-          <div>
-            <Label>Tipo *</Label>
-            <select className="w-full rounded-md border px-3 py-2 text-sm" value={form.tipo} onChange={(e) => update("tipo", e.target.value)}>
-              <option value="combustible">Combustible</option>
-              <option value="peaje">Peaje</option>
-              <option value="mantenimiento">Mantenimiento</option>
-              <option value="comida">Comida</option>
-              <option value="otro">Otro</option>
-            </select>
-          </div>
-          <div>
-            <Label>Monto *</Label>
-            <Input type="number" value={form.monto} onChange={(e) => update("monto", e.target.value)} placeholder="5000" />
-          </div>
-          <div>
-            <Label>Descripción</Label>
-            <Input value={form.descripcion} onChange={(e) => update("descripcion", e.target.value)} placeholder="Detalle opcional" />
-          </div>
-          <div>
-            <Label>Método de pago</Label>
-            <select className="w-full rounded-md border px-3 py-2 text-sm" value={form.metodoPago} onChange={(e) => update("metodoPago", e.target.value)}>
-              <option value="efectivo">Efectivo</option>
-              <option value="transferencia">Transferencia</option>
-              <option value="tarjeta">Tarjeta</option>
-            </select>
-          </div>
-        </div>
-        <DialogFooter>
-          <Button variant="outline" onClick={onClose}>Cancelar</Button>
-          <Button onClick={guardar} disabled={saving} variant="outline">
             {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : "Guardar"}
           </Button>
         </DialogFooter>

@@ -234,6 +234,8 @@ export default function ChoferPage() {
                 onGoToPerfil={() => setTab("perfil")}
                 onAgendarPedido={() => { setInterfazSimple(false); setPedidoClientePreselect(null); setTab("pedidos"); }}
                 pedidosPendientes={pedidosPendientes}
+                camiones={camiones}
+                config={config}
               />
             </ErrorBoundary>
           </TabsContent>
