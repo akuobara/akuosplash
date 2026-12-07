@@ -192,18 +192,6 @@ export function PerfilGratis({ user, onUpdated }: PerfilGratisProps) {
         {saving ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Save className="h-4 w-4 mr-2" />}
         Guardar registro
       </Button>
-
-      {/* Nota: lo que NO está acá */}
-      <Card className="border-dashed border-gray-300 bg-gray-50/50">
-        <CardContent className="p-3">
-          <p className="text-[11px] text-muted-foreground flex items-start gap-2">
-            <CreditCard className="h-3.5 w-3.5 shrink-0 mt-0.5" />
-            <span>
-              <strong>Plan Gratis no incluye:</strong> gestión de camiones, clientes propios, gastos, liquidación, pedidos recurrentes, historial de vueltas y equipo. Para eso, subí a <strong>Premium</strong> o <strong>Pro</strong>.
-            </span>
-          </p>
-        </CardContent>
-      </Card>
     </div>
   );
 }

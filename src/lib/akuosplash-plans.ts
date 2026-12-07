@@ -358,11 +358,13 @@ export async function ensureAkuoConfigColumns() {
   }
 }
 
-// Migración automática: sobreescribe los 3 planes base con los defaults correctos
-// la primera vez que se carga la app después de un deploy con nuevos defaults.
-// Usa un version flag en AkuoConfig para que solo corra cuando cambian los defaults.
+// Migración automática: SEMBRAR los 3 planes base con defaults SOLO si faltan en la DB.
+// NUNCA sobrescribe los features que el superadmin guardó manualmente para un plan base
+// existente (antes lo hacía y pisaba los toggles del superadmin con los defaults hardcodeados).
+// Los flags nuevos que se agreguen a DEFAULT_PLAN_CONFIGS aparecen automáticamente al leer
+// (getPlanConfigs hace el backfill respetando los valores guardados).
 let _planDefaultsChecked = false;
-const PLAN_DEFAULTS_VERSION = "2026-12-06-v1"; // <- cambiar cuando cambien los defaults
+const PLAN_DEFAULTS_VERSION = "2026-12-06-v1"; // marca de control (ya no dispara sobrescritura)
 
 async function ensurePlanDefaults(): Promise<void> {
   if (_planDefaultsChecked) return;
@@ -378,40 +380,38 @@ async function ensurePlanDefaults(): Promise<void> {
     // Asegurar que la columna planDefaultsVersion exista
     await client.execute("ALTER TABLE AkuoConfig ADD COLUMN planDefaultsVersion TEXT").catch(() => {});
 
-    // Leer la versión guardada
-    let storedVersion: string | null = null;
+    // Leer qué planes ya existen en la DB (para no pisarlos)
+    const existingIds = new Set<string>();
     try {
-      const r = await client.execute("SELECT planDefaultsVersion FROM AkuoConfig WHERE activo = 1 LIMIT 1");
-      if (r.rows.length > 0) {
-        storedVersion = (r.rows[0] as any).planDefaultsVersion || null;
-      }
+      const r = await client.execute("SELECT id FROM AkuoPlanConfig");
+      for (const row of r.rows) existingIds.add((row as any).id);
     } catch {}
 
-    // Si la versión coincide, no hacer nada
-    if (storedVersion === PLAN_DEFAULTS_VERSION) {
-      console.log("[ensurePlanDefaults] versión OK, sin migración");
-      return;
+    // Sembrar los planes base que falten (los existentes se respetan tal cual)
+    const toSeed: Record<string, PlanConfig> = {};
+    for (const id of ["gratis", "premium", "pro"] as const) {
+      if (!existingIds.has(id)) {
+        toSeed[id] = (DEFAULT_PLAN_CONFIGS as any)[id];
+      }
+    }
+    if (Object.keys(toSeed).length > 0) {
+      console.log(`[ensurePlanDefaults] sembrando planes base faltantes: ${Object.keys(toSeed).join(", ")}`);
+      await savePlanConfigs(toSeed);
     }
 
-    // Version distinta o null → sobreescribir los 3 planes base con defaults
-    console.log(`[ensurePlanDefaults] migrando de "${storedVersion}" → "${PLAN_DEFAULTS_VERSION}"`);
-    await savePlanConfigs({
-      gratis: DEFAULT_PLAN_CONFIGS.gratis,
-      premium: DEFAULT_PLAN_CONFIGS.premium,
-      pro: DEFAULT_PLAN_CONFIGS.pro,
-    });
-
-    // Guardar la nueva versión
+    // Guardar la versión (solo marca de control; NO sobrescribe features)
     try {
-      await client.execute({
-        sql: "UPDATE AkuoConfig SET planDefaultsVersion = ? WHERE activo = 1",
-        args: [PLAN_DEFAULTS_VERSION],
-      });
+      const r = await client.execute("SELECT planDefaultsVersion FROM AkuoConfig WHERE activo = 1 LIMIT 1");
+      const stored = r.rows.length > 0 ? (r.rows[0] as any).planDefaultsVersion : null;
+      if (stored !== PLAN_DEFAULTS_VERSION) {
+        await client.execute({
+          sql: "UPDATE AkuoConfig SET planDefaultsVersion = ? WHERE activo = 1",
+          args: [PLAN_DEFAULTS_VERSION],
+        });
+      }
     } catch (e: any) {
       console.warn("[ensurePlanDefaults] no se pudo guardar version flag:", e?.message);
     }
-
-    console.log("[ensurePlanDefaults] migración completa");
   } catch (e: any) {
     console.warn("[ensurePlanDefaults] error:", e?.message);
   }

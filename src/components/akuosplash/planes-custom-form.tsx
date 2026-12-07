@@ -103,6 +103,7 @@ export function PlanesCustomForm() {
   const [editing, setEditing] = useState<CustomPlan | null>(null);
   const [isNew, setIsNew] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [savingToggles, setSavingToggles] = useState<Set<string>>(new Set());
 
   async function cargar() {
     setLoading(true);
@@ -140,6 +141,50 @@ export function PlanesCustomForm() {
       ...editing,
       features: { ...editing.features, [key]: !editing.features[key] },
     });
+  }
+
+  // Toggle granular desde la matriz: cambia UNA función de UN plan y guarda al instante.
+  // Los features guardados acá se respetan (ensurePlanDefaults ya no los pisa con defaults).
+  async function toggleFeatureForPlan(plan: CustomPlan, key: string) {
+    const valorActual = !!plan.features[key];
+    const newFeatures = { ...plan.features, [key]: !valorActual };
+    const cellKey = `${plan.id}:${key}`;
+    // Optimistic: refleja el cambio ya en la matriz
+    setPlanes(prev => prev.map(p => p.id === plan.id ? { ...p, features: newFeatures } : p));
+    setSavingToggles(prev => new Set(prev).add(cellKey));
+    try {
+      const body = {
+        id: plan.id,
+        nombre: plan.nombre,
+        descripcion: plan.descripcion,
+        orden: plan.orden,
+        activo: plan.activa,
+        precioMensual: plan.precioMensual,
+        precioAnual: plan.precioAnual,
+        precioSemanal: plan.precioSemanal,
+        precioDiario: plan.precioDiario,
+        comisionPct: plan.comisionPct,
+        vehiculosPermitidos: plan.vehiculosPermitidos,
+        choferesPermitidos: plan.choferesPermitidos,
+        ciclosDisponibles: plan.ciclosDisponibles,
+        features: newFeatures,
+      };
+      await akuoApi(`/api/akuosplash/admin/planes-custom?id=${encodeURIComponent(plan.id)}`, {
+        method: "PATCH",
+        body: JSON.stringify(body),
+      });
+      const label = ALL_FEATURES.find(f => f.key === key)?.label ?? key;
+      toast.success(`${plan.nombre}: ${label} ${!valorActual ? "activada" : "desactivada"}`);
+    } catch (e: any) {
+      toast.error(e?.message || "No se pudo guardar");
+      cargar(); // revertir al estado real de la DB
+    } finally {
+      setSavingToggles(prev => {
+        const s = new Set(prev);
+        s.delete(cellKey);
+        return s;
+      });
+    }
   }
 
   async function guardar() {
@@ -490,6 +535,70 @@ export function PlanesCustomForm() {
                 Cancelar
               </Button>
             </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Matriz de funciones por plan — toggles granulares que persisten */}
+      {!editing && planes.length > 0 && (
+        <Card>
+          <CardHeader className="pb-3">
+            <div className="flex items-start gap-2">
+              <Sparkles className="h-4 w-4 text-primary mt-0.5" />
+              <div>
+                <CardTitle className="text-base">Matriz de funciones por plan</CardTitle>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  Activá o desactivá cada función para cada plan. Los cambios se guardan al instante y se respetan (no se sobrescriben con los defaults del código).
+                </p>
+              </div>
+            </div>
+          </CardHeader>
+          <CardContent className="p-0">
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-b border-border bg-muted/30">
+                    <th className="text-left font-medium text-[10px] uppercase tracking-wider text-muted-foreground p-2 sticky left-0 bg-muted/30 z-10 min-w-[160px]">Función</th>
+                    {planes.map(p => (
+                      <th key={p.id} className="p-2 text-center min-w-[88px]">
+                        <div className="flex flex-col items-center gap-0.5">
+                          <span className="font-medium text-xs">{p.nombre}</span>
+                          <Badge variant="outline" className="text-[9px] px-1 py-0">{p.id}</Badge>
+                        </div>
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {ALL_FEATURES.map(f => (
+                    <tr key={f.key} className="border-b border-border last:border-0">
+                      <td className="p-2 sticky left-0 bg-background z-10">
+                        <p className="text-xs font-medium leading-tight">{f.label}</p>
+                        <p className="text-[10px] text-muted-foreground truncate max-w-[180px]">{f.description}</p>
+                      </td>
+                      {planes.map(p => {
+                        const cellKey = `${p.id}:${f.key}`;
+                        const saving = savingToggles.has(cellKey);
+                        return (
+                          <td key={p.id} className="p-2 text-center">
+                            <div className="flex items-center justify-center">
+                              <Switch
+                                checked={!!p.features[f.key]}
+                                disabled={saving}
+                                onCheckedChange={() => toggleFeatureForPlan(p, f.key)}
+                              />
+                            </div>
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p className="p-2 text-[10px] text-muted-foreground border-t border-border">
+              Los flags nuevos que se agreguen al código aparecen automáticamente acá y en cada plan (con su valor por defecto hasta que los cambies).
+            </p>
           </CardContent>
         </Card>
       )}
