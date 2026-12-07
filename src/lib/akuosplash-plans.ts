@@ -267,6 +267,10 @@ export async function ensureAkuoConfigColumns() {
     "ALTER TABLE AkuoUsuario ADD COLUMN licenciaClase TEXT",
     "ALTER TABLE AkuoUsuario ADD COLUMN licenciaNumero TEXT",
     "ALTER TABLE AkuoUsuario ADD COLUMN licenciaVencimiento TEXT",
+    // Verificación de correo al registrarse
+    "ALTER TABLE AkuoUsuario ADD COLUMN emailVerificado INTEGER DEFAULT 0",
+    "ALTER TABLE AkuoUsuario ADD COLUMN emailVerificacionToken TEXT",
+    "ALTER TABLE AkuoUsuario ADD COLUMN emailVerificacionExpira DATETIME",
   ];
   // Las tablas nuevas (AkuoCupon, AkuoUsuarioCupon) se crean con CREATE TABLE IF NOT EXISTS
   const createStatements = [
@@ -334,6 +338,10 @@ export async function ensureAkuoConfigColumns() {
       }
     }
   }
+  // Backfill: usuarios que entraron por Google/Facebook ya demostraron su correo
+  await akuosplashDb
+    .$executeRawUnsafe("UPDATE AkuoUsuario SET emailVerificado = 1 WHERE (googleId IS NOT NULL OR facebookId IS NOT NULL) AND emailVerificado = 0")
+    .catch(() => {});
   // Crear tablas nuevas (idempotente via IF NOT EXISTS)
   for (const sql of createStatements) {
     try {

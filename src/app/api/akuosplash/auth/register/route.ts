@@ -3,6 +3,7 @@ import { akuosplashDb } from "@/lib/akuosplash-db";
 import { akuoSignToken, akuoSetSessionCookie, akuoNotificar } from "@/lib/akuosplash-auth";
 import { detectarZona } from "@/lib/akuosplash-mercadopago";
 import { ensureAkuoConfigColumns, datosPlanRegaloAlta } from "@/lib/akuosplash-plans";
+import { iniciarVerificacionEmail } from "@/lib/akuosplash-email";
 import bcrypt from "bcryptjs";
 
 export async function POST(req: NextRequest) {
@@ -97,8 +98,16 @@ export async function POST(req: NextRequest) {
         : `Hola ${nombre}, tu cuenta fue creada como ${rolFinal}. Ya podés usar la app.`,
       "/akuosplash"
     );
+    // Email de bienvenida: verificar correo + info del PRO de regalo (no bloquea el registro)
+    const emailEnviado = await iniciarVerificacionEmail({
+      userId: usuario.id,
+      email: usuario.email,
+      nombre: usuario.nombre,
+      rol: rolFinal,
+      planRegalo: regalo ? { plan: regalo.plan, hasta: regalo.planActivoHasta } : null,
+    });
     const token = await akuoSignToken({ userId: usuario.id, rol: usuario.rol, nombre: usuario.nombre });
     await akuoSetSessionCookie(token);
-    return NextResponse.json({ ok: true, user: { id: usuario.id, email: usuario.email, telefono: usuario.telefono, nombre: usuario.nombre, rol: usuario.rol, aprobado: usuario.aprobado } });
+    return NextResponse.json({ ok: true, emailEnviado, user: { id: usuario.id, email: usuario.email, telefono: usuario.telefono, nombre: usuario.nombre, rol: usuario.rol, aprobado: usuario.aprobado } });
   } catch (e) { console.error("Akuo register:", e); return NextResponse.json({ error: "No se pudo registrar" }, { status: 500 }); }
 }

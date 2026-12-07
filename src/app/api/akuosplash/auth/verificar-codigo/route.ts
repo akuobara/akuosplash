@@ -5,6 +5,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { akuosplashDb } from "@/lib/akuosplash-db";
 import { akuoSignToken, akuoSetSessionCookie } from "@/lib/akuosplash-auth";
 import { datosPlanRegaloAlta } from "@/lib/akuosplash-plans";
+import { iniciarVerificacionEmail } from "@/lib/akuosplash-email";
 
 export async function POST(req: NextRequest) {
   try {
@@ -89,6 +90,14 @@ export async function POST(req: NextRequest) {
           link: "/akuosplash",
         },
       });
+      // Email de bienvenida: verificar correo + info del PRO de regalo (no bloquea el registro)
+      await iniciarVerificacionEmail({
+        userId: usuario.id,
+        email: usuario.email,
+        nombre: usuario.nombre,
+        rol: rolFinal,
+        planRegalo: regalo ? { plan: regalo.plan, hasta: regalo.planActivoHasta } : null,
+      }).catch(() => false);
     } else if (!usuario && !nombre) {
       return NextResponse.json(
         {

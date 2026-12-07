@@ -94,7 +94,7 @@ export async function akuoGetCurrentUser() {
               transbankBuyOrder, transbankTokenWs, transbankStatus, transbankAmount,
               transbankPlanSolicitado, transbankCiclo, transbankIniciadoEn, transbankAutorizadoEn,
               transbankAuthorizationCode,
-              verificado, verificadoEn, verificadoPor,
+              verificado, verificadoEn, verificadoPor, emailVerificado,
               mpSubPreapprovalId, mpSubPlanSolicitado, mpSubCiclo, mpSubStatus,
               mpSubIniciadoEn, mpSubAutorizadoEn, mpSubAmount,
               mpTestUserEmail, regionTrabajo, comunaTrabajo, localidadTrabajo

@@ -41,6 +41,10 @@ model AkuoUsuario {
   ultimoLoginEn DateTime?
   googleId      String?  @unique
   facebookId    String?  @unique
+  // Verificación de correo al registrarse (regalo PRO se informa por email de bienvenida)
+  emailVerificado        Boolean  @default(false)
+  emailVerificacionToken String?
+  emailVerificacionExpira DateTime?
   // Tipo de persona — solo para clientes del marketplace
   tipoPersona   String?  // "natural" | "empresa" (null = natural por defecto)
   rutEmpresa           String?

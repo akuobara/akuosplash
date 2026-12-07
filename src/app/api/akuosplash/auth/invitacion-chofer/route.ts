@@ -71,6 +71,8 @@ export async function POST(req: NextRequest) {
         rol: "chofer",
         aprobado: false,
         activo: true,
+        // Llegó por un link enviado a su correo → email demostrado
+        emailVerificado: true,
         plan: "free",
         vehiculosPermitidos: 1,
       },

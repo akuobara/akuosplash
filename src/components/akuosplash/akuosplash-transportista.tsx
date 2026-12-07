@@ -13,11 +13,11 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import {
   Loader2, Droplets, Truck, History, MessageSquare, User, Plus, ChevronLeft, Send,
   MapPin, Banknote, Clock, KeyRound, CheckCircle2, ShieldCheck, Phone, Navigation, Wallet,
-  Building2, FileText,
+  Building2, FileText, Mail,
 } from "lucide-react";
 import { toast } from "sonner";
 
-interface AkuoUser { id: string; email: string | null; nombre: string; telefono: string | null; rol: string; plan: string; saldo?: number; }
+interface AkuoUser { id: string; email: string | null; nombre: string; telefono: string | null; rol: string; plan: string; saldo?: number; emailVerificado?: boolean; }
 interface PrecioInfo {
   total: number;          // neto sin IVA (lo que el repartidor referencia)
   iva: number;
@@ -79,6 +79,27 @@ export function AkuosplashTransportista() {
   const [historial, setHistorial] = useState<PedidoAsignado[]>([]);
   const [conversaciones, setConversaciones] = useState<Conversacion[]>([]);
   const [refreshKey, setRefreshKey] = useState(0);
+  const [reenviandoEmail, setReenviandoEmail] = useState(false);
+
+  // Reenvía el email de verificación de correo (banner amarillo)
+  async function reenviarVerificacion() {
+    setReenviandoEmail(true);
+    try {
+      const res = await akuoPost<{ ok: boolean; enviado?: boolean; yaVerificado?: boolean; error?: string }>("/api/akuosplash/auth/reenviar-verificacion");
+      if (res.yaVerificado) {
+        toast.success("Tu correo ya está verificado ✅");
+        setUser(u => (u ? { ...u, emailVerificado: true } : u));
+      } else if (res.enviado) {
+        toast.success("📧 Email reenviado. Revisá tu correo (y la carpeta de spam).");
+      } else {
+        toast.error(res.error || "No pudimos enviar el email");
+      }
+    } catch (e: any) {
+      toast.error(e.message || "No pudimos enviar el email");
+    } finally {
+      setReenviandoEmail(false);
+    }
+  }
 
   useEffect(() => {
     akuoGet<{ user: AkuoUser | null }>("/api/akuosplash/auth/me").then((d) => {
@@ -137,6 +158,22 @@ export function AkuosplashTransportista() {
         <Link href="/akuosplash/superadmin" className="block bg-violet-600 text-white text-xs py-1.5 text-center font-medium hover:bg-violet-700 transition">
           Estás viendo como repartidor (modo superadmin) — Tocá para volver al panel de administración
         </Link>
+      )}
+
+      {/* Banner: verificar correo (registro sin verificar aún) */}
+      {user.emailVerificado === false && (
+        <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 bg-amber-100 border-b border-amber-300 px-4 py-2 text-sm text-amber-900">
+          <Mail className="h-4 w-4 shrink-0" />
+          <span className="font-medium">Verificá tu correo ({user.email}) para no perderte avisos de pedidos.</span>
+          <button
+            type="button"
+            disabled={reenviandoEmail}
+            onClick={reenviarVerificacion}
+            className="font-semibold underline underline-offset-2 hover:text-amber-700 disabled:opacity-50"
+          >
+            {reenviandoEmail ? "Enviando…" : "Reenviar email"}
+          </button>
+        </div>
       )}
 
       <main className="mx-auto max-w-6xl space-y-5 px-4 py-6 sm:px-6">

@@ -4,6 +4,7 @@ import { useEffect, useState, useCallback } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/akuosplash/password-input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -400,9 +401,8 @@ export function EquipoTab({ refreshKey, onRefresh }: EquipoTabProps) {
             {editando && (
               <div className="space-y-2">
                 <Label htmlFor="choferPassword">Contraseña (dejar vacío para no cambiar)</Label>
-                <Input
+                <PasswordInput
                   id="choferPassword"
-                  type="password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••"

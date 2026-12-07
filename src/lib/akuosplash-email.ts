@@ -14,6 +14,8 @@
  * el llamador recibe false y, en el caso de invitación chofer, devuelve el link para compartir manual).
  */
 import nodemailer from "nodemailer";
+import { randomBytes } from "crypto";
+import { akuosplashDb } from "@/lib/akuosplash-db";
 
 let transporter: nodemailer.Transporter | null = null;
 
@@ -391,4 +393,154 @@ function templateInvitacionChofer(args: {
   </table>
 </body>
 </html>`;
+}
+
+// ==================== Bienvenida + verificación de correo ====================
+
+/** URL pública de la app (para armar links de verificación). */
+function appBaseUrl(): string {
+  const appUrl = process.env.APP_URL || process.env.NEXTAUTH_URL;
+  return (appUrl || "https://akuosplash.cl").replace(/\/$/, "");
+}
+
+export interface DatosBienvenida {
+  email: string;
+  nombre: string;
+  rol?: string;                                    // "transportista" | "cliente" | ...
+  planRegalo?: { plan: string; hasta: Date } | null; // PRO gratis hasta fin de mes
+  linkVerificacion?: string | null;                 // null = correo ya verificado (OAuth)
+}
+
+/**
+ * Email de bienvenida: verifica el correo (si aplica) e informa el plan PRO
+ * de regalo hasta fin de mes. Devuelve true si se envió; NUNCA lanza.
+ */
+export async function enviarEmailBienvenida(datos: DatosBienvenida): Promise<boolean> {
+  const transport = getTransport();
+  if (!transport) {
+    console.warn("[email] SMTP_USER/SMTP_PASS no configurados — se omite email de bienvenida.");
+    return false;
+  }
+  try {
+    const info = await transport.sendMail({
+      from: getFrom(),
+      to: datos.email,
+      subject: datos.planRegalo
+        ? `🎉 Bienvenido a AkuoSplash — Plan PRO de regalo hasta el ${datos.planRegalo.hasta.toLocaleDateString("es-CL")}`
+        : "🎉 Bienvenido a AkuoSplash",
+      html: templateBienvenida(datos),
+    });
+    console.log(`[email] bienvenida enviada a ${datos.email} messageId=${info.messageId}`);
+    return true;
+  } catch (e) {
+    console.error("[email bienvenida] excepción:", e);
+    return false;
+  }
+}
+
+function templateBienvenida(datos: DatosBienvenida): string {
+  const fechaFin = datos.planRegalo?.hasta.toLocaleDateString("es-CL", { day: "numeric", month: "long", year: "numeric" });
+  const verificacion = datos.linkVerificacion
+    ? `
+      <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:18px 20px;margin:0 0 24px;">
+        <div style="font-family:Arial,Helvetica,sans-serif;font-size:13px;color:#92400e;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px;">Paso 1 · Verificá tu correo</div>
+        <p style="font-family:Arial,Helvetica,sans-serif;font-size:15px;color:#475569;line-height:1.6;margin:0 0 16px;">
+          Confirmá tu dirección de email con un clic para asegurar que lleguen los avisos de tus pedidos:
+        </p>
+        <div style="text-align:center;margin:0 0 8px;">
+          <a href="${escapeHtml(datos.linkVerificacion)}" style="display:inline-block;background:#f59e0b;color:#ffffff;font-family:Arial,Helvetica,sans-serif;font-size:14px;font-weight:600;text-decoration:none;padding:12px 28px;border-radius:8px;">Verificar mi correo</a>
+        </div>
+        <p style="font-family:Arial,Helvetica,sans-serif;font-size:12px;color:#92400e;margin:0;">
+          El link expira en 48 horas. Si no funciona, pedí uno nuevo desde la app.
+        </p>
+      </div>`
+    : `
+      <p style="font-family:Arial,Helvetica,sans-serif;font-size:15px;color:#475569;line-height:1.6;margin:0 0 24px;">
+        Tu correo ya quedó <strong style="color:#0f172a;">verificado</strong> — no tenés que hacer nada más.
+      </p>`;
+
+  const regalo = datos.planRegalo
+    ? `
+      <div style="background:#ecfdf5;border:1px solid #a7f3d0;border-radius:8px;padding:18px 20px;margin:0 0 24px;">
+        <div style="font-family:Arial,Helvetica,sans-serif;font-size:13px;color:#0e7490;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px;">Regalo de lanzamiento 🎁</div>
+        <div style="font-family:Arial,Helvetica,sans-serif;font-size:20px;font-weight:700;color:#0f172a;">Plan ${escapeHtml(datos.planRegalo.plan.toUpperCase())} gratis hasta el ${fechaFin}</div>
+        <ul style="font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#475569;line-height:1.7;margin:12px 0 0;padding-left:20px;">
+          <li><strong>Sin cargos y sin datos de pago</strong>: no te pedimos tarjeta.</li>
+          <li>Todos los beneficios PRO: hasta 5 vehículos, equipo de choferes, menor comisión y prioridad en el marketplace.</li>
+          <li>Al terminar, pasás al plan <strong>Gratis</strong> automáticamente — sin cobros sorpresa.</li>
+        </ul>
+      </div>`
+    : "";
+
+  return `<!DOCTYPE html>
+<html lang="es">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
+<body style="margin:0;padding:0;background:#f8fafc;font-family:Arial,Helvetica,sans-serif;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f8fafc;padding:24px 0;">
+    <tr><td align="center">
+      <table role="presentation" width="560" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:12px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.08);">
+        <tr>
+          <td style="background:#0ea5e9;padding:28px 32px;text-align:center;">
+            <div style="font-size:22px;font-weight:700;color:#ffffff;">AkuoSplash</div>
+            <div style="font-size:12px;color:#e0f2fe;margin-top:4px;">Agua a domicilio en Chile</div>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:32px;">
+            <div style="font-size:24px;font-weight:700;color:#0f172a;margin:0 0 8px;">¡Bienvenido, ${escapeHtml(datos.nombre)}! 🎉</div>
+            <p style="font-size:15px;color:#475569;line-height:1.6;margin:0 0 24px;">
+              Tu cuenta de AkuoSplash ya está creada${datos.rol ? ` como <strong style="color:#0f172a;">${escapeHtml(datos.rol)}</strong>` : ""}.
+              ${datos.planRegalo ? "Ya podés usar la app con todos los beneficios activos." : "Ya podés pedir agua a domicilio con entrega programada."}
+            </p>
+            ${verificacion}
+            ${regalo}
+            <div style="text-align:center;margin:28px 0 8px;">
+              <a href="https://akuosplash.cl" style="display:inline-block;background:#0ea5e9;color:#ffffff;font-size:14px;font-weight:600;text-decoration:none;padding:12px 28px;border-radius:8px;">Entrar a la app</a>
+            </div>
+          </td>
+        </tr>
+        <tr>
+          <td style="background:#f8fafc;padding:20px 32px;border-top:1px solid #f1f5f9;">
+            <p style="font-size:12px;color:#94a3b8;line-height:1.5;margin:0;text-align:center;">
+              AkuoSplash es una marca de Akuologistic SpA · akuosplash.cl
+            </p>
+          </td>
+        </tr>
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>`;
+}
+
+/**
+ * Genera el token de verificación, lo guarda en el usuario y envía el email
+ * de bienvenida con el link. Devuelve true si el email se envió; NUNCA lanza.
+ */
+export async function iniciarVerificacionEmail(args: {
+  userId: string;
+  email: string;
+  nombre: string;
+  rol?: string;
+  planRegalo?: { plan: string; hasta: Date } | null;
+}): Promise<boolean> {
+  try {
+    const token = randomBytes(32).toString("hex");
+    const expira = new Date(Date.now() + 48 * 60 * 60 * 1000); // 48 horas
+    await akuosplashDb.akuoUsuario.update({
+      where: { id: args.userId },
+      data: { emailVerificacionToken: token, emailVerificacionExpira: expira },
+    });
+    const link = `${appBaseUrl()}/api/akuosplash/auth/verificar-email?token=${token}`;
+    return await enviarEmailBienvenida({
+      email: args.email,
+      nombre: args.nombre,
+      rol: args.rol,
+      planRegalo: args.planRegalo || null,
+      linkVerificacion: link,
+    });
+  } catch (e) {
+    console.error("[email verificación] excepción:", e);
+    return false;
+  }
 }

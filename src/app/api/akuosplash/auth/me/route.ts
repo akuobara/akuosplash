@@ -111,6 +111,8 @@ export async function GET(req: Request) {
       id: user.id, userId: user.id, email: user.email, telefono: user.telefono,
       nombre: user.nombre, rol: user.rol, role: user.rol,
       aprobado: user.aprobado, plan: planInfo.planId, planActivoHasta: planInfo.planActivoHasta, avatarUrl: user.avatarUrl, activo: user.activo,
+      // Verificación de correo (banner "Verificá tu correo" en la app)
+      emailVerificado: !!(user as any).emailVerificado,
       // Flag para saber si el perfil está incompleto
       perfilIncompleto: user.rol === "cliente" && (!user.rut || !user.zonaId),
       // Campos de perfil de transportista (los usa BasicPanel para mostrar "Estado del registro")

@@ -4,6 +4,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { akuoGet, akuoPost } from "./akuosplash-utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "./password-input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Loader2, ChevronLeft, MapPin } from "lucide-react";
@@ -18,6 +19,8 @@ export function AkuosplashLanding() {
   const [user, setUser] = useState<AkuoUser | null | undefined>(undefined);
   const [view, setView] = useState<View>("login");
   const oauthError = searchParams.get("oauth_error");
+  // Resultado del link de verificación de correo (?verificado=1|expirado|invalido)
+  const verificadoParam = searchParams.get("verificado");
   // Deep-link: ?view=register-transportista o ?view=register-cliente abre directamente esa vista
   const viewParam = searchParams.get("view") as View | null;
   useEffect(() => {
@@ -25,6 +28,11 @@ export function AkuosplashLanding() {
       setView(viewParam);
     }
   }, [viewParam]);
+  useEffect(() => {
+    if (verificadoParam === "1") toast.success("📧 ¡Correo verificado! Gracias.");
+    else if (verificadoParam === "expirado") toast.error("El link de verificación expiró. Entrá a la app y pedí uno nuevo.");
+    else if (verificadoParam === "invalido") toast.error("Link de verificación inválido.");
+  }, [verificadoParam]);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [nombre, setNombre] = useState("");
@@ -105,8 +113,12 @@ export function AkuosplashLanding() {
     if (!email.trim() || !password.trim()) { toast.error("Indicá email y contraseña"); return; }
     setSaving(true);
     try {
-      const res = await akuoPost<{ ok: boolean; user?: AkuoUser; error?: string }>("/api/akuosplash/auth/login", { email: email.trim(), password });
-      if (res.ok && res.user) { toast.success(`¡Bienvenido, ${res.user.nombre}!`); redirectByRole(res.user); }
+      const res = await akuoPost<{ ok: boolean; user?: AkuoUser & { emailVerificado?: boolean }; error?: string }>("/api/akuosplash/auth/login", { email: email.trim(), password });
+      if (res.ok && res.user) {
+        toast.success(`¡Bienvenido, ${res.user.nombre}!`);
+        if (res.user.emailVerificado === false) toast("📧 No olvides verificar tu correo (revisá tu email).");
+        redirectByRole(res.user);
+      }
       else toast.error(res.error || "Error");
     } catch (e: any) { toast.error(e.message || "Error"); } finally { setSaving(false); }
   }
@@ -141,9 +153,13 @@ export function AkuosplashLanding() {
           body.emailEmpresa = emailEmpresa.trim();
         }
       }
-      const res = await akuoPost<{ ok: boolean; user?: AkuoUser; error?: string }>("/api/akuosplash/auth/register", body);
+      const res = await akuoPost<{ ok: boolean; emailEnviado?: boolean; user?: AkuoUser; error?: string }>("/api/akuosplash/auth/register", body);
       if (res.ok && res.user) {
-        toast.success(`¡Cuenta creada, ${res.user.nombre}! Ya podés usar la app.`);
+        if (res.emailEnviado) {
+          toast.success(`¡Cuenta creada, ${res.user.nombre}! 📧 Te enviamos un email para verificar tu correo${rol === "transportista" ? " con los detalles del plan PRO de regalo" : ""}.`);
+        } else {
+          toast.success(`¡Cuenta creada, ${res.user.nombre}! Ya podés usar la app.`);
+        }
         redirectByRole(res.user);
       } else toast.error(res.error || "Error");
     } catch (e: any) { toast.error(e.message || "Error"); } finally { setSaving(false); }
@@ -201,7 +217,7 @@ export function AkuosplashLanding() {
             {view === "login" && (
               <>
                 <div><Label htmlFor="email">Email</Label><Input id="email" type="email" placeholder="tu@email.cl" value={email} onChange={(e) => setEmail(e.target.value)} /></div>
-                <div><Label htmlFor="password">Contraseña</Label><Input id="password" type="password" placeholder="******" value={password} onChange={(e) => setPassword(e.target.value)} /></div>
+                <div><Label htmlFor="password">Contraseña</Label><PasswordInput id="password" placeholder="******" value={password} onChange={(e) => setPassword(e.target.value)} /></div>
                 <Button onClick={handleLogin} disabled={saving} className="w-full bg-blue-600 text-white hover:bg-blue-700">
                   {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : "Iniciar sesión"}
                 </Button>
@@ -313,7 +329,7 @@ function RegFields({ email, setEmail, nombre, setNombre, telefono, setTelefono, 
       <div><Label htmlFor="reg-email">Email</Label><Input id="reg-email" type="email" placeholder="tu@email.cl" value={email} onChange={(e: any) => setEmail(e.target.value)} /></div>
       <div><Label htmlFor="reg-nombre">Nombre completo</Label><Input id="reg-nombre" placeholder="Tu nombre" value={nombre} onChange={(e: any) => setNombre(e.target.value)} /></div>
       <div><Label htmlFor="reg-telefono">Teléfono</Label><Input id="reg-telefono" placeholder="+56 9 1234 5678" value={telefono} onChange={(e: any) => setTelefono(e.target.value)} /></div>
-      <div><Label htmlFor="reg-password">Contraseña (mín 6 caracteres)</Label><Input id="reg-password" type="password" placeholder="******" value={password} onChange={(e: any) => setPassword(e.target.value)} /></div>
+      <div><Label htmlFor="reg-password">Contraseña (mín 6 caracteres)</Label><PasswordInput id="reg-password" placeholder="******" value={password} onChange={(e: any) => setPassword(e.target.value)} /></div>
     </>
   );
 }

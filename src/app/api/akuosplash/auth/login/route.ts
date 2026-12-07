@@ -18,7 +18,7 @@ export async function POST(req: NextRequest) {
     });
 
     const r = await client.execute({
-      sql: "SELECT id, email, nombre, telefono, rol, activo, aprobado, banned, banRazon, passwordHash, plan FROM AkuoUsuario WHERE email = ? LIMIT 1",
+      sql: "SELECT id, email, nombre, telefono, rol, activo, aprobado, banned, banRazon, passwordHash, plan, emailVerificado FROM AkuoUsuario WHERE email = ? LIMIT 1",
       args: [email],
     });
 
@@ -74,7 +74,7 @@ export async function POST(req: NextRequest) {
 
     const token = await akuoSignToken({ userId: usuario.id, rol: usuario.rol, nombre: usuario.nombre });
     await akuoSetSessionCookie(token);
-    return NextResponse.json({ ok: true, user: { id: usuario.id, email: usuario.email, telefono: usuario.telefono, nombre: usuario.nombre, rol: usuario.rol, aprobado: usuario.aprobado } });
+    return NextResponse.json({ ok: true, user: { id: usuario.id, email: usuario.email, telefono: usuario.telefono, nombre: usuario.nombre, rol: usuario.rol, aprobado: usuario.aprobado, emailVerificado: !!usuario.emailVerificado } });
   } catch (e) {
     console.error("Akuo login:", e);
     return NextResponse.json({ error: "No se pudo iniciar sesión" }, { status: 500 });

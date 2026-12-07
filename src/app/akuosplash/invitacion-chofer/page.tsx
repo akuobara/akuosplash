@@ -5,6 +5,7 @@ import { useSearchParams, useRouter } from "next/navigation";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/akuosplash/password-input";
 import { Label } from "@/components/ui/label";
 import { Truck } from "lucide-react";
 import { toast } from "sonner";
@@ -72,9 +73,8 @@ function InvitacionForm() {
           </div>
           <div className="space-y-2">
             <Label htmlFor="invPassword">Contraseña * (mín. 4 caracteres)</Label>
-            <Input
+            <PasswordInput
               id="invPassword"
-              type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required

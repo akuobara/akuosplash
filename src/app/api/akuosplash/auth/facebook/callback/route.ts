@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { akuosplashDb } from "@/lib/akuosplash-db";
 import { akuoSignToken, akuoSetSessionCookie, akuoNotificar } from "@/lib/akuosplash-auth";
+import { enviarEmailBienvenida } from "@/lib/akuosplash-email";
 export async function GET(req: NextRequest) {
   const { searchParams, origin } = new URL(req.url);
   const code = searchParams.get("code");
@@ -29,10 +30,13 @@ export async function GET(req: NextRequest) {
     if (!usuario) {
       const sa = await akuosplashDb.akuoUsuario.findFirst({ where: { rol: "superadmin" } });
       const rol = sa ? "cliente" : "superadmin";
-      usuario = await akuosplashDb.akuoUsuario.create({ data: { email: f.email.toLowerCase(), nombre: f.name || "Usuario Facebook", avatarUrl: f.picture?.data?.url || null, facebookId: f.id, rol, aprobado: rol !== "transportista", plan: "free", vehiculosPermitidos: rol === "superadmin" ? 999 : 1 } });
+      // Facebook ya demostró el correo: no requiere verificación por email
+      usuario = await akuosplashDb.akuoUsuario.create({ data: { email: f.email.toLowerCase(), nombre: f.name || "Usuario Facebook", avatarUrl: f.picture?.data?.url || null, facebookId: f.id, rol, aprobado: true, emailVerificado: true, plan: "free", vehiculosPermitidos: rol === "superadmin" ? 999 : 1 } });
       await akuoNotificar(usuario.id, "bienvenida", "¡Bienvenido a AkuoSplash!", `Hola ${usuario.nombre}, te registraste con Facebook.`, "/akuosplash");
+      // Email de bienvenida (correo ya verificado por Facebook)
+      await enviarEmailBienvenida({ email: usuario.email, nombre: usuario.nombre, rol, planRegalo: null, linkVerificacion: null }).catch(() => {});
     } else if (!usuario.facebookId) {
-      usuario = await akuosplashDb.akuoUsuario.update({ where: { id: usuario.id }, data: { facebookId: f.id, avatarUrl: f.picture?.data?.url || usuario.avatarUrl } });
+      usuario = await akuosplashDb.akuoUsuario.update({ where: { id: usuario.id }, data: { facebookId: f.id, avatarUrl: f.picture?.data?.url || usuario.avatarUrl, emailVerificado: true } });
     }
     if (!usuario.activo || usuario.banned) return redirectTo("/akuosplash?oauth_error=banned");
     await akuosplashDb.akuoUsuario.update({ where: { id: usuario.id }, data: { ultimoLoginEn: new Date() } });

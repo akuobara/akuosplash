@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { akuosplashDb } from "@/lib/akuosplash-db";
 import { akuoSignToken, akuoSetSessionCookie, akuoNotificar } from "@/lib/akuosplash-auth";
 import { ensureAkuoConfigColumns, datosPlanRegaloAlta } from "@/lib/akuosplash-plans";
+import { enviarEmailBienvenida, iniciarVerificacionEmail } from "@/lib/akuosplash-email";
 export async function GET(req: NextRequest) {
   // Asegurar que las columnas nuevas existan antes de cualquier query
   await ensureAkuoConfigColumns();
@@ -60,6 +61,8 @@ export async function GET(req: NextRequest) {
           email: g.email.toLowerCase(), nombre: g.name || "Usuario Google",
           avatarUrl: g.picture || null, googleId: g.id, rol,
           aprobado: true,
+          // Google ya demostró el correo: no requiere verificación por email
+          emailVerificado: true,
           plan: regalo ? regalo.plan : "free",
           planActivoDesde: regalo?.planActivoDesde || null,
           planActivoHasta: regalo?.planActivoHasta || null,
@@ -78,6 +81,14 @@ export async function GET(req: NextRequest) {
           : `Hola ${usuario.nombre}, te registraste con Google.`,
         "/akuosplash"
       );
+      // Email de bienvenida con la info del regalo (correo ya verificado por Google)
+      await enviarEmailBienvenida({
+        email: usuario.email,
+        nombre: usuario.nombre,
+        rol,
+        planRegalo: regalo ? { plan: regalo.plan, hasta: regalo.planActivoHasta } : null,
+        linkVerificacion: null,
+      }).catch(() => {});
     } else if (quiereSerTransportista && usuario.rol === "cliente") {
       // El usuario ya existe como cliente pero quiere ser transportista — upgrade.
       // Se le aplica el regalo de lanzamiento solo si no tenía ya un plan pagado.
@@ -89,6 +100,8 @@ export async function GET(req: NextRequest) {
           rol: "transportista",
           googleId: g.id,
           avatarUrl: g.picture || usuario.avatarUrl,
+          // Logueó con Google → correo demostrado
+          emailVerificado: true,
           ...(regalo ? {
             plan: regalo.plan,
             planActivoDesde: regalo.planActivoDesde,
@@ -100,11 +113,21 @@ export async function GET(req: NextRequest) {
         select: selectFields,
       }).catch(() => usuario);
       isNewClient = true; // Tratar como nuevo para que complete perfil de transportista
+      // Email con la info del regalo (correo ya verificado por Google)
+      if (regalo && usuario) {
+        await enviarEmailBienvenida({
+          email: usuario.email,
+          nombre: usuario.nombre,
+          rol: "transportista",
+          planRegalo: { plan: regalo.plan, hasta: regalo.planActivoHasta },
+          linkVerificacion: null,
+        }).catch(() => {});
+      }
     } else if (!usuario.googleId) {
       // Vincular Google a cuenta existente
       usuario = await akuosplashDb.akuoUsuario.update({
         where: { id: usuario.id },
-        data: { googleId: g.id, avatarUrl: g.picture || usuario.avatarUrl },
+        data: { googleId: g.id, avatarUrl: g.picture || usuario.avatarUrl, emailVerificado: true },
         select: selectFields,
       }).catch(() => usuario);
     }
