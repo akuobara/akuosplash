@@ -15,11 +15,20 @@ export async function GET(req: NextRequest) {
   const period = searchParams.get("period") || "hoy";
   const { start, end } = getPeriodRange(period);
 
+  const entregasWhere: any = {
+    transportistaId: tid,
+    creadoEn: { gte: start, lte: end },
+  };
+  if (scope.esChofer) {
+    // Chofer: solo entregas de SUS vueltas (vuelta.choferId) + legacy (vueltas sin choferId de sus camiones)
+    entregasWhere.OR = [
+      { vuelta: { choferId: scope.user.id } },
+      { vuelta: { choferId: null, vehiculoId: { in: scope.camionesAsignadosIds } } },
+    ];
+  }
+
   const entregas = await akuosplashDb.akuoEntrega.findMany({
-    where: {
-      transportistaId: tid,
-      creadoEn: { gte: start, lte: end },
-    },
+    where: entregasWhere,
     orderBy: { creadoEn: "desc" },
     include: {
       cliente: { select: { id: true, nombre: true, direccion: true, telefono: true, zona: true } },

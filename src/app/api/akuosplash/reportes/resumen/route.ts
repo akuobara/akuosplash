@@ -22,11 +22,28 @@ export async function GET(req: NextRequest) {
   const period = searchParams.get("period") || "hoy";
   const { start, end } = getPeriodRange(period);
 
+  // Filtro por chofer: el chofer ve solo sus vueltas/entregas/gastos.
+  // - Para entregas/gastos (vía vuelta.choferId): SUS vueltas + legacy (choferId NULL de sus camiones).
+  // - Para vueltas (choferId directo): lo mismo.
+  const choferVueltaFiltro = scope.esChofer
+    ? { OR: [
+        { vuelta: { choferId: scope.user.id } },
+        { vuelta: { choferId: null, vehiculoId: { in: scope.camionesAsignadosIds } } },
+      ] }
+    : {};
+  const choferDirectoFiltro = scope.esChofer
+    ? { OR: [
+        { choferId: scope.user.id },
+        { choferId: null, vehiculoId: { in: scope.camionesAsignadosIds } },
+      ] }
+    : {};
+
   // Buscar todas las entregas del período
   const entregas = await akuosplashDb.akuoEntrega.findMany({
     where: {
       transportistaId: tid,
       creadoEn: { gte: start, lte: end },
+      ...choferVueltaFiltro,
     },
     select: {
       litros: true,
@@ -52,6 +69,7 @@ export async function GET(req: NextRequest) {
     where: {
       transportistaId: tid,
       fecha: { gte: start, lte: end },
+      ...choferVueltaFiltro,
     },
     select: { monto: true, tipo: true },
   });
@@ -68,6 +86,7 @@ export async function GET(req: NextRequest) {
     where: {
       transportistaId: tid,
       iniciadaEn: { gte: start, lte: end },
+      ...choferDirectoFiltro,
     },
     select: { id: true, numero: true, iniciadaEn: true, cerradaEn: true, activa: true },
   });

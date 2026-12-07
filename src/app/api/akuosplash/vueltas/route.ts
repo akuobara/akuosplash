@@ -16,6 +16,13 @@ export async function GET(req: NextRequest) {
   const limit = Number(searchParams.get("limit") || 20);
 
   const where: any = { transportistaId: tid };
+  if (scope.esChofer) {
+    // Chofer: solo SUS vueltas (choferId) + legacy (choferId NULL de sus camiones asignados)
+    where.OR = [
+      { choferId: scope.user.id },
+      { choferId: null, vehiculoId: { in: scope.camionesAsignadosIds } },
+    ];
+  }
   if (soloActivas) where.activa = true;
   if (soloCerradas) where.cerradaEn = { not: null };
 
