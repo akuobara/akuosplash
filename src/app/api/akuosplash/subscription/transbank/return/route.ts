@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { akuosplashDb } from "@/lib/akuosplash-db";
-import { commitTransaction } from "@/lib/akuosplash-transbank";
-import { enviarConfirmacionPago } from "@/lib/akuosplash-email";
+import { commitTransaction, refundTransaction } from "@/lib/akuosplash-transbank";
+import { enviarConfirmacionPago, enviarTrialIniciado } from "@/lib/akuosplash-email";
+import { akuoNotificar } from "@/lib/akuosplash-auth";
+import { fechaFinTrial } from "@/lib/akuosplash-plans";
 
 // GET /api/akuosplash/subscription/transbank/return
 // Transbank redirige acá después de que el usuario paga o cancela.
@@ -71,10 +73,17 @@ export async function GET(req: NextRequest) {
       const planSolicitado = usuario.transbankPlanSolicitado || "pro";
       const ciclo = usuario.transbankCiclo || "mensual";
       const ahora = new Date();
-      const hasta = new Date(ahora);
-      if (ciclo === "anual") {
+      // Mes de prueba gratis: la transacción fue solo el cargo de validación de tarjeta
+      const eraTrial = usuario.transbankStatus === "INITIALIZED_TRIAL";
+
+      let hasta: Date;
+      if (eraTrial) {
+        hasta = fechaFinTrial(ahora); // 30 días gratis
+      } else if (ciclo === "anual") {
+        hasta = new Date(ahora);
         hasta.setFullYear(hasta.getFullYear() + 1);
       } else {
+        hasta = new Date(ahora);
         hasta.setMonth(hasta.getMonth() + 1);
       }
 
@@ -84,31 +93,63 @@ export async function GET(req: NextRequest) {
           plan: planSolicitado,
           planActivoDesde: ahora,
           planActivoHasta: hasta,
-          transbankStatus: "AUTHORIZED",
+          // "TRIAL" queda como marca permanente: el mes gratis es una sola vez por usuario
+          transbankStatus: eraTrial ? "TRIAL" : "AUTHORIZED",
           transbankAutorizadoEn: ahora,
           transbankAuthorizationCode: commit.authorization_code,
+          ...(eraTrial ? { suscripcionActiva: true } : {}),
         },
       });
 
-      // Email de confirmación de pago (recibo). No bloquea el redirect si falla.
-      await enviarConfirmacionPago({
-        email: usuario.email,
-        nombre: usuario.nombre,
-        plan: planSolicitado,
-        ciclo,
-        monto: commit.amount,
-        hasta,
-        authorizationCode: commit.authorization_code,
-        buyOrder: commit.buy_order,
-        cardType: commit.card_detail?.card_type,
-        cardLast4: commit.card_detail?.card_number,
-        paymentTypeCode: commit.payment_type_code,
-        installments: commit.installments_number,
-        transactionDate: commit.transaction_date,
-      }).catch((e) => console.error("[email confirmación pago]", e));
+      if (eraTrial) {
+        // Reembolsar el cargo de validación — el mes de prueba es gratis de verdad.
+        // Best-effort: si falla queda registrado en el log para revisión manual.
+        try {
+          await refundTransaction(tokenWs, commit.amount);
+          console.log(`[trial] cargo de validación ${commit.amount} CLP reembolsado (orden ${commit.buy_order})`);
+        } catch (e: any) {
+          console.error(`[trial] NO se pudo reembolsar la validación (orden ${commit.buy_order}):`, e?.message);
+        }
+
+        // Notificación in-app
+        await akuoNotificar(
+          usuario.id,
+          "trial_iniciado",
+          "🎁 Tu mes de prueba gratis comenzó",
+          `Disfrutás del plan ${planSolicitado.toUpperCase()} GRATIS hasta el ${hasta.toLocaleDateString("es-CL")}. Al terminar, renová para seguir con todos los beneficios.`,
+          "/akuosplash/transportista?tab=subscripcion"
+        ).catch(() => {});
+      }
+
+      // Email de confirmación. No bloquea el redirect si falla.
+      if (eraTrial) {
+        await enviarTrialIniciado({
+          email: usuario.email,
+          nombre: usuario.nombre,
+          plan: planSolicitado,
+          hasta,
+          buyOrder: commit.buy_order,
+        }).catch((e) => console.error("[email trial]", e));
+      } else {
+        await enviarConfirmacionPago({
+          email: usuario.email,
+          nombre: usuario.nombre,
+          plan: planSolicitado,
+          ciclo,
+          monto: commit.amount,
+          hasta,
+          authorizationCode: commit.authorization_code,
+          buyOrder: commit.buy_order,
+          cardType: commit.card_detail?.card_type,
+          cardLast4: commit.card_detail?.card_number,
+          paymentTypeCode: commit.payment_type_code,
+          installments: commit.installments_number,
+          transactionDate: commit.transaction_date,
+        }).catch((e) => console.error("[email confirmación pago]", e));
+      }
 
       return NextResponse.redirect(
-        new URL(`/akuosplash/transportista?tab=subscripcion&transbank=ok&plan=${planSolicitado}`, origin)
+        new URL(`/akuosplash/transportista?tab=subscripcion&transbank=ok&plan=${planSolicitado}${eraTrial ? "&trial=1" : ""}`, origin)
       );
     } else {
       // Falló

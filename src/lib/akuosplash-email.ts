@@ -154,6 +154,60 @@ export async function enviarConfirmacionPago(datos: DatosConfirmacionPago): Prom
   }
 }
 
+export interface DatosTrialIniciado {
+  email: string;
+  nombre: string;
+  plan: string;            // slug (pro, premium)
+  hasta: Date;             // fin del mes de prueba
+  buyOrder?: string;
+}
+
+/**
+ * Envía el email de inicio del mes de prueba gratis.
+ * Devuelve true si se envió, false si falló o no había credenciales SMTP.
+ * NUNCA lanza — el llamador puede ignorar el retorno sin riesgo de romper el flujo.
+ */
+export async function enviarTrialIniciado(datos: DatosTrialIniciado): Promise<boolean> {
+  const transport = getTransport();
+  if (!transport) {
+    console.warn("[email] SMTP_USER/SMTP_PASS no configurados — se omite email de inicio de trial.");
+    return false;
+  }
+
+  const plan = nombrePlan(datos.plan);
+  const fechaFin = datos.hasta.toLocaleDateString("es-CL", { day: "numeric", month: "long", year: "numeric" });
+
+  try {
+    const info = await transport.sendMail({
+      from: getFrom(),
+      to: datos.email,
+      subject: `🎉 Tu mes de prueba gratis del Plan ${plan} comenzó`,
+      html: `
+        <div style="font-family: Arial, sans-serif; max-width: 560px; margin: 0 auto; color: #1f2937;">
+          <h2 style="color: #059669; margin-bottom: 8px;">¡Tu mes de prueba gratis comenzó, ${datos.nombre}! 🎁</h2>
+          <p style="margin: 0 0 16px;">Ya tenés acceso completo al <strong>Plan ${plan}</strong> de AkuoSplash, sin costo, hasta el <strong>${fechaFin}</strong>.</p>
+          <div style="background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 8px; padding: 12px 16px; margin-bottom: 16px;">
+            <p style="margin: 0 0 8px;"><strong>Qué pasa al terminar tu prueba:</strong></p>
+            <ul style="margin: 0; padding-left: 20px;">
+              <li>Tu plan vuelve a Gratis automáticamente.</li>
+              <li>No se te cobrará nada sin tu confirmación: cada renovación se paga desde la app con Webpay.</li>
+              <li>Para no perder los beneficios, renová desde la pestaña <strong>Subscripción</strong> de la app.</li>
+            </ul>
+          </div>
+          <p style="margin: 0; color: #6b7280; font-size: 13px;">
+            La validación de tu tarjeta ($1.000) ya fue reembolsada a tu cuenta${datos.buyOrder ? ` (orden ${datos.buyOrder})` : ""}.
+          </p>
+        </div>
+      `,
+    });
+    console.log(`[email] inicio de trial enviado a ${datos.email} (orden ${datos.buyOrder}) messageId=${info.messageId}`);
+    return true;
+  } catch (e) {
+    console.error("[email trial] excepción:", e);
+    return false;
+  }
+}
+
 /** Template HTML inline-styled para máxima compatibilidad con clientes de email. */
 export function templateConfirmacionPago(args: {
   datos: DatosConfirmacionPago;

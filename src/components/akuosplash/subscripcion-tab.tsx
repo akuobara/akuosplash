@@ -17,6 +17,9 @@ interface SubscripcionInfo {
   plan: string;
   planActivoDesde?: string | null;
   planActivoHasta?: string | null;
+  // Mes de prueba gratis (1 vez por usuario, al contratar)
+  trialDisponible?: boolean;
+  esTrial?: boolean;
   transbankStatus?: string | null;
   transbankAmount?: number | null;
   transbankPlanSolicitado?: string | null;
@@ -107,7 +110,11 @@ export function SubscripcionTab({ user, onUpdated }: SubscripcionTabProps) {
     const tbk = searchParams.get("transbank");
     const one = searchParams.get("oneclick");
     if (tbk === "ok") {
-      toast.success("¡Pago Webpay confirmado! Plan activado.");
+      if (searchParams.get("trial") === "1") {
+        toast.success(`¡Tu mes de prueba gratis está activo! 30 días de plan ${searchParams.get("plan")?.toUpperCase() || ""} 🎁`);
+      } else {
+        toast.success("¡Pago Webpay confirmado! Plan activado.");
+      }
       cargar();
       onUpdated();
     } else if (tbk === "fallido") {
@@ -300,6 +307,9 @@ export function SubscripcionTab({ user, onUpdated }: SubscripcionTabProps) {
   const planActivoHasta = info?.planActivoHasta ? new Date(info.planActivoHasta) : null;
   const diasRestantes = planActivoHasta ? Math.ceil((planActivoHasta.getTime() - Date.now()) / (1000 * 60 * 60 * 24)) : null;
   const estaActivo = planActual !== "gratis" && planActivoHasta && diasRestantes! > 0;
+  // Mes de prueba: activo ahora, u ofrecible al contratar (solo ciclo mensual, como Webpay)
+  const esTrial = !!info?.esTrial && !!estaActivo;
+  const trialDisponible = !!info?.trialDisponible && !estaActivo && ciclo === "mensual";
 
   // Helper para renderizar cada plan card
   function PlanCard({ planId, plan }: { planId: PlanId; plan: PlanConfig }) {
@@ -420,11 +430,23 @@ export function SubscripcionTab({ user, onUpdated }: SubscripcionTabProps) {
                   <Gift className="h-4 w-4 text-amber-600" />
                 )}
                 Plan actual: <strong className="uppercase">{planActual}</strong>
+                {esTrial && <Badge className="bg-violet-100 text-violet-800 border-violet-200">prueba gratis</Badge>}
               </p>
               {estaActivo ? (
-                <p className="text-xs text-muted-foreground mt-1">
-                  Activo hasta {planActivoHasta!.toLocaleDateString("es-CL")} ({diasRestantes} días restantes)
-                </p>
+                esTrial ? (
+                  <>
+                    <p className="text-xs text-emerald-700 mt-1 font-medium">
+                      🎁 Quedan {diasRestantes} días de prueba gratis (hasta el {planActivoHasta!.toLocaleDateString("es-CL")})
+                    </p>
+                    <p className="text-xs text-muted-foreground mt-1">
+                      Al terminar tu prueba volvés al plan Gratis. Renová desde acá para no perder los beneficios.
+                    </p>
+                  </>
+                ) : (
+                  <p className="text-xs text-muted-foreground mt-1">
+                    Activo hasta {planActivoHasta!.toLocaleDateString("es-CL")} ({diasRestantes} días restantes)
+                  </p>
+                )
               ) : planActual !== "gratis" ? (
                 <p className="text-xs text-amber-700 mt-1">
                   Tu plan {planActual} venció. Renová para seguir con los beneficios.
@@ -438,6 +460,20 @@ export function SubscripcionTab({ user, onUpdated }: SubscripcionTabProps) {
           </div>
         </CardContent>
       </Card>
+
+      {/* Oferta: 1 mes de prueba gratis al contratar (solo si nunca lo usó) */}
+      {trialDisponible && (
+        <Card className="border-violet-200 bg-violet-50/50">
+          <CardContent className="p-4">
+            <p className="font-medium flex items-center gap-1.5 text-violet-800">
+              <Gift className="h-4 w-4" /> 1 mes de prueba gratis al contratar
+            </p>
+            <p className="text-xs text-muted-foreground mt-1">
+              Elegí Premium o Pro y no pagás nada los primeros 30 días. Validamos tu tarjeta con un cargo de {formatCLP(1000)} que se devuelve automáticamente al confirmar. Al terminar la prueba, renovás solo si querés.
+            </p>
+          </CardContent>
+        </Card>
+      )}
 
       {/* Planes */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -565,13 +601,20 @@ export function SubscripcionTab({ user, onUpdated }: SubscripcionTabProps) {
               <div className="flex justify-between border-t pt-1 mt-1 font-bold">
                 <span>Total</span>
                 <span className="tabular-nums">
-                  {couponAplicado
+                  {trialDisponible
+                    ? "1.er mes gratis 🎁"
+                    : couponAplicado
                     ? (couponAplicado.mesesGratis > 0
                       ? "Gratis los primeros " + couponAplicado.mesesGratis + " mes(es)"
                       : formatCLP(couponAplicado.montoFinal))
                     : formatCLP(ciclo === "semanal" ? (planes[planSeleccionado] as any).precioSemanal : ciclo === "diario" ? (planes[planSeleccionado] as any).precioDiario : planes[planSeleccionado].precioMensual)}
                 </span>
               </div>
+              {trialDisponible && (
+                <p className="text-xs text-violet-700">
+                  Hoy solo validamos tu tarjeta ({formatCLP(1000)}, reembolsables al confirmar). Desde el 2.º mes: {formatCLP(planes[planSeleccionado].precioMensual)}/mes.
+                </p>
+              )}
             </div>
             {/* Webpay Plus (Transbank) — pago por redirect, sin inscripción de tarjeta */}
             <div className="space-y-2">
@@ -579,16 +622,20 @@ export function SubscripcionTab({ user, onUpdated }: SubscripcionTabProps) {
                 onClick={iniciarPagoTransbank}
                 disabled={creandoTbk || planSeleccionado === "gratis"}
                 size="lg"
-                className="w-full h-12 text-base font-semibold"
+                className={`w-full h-12 text-base font-semibold ${trialDisponible ? "bg-violet-600 hover:bg-violet-700" : ""}`}
               >
                 {creandoTbk ? (
-                  <><Loader2 className="mr-2 h-5 w-5 animate-spin" /> Iniciando pago…</>
+                  <><Loader2 className="mr-2 h-5 w-5 animate-spin" /> {trialDisponible ? "Iniciando prueba…" : "Iniciando pago…"}</>
+                ) : trialDisponible ? (
+                  <><Gift className="mr-2 h-5 w-5" /> Probar 1 mes gratis</>
                 ) : (
                   <><CreditCard className="mr-2 h-5 w-5" /> Pagar con Webpay</>
                 )}
               </Button>
               <p className="text-[10px] text-muted-foreground text-center">
-                Te redirigimos a Transbank para pagar con tu tarjeta. Al confirmar el pago, activamos tu plan automáticamente.
+                {trialDisponible
+                  ? "Te redirigimos a Transbank para validar tu tarjeta (cargo de $1.000 que reembolsamos automáticamente al confirmar). Tu primer mes es gratis."
+                  : "Te redirigimos a Transbank para pagar con tu tarjeta. Al confirmar el pago, activamos tu plan automáticamente."}
               </p>
             </div>
           </CardContent>

@@ -654,6 +654,50 @@ export async function getPlanActivo(userId: string): Promise<{
   };
 }
 
+// ==================== Mes de prueba gratis (trial) ====================
+// Al contratar un plan de pago por primera vez, el transportista recibe 30 días gratis.
+// Webpay Plus no permite montos $0 ni guardar la tarjeta, así que el flujo es:
+//   1. Cargo de validación de TRIAL_MONTO_VALIDACION_CLP (el usuario SÍ ingresa su tarjeta)
+//   2. Al autorizar el pago se activa el plan por TRIAL_DIAS y el cargo se reembolsa
+//   3. Al vencer, el plan vuelve a Gratis automáticamente (getPlanActivo + cron expirar-planes)
+// El trial se marca en AkuoUsuario.transbankStatus = "TRIAL" → una sola vez por usuario.
+export const TRIAL_DIAS = 30;
+export const TRIAL_MONTO_VALIDACION_CLP = 1000;
+
+export function fechaFinTrial(desde: Date = new Date()): Date {
+  return new Date(desde.getTime() + TRIAL_DIAS * 24 * 60 * 60 * 1000);
+}
+
+// ¿Puede este usuario tomar el mes de prueba gratis?
+// Solo si está en plan gratuito, nunca usó el trial y nunca pagó una subscripción.
+// (Si inició la validación y abortó, INITIALIZED_TRIAL NO lo bloquea — puede reintentar.)
+export async function puedeUsarTrial(userId: string): Promise<boolean> {
+  try {
+    const u = await akuosplashDb.akuoUsuario.findFirst({
+      where: { id: userId },
+      select: {
+        plan: true,
+        transbankStatus: true,
+        transbankAuthorizationCode: true,
+        mpSubPreapprovalId: true,
+        mpSubStatus: true,
+        suscripcionActiva: true,
+      },
+    });
+    if (!u) return false;
+    const planGratuito = !u.plan || u.plan === "gratis" || u.plan === "free";
+    const yaUsóTrial = u.transbankStatus === "TRIAL";
+    const nuncaPagó =
+      !u.transbankAuthorizationCode &&
+      !u.mpSubPreapprovalId &&
+      !u.mpSubStatus &&
+      !u.suscripcionActiva;
+    return planGratuito && !yaUsóTrial && nuncaPagó;
+  } catch {
+    return false;
+  }
+}
+
 // Devuelve la config de MP para el SPLIT (cuando el cliente paga por agua en el marketplace).
 // Una sola cuenta para todos los planes — la comisión la calcula el backend de AkuoSplash.
 // Si mpSplitMode === "none" (Plan Gratis), no se usa MP split → devolver null.

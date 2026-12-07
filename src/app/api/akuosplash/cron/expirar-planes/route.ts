@@ -31,7 +31,7 @@ export async function POST(req: NextRequest) {
 
   // Buscar todos los usuarios con plan != "gratis" cuyo planActivoHasta ya pasó
   const vencidosResult: any = await akuosplashDb.$queryRawUnsafe(
-    `SELECT id, email, nombre, plan, planActivoHasta, mpSubStatus, mpSubPreapprovalId
+    `SELECT id, email, nombre, plan, planActivoHasta, mpSubStatus, mpSubPreapprovalId, transbankStatus
      FROM AkuoUsuario
      WHERE plan != 'gratis' AND plan IS NOT NULL
        AND planActivoHasta IS NOT NULL
@@ -45,7 +45,7 @@ export async function POST(req: NextRequest) {
         `ALTER TABLE AkuoUsuario ADD COLUMN planExpiradoNotificado INTEGER DEFAULT 0`
       ).catch(() => {});
       const r: any = await akuosplashDb.$queryRawUnsafe(
-        `SELECT id, email, nombre, plan, planActivoHasta, mpSubStatus, mpSubPreapprovalId
+        `SELECT id, email, nombre, plan, planActivoHasta, mpSubStatus, mpSubPreapprovalId, transbankStatus
          FROM AkuoUsuario
          WHERE plan != 'gratis' AND plan IS NOT NULL
            AND planActivoHasta IS NOT NULL
@@ -79,12 +79,15 @@ export async function POST(req: NextRequest) {
         u.id
       ).catch(() => {});
 
-      // Notificar al transportista
+      // Notificar al transportista (mensaje distinto si lo que venció fue la prueba gratis)
+      const esTrial = u.transbankStatus === "TRIAL";
       await akuoNotificar(
         u.id,
         "plan_vencido",
-        "⏰ Tu plan venció",
-        `Tu plan ${u.plan} venció el ${u.planActivoHasta ? new Date(u.planActivoHasta).toLocaleDateString("es-CL") : "?"}. Ahora estás en plan Gratis. Para volver a tu plan, volvé a subscribirte.`,
+        esTrial ? "🎁 Tu prueba gratis terminó" : "⏰ Tu plan venció",
+        esTrial
+          ? `Tu mes de prueba del plan ${u.plan} terminó. Renová ahora para seguir con todos los beneficios.`
+          : `Tu plan ${u.plan} venció el ${u.planActivoHasta ? new Date(u.planActivoHasta).toLocaleDateString("es-CL") : "?"}. Ahora estás en plan Gratis. Para volver a tu plan, volvé a subscribirte.`,
         "/akuosplash/transportista?tab=subscripcion"
       );
       notificados++;

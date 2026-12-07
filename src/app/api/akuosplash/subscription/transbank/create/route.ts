@@ -2,11 +2,12 @@ import { NextRequest, NextResponse } from "next/server";
 import { akuosplashDb } from "@/lib/akuosplash-db";
 import { akuoGetCurrentUser } from "@/lib/akuosplash-auth";
 import { createTransaction, generateBuyOrder } from "@/lib/akuosplash-transbank";
+import { TRIAL_MONTO_VALIDACION_CLP, puedeUsarTrial } from "@/lib/akuosplash-plans";
 
 // POST /api/akuosplash/subscription/transbank/create
 // Inicia una transacción Webpay para el pago de una subscripción.
 // Body: { plan: "premium" | "pro", ciclo: "mensual" | "anual" | "semanal" | "diario" }
-// Devuelve: { token, url, buyOrder, amount }
+// Devuelve: { token, url, buyOrder, amount, trial }
 export async function POST(req: NextRequest) {
   const user = await akuoGetCurrentUser();
   if (!user) return NextResponse.json({ error: "No autorizado" }, { status: 401 });
@@ -25,19 +26,24 @@ export async function POST(req: NextRequest) {
   const config = await akuosplashDb.akuoConfig.findFirst();
   if (!config) return NextResponse.json({ error: "Config no encontrada" }, { status: 500 });
 
-  let amount: number;
+  let precio: number;
   try {
     const configs = JSON.parse(config.planConfigsJson || "{}");
     const cfg = configs[plan];
     if (!cfg) throw new Error(`plan ${plan} no está en planConfigsJson`);
-    amount = ciclo === "anual" ? cfg.precioAnual
+    precio = ciclo === "anual" ? cfg.precioAnual
       : ciclo === "semanal" ? cfg.precioSemanal
       : ciclo === "diario" ? cfg.precioDiario
       : cfg.precioMensual;
-    if (!amount || amount <= 0) throw new Error(`precio ${ciclo} no configurado para ${plan}`);
+    if (!precio || precio <= 0) throw new Error(`precio ${ciclo} no configurado para ${plan}`);
   } catch (e: any) {
     return NextResponse.json({ error: `Precio no disponible para ${plan}/${ciclo}: ${e.message}` }, { status: 400 });
   }
+
+  // Mes de prueba gratis: primera contratación (ciclo mensual, nunca pagó ni usó trial).
+  // Se cobra solo el cargo de validación de tarjeta, que se reembolsa al confirmar.
+  const trialAplica = ciclo === "mensual" && (await puedeUsarTrial(user.id));
+  const amount = trialAplica ? TRIAL_MONTO_VALIDACION_CLP : precio;
 
   const buyOrder = generateBuyOrder(user.id);
   const sessionId = user.id;
@@ -59,7 +65,7 @@ export async function POST(req: NextRequest) {
       data: {
         transbankBuyOrder: buyOrder,
         transbankTokenWs: result.token,
-        transbankStatus: "INITIALIZED",
+        transbankStatus: trialAplica ? "INITIALIZED_TRIAL" : "INITIALIZED",
         transbankAmount: amount,
         transbankPlanSolicitado: plan,
         transbankCiclo: ciclo,
@@ -80,6 +86,7 @@ export async function POST(req: NextRequest) {
       url: result.url,
       buyOrder,
       amount,
+      trial: trialAplica,
     });
   } catch (e: any) {
     console.error("[transbank create]", e);

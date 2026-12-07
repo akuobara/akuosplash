@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { akuosplashDb } from "@/lib/akuosplash-db";
-import { akuoGetCurrentUser } from "@/lib/akuosplash-auth";
-import { getPlanConfigs, PLAN_ORDER } from "@/lib/akuosplash-plans";
+import { akuoGetCurrentUser, akuoNotificar } from "@/lib/akuosplash-auth";
+import { getPlanConfigs, PLAN_ORDER, puedeUsarTrial } from "@/lib/akuosplash-plans";
 
 // GET /api/akuosplash/subscription/info
 // Devuelve el estado de subscripción del usuario logueado (transportista) + configs de los 3 planes.
@@ -16,6 +16,7 @@ export async function GET() {
   const u = await akuosplashDb.akuoUsuario.findUnique({
     where: { id: user.id },
     select: {
+      id: true,
       plan: true,
       planActivoDesde: true,
       planActivoHasta: true,
@@ -49,6 +50,32 @@ export async function GET() {
 
   if (!u) return NextResponse.json({ error: "Usuario no encontrado" }, { status: 404 });
 
+  // ¿Puede tomar el mes de prueba gratis? (una sola vez, solo si nunca pagó)
+  const trialDisponible = await puedeUsarTrial(user.id);
+
+  // Trial activo: plan activo pagado vía la validación de tarjeta
+  const esTrial = u.transbankStatus === "TRIAL" && !!u.planActivoHasta && u.planActivoHasta > new Date();
+
+  // Recordar que la prueba termina pronto (una sola vez, faltando 5 días)
+  if (esTrial && u.planActivoHasta) {
+    const diasRestantes = Math.ceil((u.planActivoHasta.getTime() - Date.now()) / (1000 * 60 * 60 * 24));
+    if (diasRestantes > 0 && diasRestantes <= 5) {
+      const previa = await akuosplashDb.akuoNotificacion.findFirst({
+        where: { usuarioId: u.id, tipo: "trial_fin" },
+      }).catch(() => null);
+      if (!previa) {
+        await akuoNotificar(
+          u.id,
+          "trial_fin",
+          "⏳ Tu prueba gratis termina pronto",
+          `Tu mes de prueba del plan ${u.plan} termina en ${diasRestantes} día${diasRestantes === 1 ? "" : "s"} (el ${u.planActivoHasta.toLocaleDateString("es-CL")}). Renová ahora para no perder los beneficios.`,
+          "/akuosplash/transportista?tab=subscripcion"
+        ).catch(() => {});
+      }
+    }
+  }
+
+
   // Todos los planes disponibles (para que el transportista pueda ver y elegir)
   const configs = await getPlanConfigs();
 
@@ -72,6 +99,9 @@ export async function GET() {
       plan: u.plan,
       planActivoDesde: u.planActivoDesde,
       planActivoHasta: u.planActivoHasta,
+      // Mes de prueba gratis
+      trialDisponible,
+      esTrial,
       transbankBuyOrder: u.transbankBuyOrder,
       transbankStatus: u.transbankStatus,
       transbankAmount: u.transbankAmount,
