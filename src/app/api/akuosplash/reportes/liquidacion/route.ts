@@ -123,10 +123,11 @@ export async function GET(req: NextRequest) {
     pagoDueno = (utilidadBruta * cfg.porcentajeComisionDueno) / 100;
   }
 
-  let baseImponible = 0;
-  if (cfg.aplicaImpuestoSobre === "pago_chofer") baseImponible = pagoChofer;
-  else if (cfg.aplicaImpuestoSobre === "utilidad_bruta") baseImponible = utilidadBruta;
-  else if (cfg.aplicaImpuestoSobre === "ventas_brutas") baseImponible = totalVentas;
+  // La imposición del chofer (retención de boleta de honorarios) siempre se calcula sobre
+  // el pago al chofer (sus honorarios), nunca sobre las ventas o la utilidad del camión
+  // (eso sería un impuesto del negocio, no del chofer). Se normaliza cualquier valor viejo
+  // (utilidad_bruta / ventas_brutas) al base correcto.
+  const baseImponible = pagoChofer;
   const baseImponiblePositiva = Math.max(0, baseImponible);
   const impuesto = cfg.tipoTributo === "ninguno" ? 0 : (baseImponiblePositiva * cfg.porcentajeImpuesto) / 100;
   const pagoChoferPositivo = Math.max(0, pagoChofer);

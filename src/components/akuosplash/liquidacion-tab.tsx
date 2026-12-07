@@ -873,7 +873,7 @@ function LiquidacionPorcentaje({
                 <div className="border-t border-border pt-2">
                   <p className="mb-1 text-xs uppercase text-muted-foreground">Impuestos</p>
                   <Row
-                    label={`Base imponible (${cfg.aplicaImpuestoSobre === "pago_chofer" ? "pago chofer" : cfg.aplicaImpuestoSobre === "utilidad_bruta" ? "utilidad" : "ventas"})`}
+                    label="Base imponible (pago al chofer)"
                     value={formatCurrency(r.baseImponible)}
                   />
                   <Row
@@ -904,7 +904,7 @@ function LiquidacionPorcentaje({
           <strong>{cfg.porcentajeComisionChofer}%</strong> para el chofer y{" "}
           <strong>{cfg.porcentajeComisionDueno}%</strong> para el administrador.
           {r.impuesto > 0 && (
-            <> Se descuenta el impuesto ({cfg.porcentajeImpuesto}% sobre {cfg.aplicaImpuestoSobre === "pago_chofer" ? "el pago del chofer" : cfg.aplicaImpuestoSobre === "utilidad_bruta" ? "la utilidad bruta" : "las ventas brutas"}).</>
+            <> Se descuenta el impuesto ({cfg.porcentajeImpuesto}% sobre el pago al chofer).</>
           )}{" "}
           Como el chofer ya recibió efectivo en ruta, ese monto se descuenta de su parte.
         </p>
@@ -985,7 +985,7 @@ function LiquidacionVuelta({
                 <div className="border-t border-border pt-2">
                   <p className="mb-1 text-xs uppercase text-muted-foreground">Impuestos</p>
                   <Row
-                    label={`Base imponible (${cfg.aplicaImpuestoSobre === "pago_chofer" ? "pago chofer" : cfg.aplicaImpuestoSobre === "utilidad_bruta" ? "utilidad" : "ventas"})`}
+                    label="Base imponible (pago al chofer)"
                     value={formatCurrency(r.baseImponible)}
                   />
                   <Row
@@ -1022,7 +1022,7 @@ function LiquidacionVuelta({
           )}
           {" "}Se suman los gastos que pagó el chofer (reembolsables).
           {r.impuesto > 0 && (
-            <> Se descuenta el impuesto ({cfg.porcentajeImpuesto}% sobre {cfg.aplicaImpuestoSobre === "pago_chofer" ? "el pago del chofer" : cfg.aplicaImpuestoSobre === "utilidad_bruta" ? "la utilidad bruta" : "las ventas brutas"}).</>
+            <> Se descuenta el impuesto ({cfg.porcentajeImpuesto}% sobre el pago al chofer).</>
           )}{" "}
           Se descuenta el efectivo que ya recibió el chofer en ruta. El saldo es lo que el administrador le debe al chofer (positivo) o lo que el chofer le debe al administrador (negativo).
         </p>

@@ -20,7 +20,6 @@ import { apiPut } from "@/components/akuosplash/akuosplash-api-client";
 import {
   MODOS_LIQUIDACION,
   TIPOS_TRIBUTO,
-  APLICA_IMPUESTO_SOBRE,
   formatCurrency,
 } from "@/components/akuosplash/akuosplash-helpers";
 
@@ -182,7 +181,7 @@ export function ConfiguracionTab({
       setPrecioCamionCompleto(String(config.precioCamionCompleto ?? 0));
       setTipoTributo(config.tipoTributo || "boleta_honorarios");
       setPorcentajeImpuesto(String(config.porcentajeImpuesto ?? 15.25));
-      setAplicaImpuestoSobre(config.aplicaImpuestoSobre || "pago_chofer");
+      setAplicaImpuestoSobre("pago_chofer");
       setChoferesPuedenEditarClientes(config.choferesPuedenEditarClientes ?? false);
       setChoferesPuedenCrearPedidos(config.choferesPuedenCrearPedidos ?? false);
       const umbral = (config as any).umbralCompletacionVuelta ?? 0.975;
@@ -699,22 +698,13 @@ export function ConfiguracionTab({
                   </p>
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="cfgAplicaSobre">Se aplica sobre</Label>
-                  <Select value={aplicaImpuestoSobre} onValueChange={setAplicaImpuestoSobre}>
-                    <SelectTrigger id="cfgAplicaSobre">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {APLICA_IMPUESTO_SOBRE.map((a) => (
-                        <SelectItem key={a.value} value={a.value}>
-                          <div className="flex flex-col">
-                            <span>{a.label}</span>
-                            <span className="text-xs text-muted-foreground">{a.description}</span>
-                          </div>
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  <Label>Se aplica sobre</Label>
+                  <div className="rounded-lg border border-border bg-muted/30 px-3 py-2 text-sm font-medium">
+                    Pago al chofer (honorarios)
+                  </div>
+                  <p className="text-xs text-muted-foreground">
+                    La imposición del chofer (retención de boleta de honorarios) siempre se calcula sobre lo que se le paga al chofer. No se aplica sobre las ventas ni sobre la utilidad del camión, porque es un impuesto del chofer, no del negocio.
+                  </p>
                 </div>
               </div>
 

@@ -77,9 +77,7 @@ export const TIPOS_TRIBUTO = [
 ] as const;
 
 export const APLICA_IMPUESTO_SOBRE = [
-  { value: "pago_chofer", label: "Pago al chofer (líquido)", description: "Ej. boleta de honorarios sobre el fee del chofer" },
-  { value: "utilidad_bruta", label: "Utilidad bruta (ventas − gastos)", description: "El tributo se calcula sobre la utilidad" },
-  { value: "ventas_brutas", label: "Ventas brutas", description: "El tributo se calcula sobre el total vendido" },
+  { value: "pago_chofer", label: "Pago al chofer (honorarios)", description: "Base correcta para la retención de boleta de honorarios (15,25%)" },
 ] as const;
 
 export function labelTipoGasto(tipo: string): string {
