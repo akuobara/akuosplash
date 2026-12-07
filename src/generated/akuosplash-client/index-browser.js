@@ -370,7 +370,8 @@ exports.Prisma.AkuoVueltaScalarFieldEnum = {
   activa: 'activa',
   validadaManualmente: 'validadaManualmente',
   transportistaId: 'transportistaId',
-  vehiculoId: 'vehiculoId'
+  vehiculoId: 'vehiculoId',
+  choferId: 'choferId'
 };
 
 exports.Prisma.AkuoGastoScalarFieldEnum = {

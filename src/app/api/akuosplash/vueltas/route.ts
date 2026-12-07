@@ -25,6 +25,7 @@ export async function GET(req: NextRequest) {
     take: limit,
     include: {
       vehiculo: { select: { id: true, patente: true, marca: true, modelo: true, capacidadLitros: true } },
+      chofer: { select: { id: true, nombre: true } },
       _count: { select: { entregas: true } },
     },
   });
@@ -42,6 +43,8 @@ export async function GET(req: NextRequest) {
       cerradaEn: v.cerradaEn,
       nota: v.nota,
       activa: v.activa,
+      choferId: v.choferId,
+      chofer: v.chofer ? { id: v.chofer.id, nombre: v.chofer.nombre } : null,
       vehiculo: v.vehiculo ? {
         id: v.vehiculo.id,
         nombre: `${v.vehiculo.marca || ""} ${v.vehiculo.modelo || ""}`.trim() || v.vehiculo.patente,
@@ -70,7 +73,7 @@ export async function POST(req: NextRequest) {
   const body = await req.json().catch(() => ({}));
 
   // Chofer: si no eligió camión, usar el primero que tiene asignado
-  let vehiculoId = body.vehiculoId || null;
+  let vehiculoId = body.vehiculoId || body.camionId || null;
   if (scope.esChofer && !vehiculoId) {
     vehiculoId = akuoPrimerCamionAsignado(scope);
     if (!vehiculoId) {
@@ -78,15 +81,25 @@ export async function POST(req: NextRequest) {
     }
   }
 
-  // Verificar que no haya otra vuelta activa
-  const activa = await akuosplashDb.akuoVuelta.findFirst({
-    where: { transportistaId: tid, activa: true, cerradaEn: null },
-  });
+  // El chofer que inicia la vuelta queda como dueño de ella (choferId), para que cada chofer
+  // tenga su propia vuelta activa y su historial. El transportista puede indicar choferId
+  // en el body (o null para una vuelta genérica).
+  const choferId = scope.esChofer ? scope.user.id : (body.choferId || null);
+
+  // Solo una vuelta activa POR CHOFER (varios choferes pueden tener vueltas activas a la vez).
+  // Sin choferId (transportista creando vuelta genérica), cae al scope del transportista.
+  const activaWhere: any = { transportistaId: tid, activa: true, cerradaEn: null };
+  if (choferId) activaWhere.choferId = choferId;
+  const activa = await akuosplashDb.akuoVuelta.findFirst({ where: activaWhere });
   if (activa) {
-    return NextResponse.json({ error: "Ya hay una vuelta activa. Cerrala antes de iniciar otra." }, { status: 400 });
+    return NextResponse.json(
+      { error: choferId ? "Ya tenés una vuelta activa. Cerrala antes de iniciar otra." : "Ya hay una vuelta activa. Cerrala antes de iniciar otra." },
+      { status: 400 },
+    );
   }
 
-  // Calcular siguiente número de vuelta
+  // Número de vuelta GLOBAL del transportista (no por chofer): si el chofer A tiene la
+  // vuelta 2 activa, el chofer B que inicia una vuelta obtiene la 3.
   const ultima = await akuosplashDb.akuoVuelta.findFirst({
     where: { transportistaId: tid },
     orderBy: { numero: "desc" },
@@ -98,6 +111,7 @@ export async function POST(req: NextRequest) {
       numero,
       transportistaId: tid,
       vehiculoId,
+      choferId,
       nota: body.nota || null,
     },
   });

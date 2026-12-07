@@ -37,9 +37,10 @@ export async function GET() {
                    (SELECT COUNT(*) FROM AkuoEntrega e WHERE e.vueltaId = vu.id) as entregasCount
             FROM AkuoVuelta vu
             LEFT JOIN AkuoVehiculo v ON vu.vehiculoId = v.id
-            WHERE vu.vehiculoId IN (SELECT vehiculoId FROM AkuoVehiculoChofer WHERE choferId = ?)
+            WHERE vu.choferId = ?
+               OR (vu.choferId IS NULL AND vu.vehiculoId IN (SELECT vehiculoId FROM AkuoVehiculoChofer WHERE choferId = ?))
             ORDER BY vu.iniciadaEn DESC LIMIT 20`,
-      args: [scope.user.id],
+      args: [scope.user.id, scope.user.id],
     });
 
     const nombreVehiculo = (marca: any, modelo: any, patente: any) =>

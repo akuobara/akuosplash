@@ -166,6 +166,7 @@ model AkuoUsuario {
   pedidosTransportistaApp        AkuoPedidoCliente[]    @relation("PedidoTransportistaApp")
   // Vueltas, gastos (para admin/chofer dashboard)
   vueltas                        AkuoVuelta[]           @relation("VueltaTransportista")
+  vueltasComoChofer              AkuoVuelta[]           @relation("VueltaChofer")
   gastos                         AkuoGasto[]            @relation("GastoTransportista")
 
   @@index([rol, activo])
@@ -360,10 +361,14 @@ model AkuoVuelta {
   vehiculoId String?
   vehiculo   AkuoVehiculo? @relation(fields: [vehiculoId], references: [id])
 
+  choferId String?
+  chofer   AkuoUsuario? @relation("VueltaChofer", fields: [choferId], references: [id], onDelete: SetNull)
+
   entregas AkuoEntrega[]
   gastos   AkuoGasto[]
 
   @@index([transportistaId, activa])
+  @@index([choferId, activa])
 }
 
 // Gasto operativo del repartidor (combustible, peajes, etc.)

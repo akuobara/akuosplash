@@ -2789,6 +2789,7 @@ export namespace Prisma {
     pedidosClienteApp: number
     pedidosTransportistaApp: number
     vueltas: number
+    vueltasComoChofer: number
     gastos: number
   }
 
@@ -2810,6 +2811,7 @@ export namespace Prisma {
     pedidosClienteApp?: boolean | AkuoUsuarioCountOutputTypeCountPedidosClienteAppArgs
     pedidosTransportistaApp?: boolean | AkuoUsuarioCountOutputTypeCountPedidosTransportistaAppArgs
     vueltas?: boolean | AkuoUsuarioCountOutputTypeCountVueltasArgs
+    vueltasComoChofer?: boolean | AkuoUsuarioCountOutputTypeCountVueltasComoChoferArgs
     gastos?: boolean | AkuoUsuarioCountOutputTypeCountGastosArgs
   }
 
@@ -2940,6 +2942,13 @@ export namespace Prisma {
    * AkuoUsuarioCountOutputType without action
    */
   export type AkuoUsuarioCountOutputTypeCountVueltasArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: AkuoVueltaWhereInput
+  }
+
+  /**
+   * AkuoUsuarioCountOutputType without action
+   */
+  export type AkuoUsuarioCountOutputTypeCountVueltasComoChoferArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: AkuoVueltaWhereInput
   }
 
@@ -4286,6 +4295,7 @@ export namespace Prisma {
     pedidosClienteApp?: boolean | AkuoUsuario$pedidosClienteAppArgs<ExtArgs>
     pedidosTransportistaApp?: boolean | AkuoUsuario$pedidosTransportistaAppArgs<ExtArgs>
     vueltas?: boolean | AkuoUsuario$vueltasArgs<ExtArgs>
+    vueltasComoChofer?: boolean | AkuoUsuario$vueltasComoChoferArgs<ExtArgs>
     gastos?: boolean | AkuoUsuario$gastosArgs<ExtArgs>
     _count?: boolean | AkuoUsuarioCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["akuoUsuario"]>
@@ -4654,6 +4664,7 @@ export namespace Prisma {
     pedidosClienteApp?: boolean | AkuoUsuario$pedidosClienteAppArgs<ExtArgs>
     pedidosTransportistaApp?: boolean | AkuoUsuario$pedidosTransportistaAppArgs<ExtArgs>
     vueltas?: boolean | AkuoUsuario$vueltasArgs<ExtArgs>
+    vueltasComoChofer?: boolean | AkuoUsuario$vueltasComoChoferArgs<ExtArgs>
     gastos?: boolean | AkuoUsuario$gastosArgs<ExtArgs>
     _count?: boolean | AkuoUsuarioCountOutputTypeDefaultArgs<ExtArgs>
   }
@@ -4685,6 +4696,7 @@ export namespace Prisma {
       pedidosClienteApp: Prisma.$AkuoPedidoClientePayload<ExtArgs>[]
       pedidosTransportistaApp: Prisma.$AkuoPedidoClientePayload<ExtArgs>[]
       vueltas: Prisma.$AkuoVueltaPayload<ExtArgs>[]
+      vueltasComoChofer: Prisma.$AkuoVueltaPayload<ExtArgs>[]
       gastos: Prisma.$AkuoGastoPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
@@ -5211,6 +5223,7 @@ export namespace Prisma {
     pedidosClienteApp<T extends AkuoUsuario$pedidosClienteAppArgs<ExtArgs> = {}>(args?: Subset<T, AkuoUsuario$pedidosClienteAppArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AkuoPedidoClientePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     pedidosTransportistaApp<T extends AkuoUsuario$pedidosTransportistaAppArgs<ExtArgs> = {}>(args?: Subset<T, AkuoUsuario$pedidosTransportistaAppArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AkuoPedidoClientePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     vueltas<T extends AkuoUsuario$vueltasArgs<ExtArgs> = {}>(args?: Subset<T, AkuoUsuario$vueltasArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AkuoVueltaPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    vueltasComoChofer<T extends AkuoUsuario$vueltasComoChoferArgs<ExtArgs> = {}>(args?: Subset<T, AkuoUsuario$vueltasComoChoferArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AkuoVueltaPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     gastos<T extends AkuoUsuario$gastosArgs<ExtArgs> = {}>(args?: Subset<T, AkuoUsuario$gastosArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AkuoGastoPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -6152,6 +6165,30 @@ export namespace Prisma {
    * AkuoUsuario.vueltas
    */
   export type AkuoUsuario$vueltasArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkuoVuelta
+     */
+    select?: AkuoVueltaSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkuoVuelta
+     */
+    omit?: AkuoVueltaOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AkuoVueltaInclude<ExtArgs> | null
+    where?: AkuoVueltaWhereInput
+    orderBy?: AkuoVueltaOrderByWithRelationInput | AkuoVueltaOrderByWithRelationInput[]
+    cursor?: AkuoVueltaWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: AkuoVueltaScalarFieldEnum | AkuoVueltaScalarFieldEnum[]
+  }
+
+  /**
+   * AkuoUsuario.vueltasComoChofer
+   */
+  export type AkuoUsuario$vueltasComoChoferArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the AkuoVuelta
      */
@@ -15071,6 +15108,7 @@ export namespace Prisma {
     validadaManualmente: boolean | null
     transportistaId: string | null
     vehiculoId: string | null
+    choferId: string | null
   }
 
   export type AkuoVueltaMaxAggregateOutputType = {
@@ -15083,6 +15121,7 @@ export namespace Prisma {
     validadaManualmente: boolean | null
     transportistaId: string | null
     vehiculoId: string | null
+    choferId: string | null
   }
 
   export type AkuoVueltaCountAggregateOutputType = {
@@ -15095,6 +15134,7 @@ export namespace Prisma {
     validadaManualmente: number
     transportistaId: number
     vehiculoId: number
+    choferId: number
     _all: number
   }
 
@@ -15117,6 +15157,7 @@ export namespace Prisma {
     validadaManualmente?: true
     transportistaId?: true
     vehiculoId?: true
+    choferId?: true
   }
 
   export type AkuoVueltaMaxAggregateInputType = {
@@ -15129,6 +15170,7 @@ export namespace Prisma {
     validadaManualmente?: true
     transportistaId?: true
     vehiculoId?: true
+    choferId?: true
   }
 
   export type AkuoVueltaCountAggregateInputType = {
@@ -15141,6 +15183,7 @@ export namespace Prisma {
     validadaManualmente?: true
     transportistaId?: true
     vehiculoId?: true
+    choferId?: true
     _all?: true
   }
 
@@ -15240,6 +15283,7 @@ export namespace Prisma {
     validadaManualmente: boolean | null
     transportistaId: string
     vehiculoId: string | null
+    choferId: string | null
     _count: AkuoVueltaCountAggregateOutputType | null
     _avg: AkuoVueltaAvgAggregateOutputType | null
     _sum: AkuoVueltaSumAggregateOutputType | null
@@ -15271,8 +15315,10 @@ export namespace Prisma {
     validadaManualmente?: boolean
     transportistaId?: boolean
     vehiculoId?: boolean
+    choferId?: boolean
     transportista?: boolean | AkuoUsuarioDefaultArgs<ExtArgs>
     vehiculo?: boolean | AkuoVuelta$vehiculoArgs<ExtArgs>
+    chofer?: boolean | AkuoVuelta$choferArgs<ExtArgs>
     entregas?: boolean | AkuoVuelta$entregasArgs<ExtArgs>
     gastos?: boolean | AkuoVuelta$gastosArgs<ExtArgs>
     _count?: boolean | AkuoVueltaCountOutputTypeDefaultArgs<ExtArgs>
@@ -15288,8 +15334,10 @@ export namespace Prisma {
     validadaManualmente?: boolean
     transportistaId?: boolean
     vehiculoId?: boolean
+    choferId?: boolean
     transportista?: boolean | AkuoUsuarioDefaultArgs<ExtArgs>
     vehiculo?: boolean | AkuoVuelta$vehiculoArgs<ExtArgs>
+    chofer?: boolean | AkuoVuelta$choferArgs<ExtArgs>
   }, ExtArgs["result"]["akuoVuelta"]>
 
   export type AkuoVueltaSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
@@ -15302,8 +15350,10 @@ export namespace Prisma {
     validadaManualmente?: boolean
     transportistaId?: boolean
     vehiculoId?: boolean
+    choferId?: boolean
     transportista?: boolean | AkuoUsuarioDefaultArgs<ExtArgs>
     vehiculo?: boolean | AkuoVuelta$vehiculoArgs<ExtArgs>
+    chofer?: boolean | AkuoVuelta$choferArgs<ExtArgs>
   }, ExtArgs["result"]["akuoVuelta"]>
 
   export type AkuoVueltaSelectScalar = {
@@ -15316,12 +15366,14 @@ export namespace Prisma {
     validadaManualmente?: boolean
     transportistaId?: boolean
     vehiculoId?: boolean
+    choferId?: boolean
   }
 
-  export type AkuoVueltaOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "numero" | "iniciadaEn" | "cerradaEn" | "nota" | "activa" | "validadaManualmente" | "transportistaId" | "vehiculoId", ExtArgs["result"]["akuoVuelta"]>
+  export type AkuoVueltaOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "numero" | "iniciadaEn" | "cerradaEn" | "nota" | "activa" | "validadaManualmente" | "transportistaId" | "vehiculoId" | "choferId", ExtArgs["result"]["akuoVuelta"]>
   export type AkuoVueltaInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     transportista?: boolean | AkuoUsuarioDefaultArgs<ExtArgs>
     vehiculo?: boolean | AkuoVuelta$vehiculoArgs<ExtArgs>
+    chofer?: boolean | AkuoVuelta$choferArgs<ExtArgs>
     entregas?: boolean | AkuoVuelta$entregasArgs<ExtArgs>
     gastos?: boolean | AkuoVuelta$gastosArgs<ExtArgs>
     _count?: boolean | AkuoVueltaCountOutputTypeDefaultArgs<ExtArgs>
@@ -15329,10 +15381,12 @@ export namespace Prisma {
   export type AkuoVueltaIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     transportista?: boolean | AkuoUsuarioDefaultArgs<ExtArgs>
     vehiculo?: boolean | AkuoVuelta$vehiculoArgs<ExtArgs>
+    chofer?: boolean | AkuoVuelta$choferArgs<ExtArgs>
   }
   export type AkuoVueltaIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     transportista?: boolean | AkuoUsuarioDefaultArgs<ExtArgs>
     vehiculo?: boolean | AkuoVuelta$vehiculoArgs<ExtArgs>
+    chofer?: boolean | AkuoVuelta$choferArgs<ExtArgs>
   }
 
   export type $AkuoVueltaPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -15340,6 +15394,7 @@ export namespace Prisma {
     objects: {
       transportista: Prisma.$AkuoUsuarioPayload<ExtArgs>
       vehiculo: Prisma.$AkuoVehiculoPayload<ExtArgs> | null
+      chofer: Prisma.$AkuoUsuarioPayload<ExtArgs> | null
       entregas: Prisma.$AkuoEntregaPayload<ExtArgs>[]
       gastos: Prisma.$AkuoGastoPayload<ExtArgs>[]
     }
@@ -15353,6 +15408,7 @@ export namespace Prisma {
       validadaManualmente: boolean | null
       transportistaId: string
       vehiculoId: string | null
+      choferId: string | null
     }, ExtArgs["result"]["akuoVuelta"]>
     composites: {}
   }
@@ -15749,6 +15805,7 @@ export namespace Prisma {
     readonly [Symbol.toStringTag]: "PrismaPromise"
     transportista<T extends AkuoUsuarioDefaultArgs<ExtArgs> = {}>(args?: Subset<T, AkuoUsuarioDefaultArgs<ExtArgs>>): Prisma__AkuoUsuarioClient<$Result.GetResult<Prisma.$AkuoUsuarioPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
     vehiculo<T extends AkuoVuelta$vehiculoArgs<ExtArgs> = {}>(args?: Subset<T, AkuoVuelta$vehiculoArgs<ExtArgs>>): Prisma__AkuoVehiculoClient<$Result.GetResult<Prisma.$AkuoVehiculoPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    chofer<T extends AkuoVuelta$choferArgs<ExtArgs> = {}>(args?: Subset<T, AkuoVuelta$choferArgs<ExtArgs>>): Prisma__AkuoUsuarioClient<$Result.GetResult<Prisma.$AkuoUsuarioPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     entregas<T extends AkuoVuelta$entregasArgs<ExtArgs> = {}>(args?: Subset<T, AkuoVuelta$entregasArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AkuoEntregaPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     gastos<T extends AkuoVuelta$gastosArgs<ExtArgs> = {}>(args?: Subset<T, AkuoVuelta$gastosArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AkuoGastoPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
@@ -15789,6 +15846,7 @@ export namespace Prisma {
     readonly validadaManualmente: FieldRef<"AkuoVuelta", 'Boolean'>
     readonly transportistaId: FieldRef<"AkuoVuelta", 'String'>
     readonly vehiculoId: FieldRef<"AkuoVuelta", 'String'>
+    readonly choferId: FieldRef<"AkuoVuelta", 'String'>
   }
     
 
@@ -16199,6 +16257,25 @@ export namespace Prisma {
      */
     include?: AkuoVehiculoInclude<ExtArgs> | null
     where?: AkuoVehiculoWhereInput
+  }
+
+  /**
+   * AkuoVuelta.chofer
+   */
+  export type AkuoVuelta$choferArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkuoUsuario
+     */
+    select?: AkuoUsuarioSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkuoUsuario
+     */
+    omit?: AkuoUsuarioOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AkuoUsuarioInclude<ExtArgs> | null
+    where?: AkuoUsuarioWhereInput
   }
 
   /**
@@ -32247,7 +32324,8 @@ export namespace Prisma {
     activa: 'activa',
     validadaManualmente: 'validadaManualmente',
     transportistaId: 'transportistaId',
-    vehiculoId: 'vehiculoId'
+    vehiculoId: 'vehiculoId',
+    choferId: 'choferId'
   };
 
   export type AkuoVueltaScalarFieldEnum = (typeof AkuoVueltaScalarFieldEnum)[keyof typeof AkuoVueltaScalarFieldEnum]
@@ -32697,6 +32775,7 @@ export namespace Prisma {
     pedidosClienteApp?: AkuoPedidoClienteListRelationFilter
     pedidosTransportistaApp?: AkuoPedidoClienteListRelationFilter
     vueltas?: AkuoVueltaListRelationFilter
+    vueltasComoChofer?: AkuoVueltaListRelationFilter
     gastos?: AkuoGastoListRelationFilter
   }
 
@@ -32830,6 +32909,7 @@ export namespace Prisma {
     pedidosClienteApp?: AkuoPedidoClienteOrderByRelationAggregateInput
     pedidosTransportistaApp?: AkuoPedidoClienteOrderByRelationAggregateInput
     vueltas?: AkuoVueltaOrderByRelationAggregateInput
+    vueltasComoChofer?: AkuoVueltaOrderByRelationAggregateInput
     gastos?: AkuoGastoOrderByRelationAggregateInput
   }
 
@@ -32966,6 +33046,7 @@ export namespace Prisma {
     pedidosClienteApp?: AkuoPedidoClienteListRelationFilter
     pedidosTransportistaApp?: AkuoPedidoClienteListRelationFilter
     vueltas?: AkuoVueltaListRelationFilter
+    vueltasComoChofer?: AkuoVueltaListRelationFilter
     gastos?: AkuoGastoListRelationFilter
   }, "id" | "email" | "googleId" | "facebookId">
 
@@ -34011,8 +34092,10 @@ export namespace Prisma {
     validadaManualmente?: BoolNullableFilter<"AkuoVuelta"> | boolean | null
     transportistaId?: StringFilter<"AkuoVuelta"> | string
     vehiculoId?: StringNullableFilter<"AkuoVuelta"> | string | null
+    choferId?: StringNullableFilter<"AkuoVuelta"> | string | null
     transportista?: XOR<AkuoUsuarioScalarRelationFilter, AkuoUsuarioWhereInput>
     vehiculo?: XOR<AkuoVehiculoNullableScalarRelationFilter, AkuoVehiculoWhereInput> | null
+    chofer?: XOR<AkuoUsuarioNullableScalarRelationFilter, AkuoUsuarioWhereInput> | null
     entregas?: AkuoEntregaListRelationFilter
     gastos?: AkuoGastoListRelationFilter
   }
@@ -34027,8 +34110,10 @@ export namespace Prisma {
     validadaManualmente?: SortOrderInput | SortOrder
     transportistaId?: SortOrder
     vehiculoId?: SortOrderInput | SortOrder
+    choferId?: SortOrderInput | SortOrder
     transportista?: AkuoUsuarioOrderByWithRelationInput
     vehiculo?: AkuoVehiculoOrderByWithRelationInput
+    chofer?: AkuoUsuarioOrderByWithRelationInput
     entregas?: AkuoEntregaOrderByRelationAggregateInput
     gastos?: AkuoGastoOrderByRelationAggregateInput
   }
@@ -34046,8 +34131,10 @@ export namespace Prisma {
     validadaManualmente?: BoolNullableFilter<"AkuoVuelta"> | boolean | null
     transportistaId?: StringFilter<"AkuoVuelta"> | string
     vehiculoId?: StringNullableFilter<"AkuoVuelta"> | string | null
+    choferId?: StringNullableFilter<"AkuoVuelta"> | string | null
     transportista?: XOR<AkuoUsuarioScalarRelationFilter, AkuoUsuarioWhereInput>
     vehiculo?: XOR<AkuoVehiculoNullableScalarRelationFilter, AkuoVehiculoWhereInput> | null
+    chofer?: XOR<AkuoUsuarioNullableScalarRelationFilter, AkuoUsuarioWhereInput> | null
     entregas?: AkuoEntregaListRelationFilter
     gastos?: AkuoGastoListRelationFilter
   }, "id">
@@ -34062,6 +34149,7 @@ export namespace Prisma {
     validadaManualmente?: SortOrderInput | SortOrder
     transportistaId?: SortOrder
     vehiculoId?: SortOrderInput | SortOrder
+    choferId?: SortOrderInput | SortOrder
     _count?: AkuoVueltaCountOrderByAggregateInput
     _avg?: AkuoVueltaAvgOrderByAggregateInput
     _max?: AkuoVueltaMaxOrderByAggregateInput
@@ -34082,6 +34170,7 @@ export namespace Prisma {
     validadaManualmente?: BoolNullableWithAggregatesFilter<"AkuoVuelta"> | boolean | null
     transportistaId?: StringWithAggregatesFilter<"AkuoVuelta"> | string
     vehiculoId?: StringNullableWithAggregatesFilter<"AkuoVuelta"> | string | null
+    choferId?: StringNullableWithAggregatesFilter<"AkuoVuelta"> | string | null
   }
 
   export type AkuoGastoWhereInput = {
@@ -35510,6 +35599,7 @@ export namespace Prisma {
     pedidosClienteApp?: AkuoPedidoClienteCreateNestedManyWithoutClienteInput
     pedidosTransportistaApp?: AkuoPedidoClienteCreateNestedManyWithoutTransportistaInput
     vueltas?: AkuoVueltaCreateNestedManyWithoutTransportistaInput
+    vueltasComoChofer?: AkuoVueltaCreateNestedManyWithoutChoferInput
     gastos?: AkuoGastoCreateNestedManyWithoutTransportistaInput
   }
 
@@ -35642,6 +35732,7 @@ export namespace Prisma {
     pedidosClienteApp?: AkuoPedidoClienteUncheckedCreateNestedManyWithoutClienteInput
     pedidosTransportistaApp?: AkuoPedidoClienteUncheckedCreateNestedManyWithoutTransportistaInput
     vueltas?: AkuoVueltaUncheckedCreateNestedManyWithoutTransportistaInput
+    vueltasComoChofer?: AkuoVueltaUncheckedCreateNestedManyWithoutChoferInput
     gastos?: AkuoGastoUncheckedCreateNestedManyWithoutTransportistaInput
   }
 
@@ -35774,6 +35865,7 @@ export namespace Prisma {
     pedidosClienteApp?: AkuoPedidoClienteUpdateManyWithoutClienteNestedInput
     pedidosTransportistaApp?: AkuoPedidoClienteUpdateManyWithoutTransportistaNestedInput
     vueltas?: AkuoVueltaUpdateManyWithoutTransportistaNestedInput
+    vueltasComoChofer?: AkuoVueltaUpdateManyWithoutChoferNestedInput
     gastos?: AkuoGastoUpdateManyWithoutTransportistaNestedInput
   }
 
@@ -35906,6 +35998,7 @@ export namespace Prisma {
     pedidosClienteApp?: AkuoPedidoClienteUncheckedUpdateManyWithoutClienteNestedInput
     pedidosTransportistaApp?: AkuoPedidoClienteUncheckedUpdateManyWithoutTransportistaNestedInput
     vueltas?: AkuoVueltaUncheckedUpdateManyWithoutTransportistaNestedInput
+    vueltasComoChofer?: AkuoVueltaUncheckedUpdateManyWithoutChoferNestedInput
     gastos?: AkuoGastoUncheckedUpdateManyWithoutTransportistaNestedInput
   }
 
@@ -37175,6 +37268,7 @@ export namespace Prisma {
     validadaManualmente?: boolean | null
     transportista: AkuoUsuarioCreateNestedOneWithoutVueltasInput
     vehiculo?: AkuoVehiculoCreateNestedOneWithoutVueltasInput
+    chofer?: AkuoUsuarioCreateNestedOneWithoutVueltasComoChoferInput
     entregas?: AkuoEntregaCreateNestedManyWithoutVueltaInput
     gastos?: AkuoGastoCreateNestedManyWithoutVueltaInput
   }
@@ -37189,6 +37283,7 @@ export namespace Prisma {
     validadaManualmente?: boolean | null
     transportistaId: string
     vehiculoId?: string | null
+    choferId?: string | null
     entregas?: AkuoEntregaUncheckedCreateNestedManyWithoutVueltaInput
     gastos?: AkuoGastoUncheckedCreateNestedManyWithoutVueltaInput
   }
@@ -37203,6 +37298,7 @@ export namespace Prisma {
     validadaManualmente?: NullableBoolFieldUpdateOperationsInput | boolean | null
     transportista?: AkuoUsuarioUpdateOneRequiredWithoutVueltasNestedInput
     vehiculo?: AkuoVehiculoUpdateOneWithoutVueltasNestedInput
+    chofer?: AkuoUsuarioUpdateOneWithoutVueltasComoChoferNestedInput
     entregas?: AkuoEntregaUpdateManyWithoutVueltaNestedInput
     gastos?: AkuoGastoUpdateManyWithoutVueltaNestedInput
   }
@@ -37217,6 +37313,7 @@ export namespace Prisma {
     validadaManualmente?: NullableBoolFieldUpdateOperationsInput | boolean | null
     transportistaId?: StringFieldUpdateOperationsInput | string
     vehiculoId?: NullableStringFieldUpdateOperationsInput | string | null
+    choferId?: NullableStringFieldUpdateOperationsInput | string | null
     entregas?: AkuoEntregaUncheckedUpdateManyWithoutVueltaNestedInput
     gastos?: AkuoGastoUncheckedUpdateManyWithoutVueltaNestedInput
   }
@@ -37231,6 +37328,7 @@ export namespace Prisma {
     validadaManualmente?: boolean | null
     transportistaId: string
     vehiculoId?: string | null
+    choferId?: string | null
   }
 
   export type AkuoVueltaUpdateManyMutationInput = {
@@ -37253,6 +37351,7 @@ export namespace Prisma {
     validadaManualmente?: NullableBoolFieldUpdateOperationsInput | boolean | null
     transportistaId?: StringFieldUpdateOperationsInput | string
     vehiculoId?: NullableStringFieldUpdateOperationsInput | string | null
+    choferId?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
   export type AkuoGastoCreateInput = {
@@ -40027,6 +40126,11 @@ export namespace Prisma {
     lecturaActual?: SortOrder
   }
 
+  export type AkuoUsuarioNullableScalarRelationFilter = {
+    is?: AkuoUsuarioWhereInput | null
+    isNot?: AkuoUsuarioWhereInput | null
+  }
+
   export type AkuoVueltaCountOrderByAggregateInput = {
     id?: SortOrder
     numero?: SortOrder
@@ -40037,6 +40141,7 @@ export namespace Prisma {
     validadaManualmente?: SortOrder
     transportistaId?: SortOrder
     vehiculoId?: SortOrder
+    choferId?: SortOrder
   }
 
   export type AkuoVueltaAvgOrderByAggregateInput = {
@@ -40053,6 +40158,7 @@ export namespace Prisma {
     validadaManualmente?: SortOrder
     transportistaId?: SortOrder
     vehiculoId?: SortOrder
+    choferId?: SortOrder
   }
 
   export type AkuoVueltaMinOrderByAggregateInput = {
@@ -40065,6 +40171,7 @@ export namespace Prisma {
     validadaManualmente?: SortOrder
     transportistaId?: SortOrder
     vehiculoId?: SortOrder
+    choferId?: SortOrder
   }
 
   export type AkuoVueltaSumOrderByAggregateInput = {
@@ -40271,11 +40378,6 @@ export namespace Prisma {
     titulo?: SortOrder
     mensaje?: SortOrder
     link?: SortOrder
-  }
-
-  export type AkuoUsuarioNullableScalarRelationFilter = {
-    is?: AkuoUsuarioWhereInput | null
-    isNot?: AkuoUsuarioWhereInput | null
   }
 
   export type AkuoAuditLogCountOrderByAggregateInput = {
@@ -41005,6 +41107,13 @@ export namespace Prisma {
     connect?: AkuoVueltaWhereUniqueInput | AkuoVueltaWhereUniqueInput[]
   }
 
+  export type AkuoVueltaCreateNestedManyWithoutChoferInput = {
+    create?: XOR<AkuoVueltaCreateWithoutChoferInput, AkuoVueltaUncheckedCreateWithoutChoferInput> | AkuoVueltaCreateWithoutChoferInput[] | AkuoVueltaUncheckedCreateWithoutChoferInput[]
+    connectOrCreate?: AkuoVueltaCreateOrConnectWithoutChoferInput | AkuoVueltaCreateOrConnectWithoutChoferInput[]
+    createMany?: AkuoVueltaCreateManyChoferInputEnvelope
+    connect?: AkuoVueltaWhereUniqueInput | AkuoVueltaWhereUniqueInput[]
+  }
+
   export type AkuoGastoCreateNestedManyWithoutTransportistaInput = {
     create?: XOR<AkuoGastoCreateWithoutTransportistaInput, AkuoGastoUncheckedCreateWithoutTransportistaInput> | AkuoGastoCreateWithoutTransportistaInput[] | AkuoGastoUncheckedCreateWithoutTransportistaInput[]
     connectOrCreate?: AkuoGastoCreateOrConnectWithoutTransportistaInput | AkuoGastoCreateOrConnectWithoutTransportistaInput[]
@@ -41128,6 +41237,13 @@ export namespace Prisma {
     create?: XOR<AkuoVueltaCreateWithoutTransportistaInput, AkuoVueltaUncheckedCreateWithoutTransportistaInput> | AkuoVueltaCreateWithoutTransportistaInput[] | AkuoVueltaUncheckedCreateWithoutTransportistaInput[]
     connectOrCreate?: AkuoVueltaCreateOrConnectWithoutTransportistaInput | AkuoVueltaCreateOrConnectWithoutTransportistaInput[]
     createMany?: AkuoVueltaCreateManyTransportistaInputEnvelope
+    connect?: AkuoVueltaWhereUniqueInput | AkuoVueltaWhereUniqueInput[]
+  }
+
+  export type AkuoVueltaUncheckedCreateNestedManyWithoutChoferInput = {
+    create?: XOR<AkuoVueltaCreateWithoutChoferInput, AkuoVueltaUncheckedCreateWithoutChoferInput> | AkuoVueltaCreateWithoutChoferInput[] | AkuoVueltaUncheckedCreateWithoutChoferInput[]
+    connectOrCreate?: AkuoVueltaCreateOrConnectWithoutChoferInput | AkuoVueltaCreateOrConnectWithoutChoferInput[]
+    createMany?: AkuoVueltaCreateManyChoferInputEnvelope
     connect?: AkuoVueltaWhereUniqueInput | AkuoVueltaWhereUniqueInput[]
   }
 
@@ -41442,6 +41558,20 @@ export namespace Prisma {
     deleteMany?: AkuoVueltaScalarWhereInput | AkuoVueltaScalarWhereInput[]
   }
 
+  export type AkuoVueltaUpdateManyWithoutChoferNestedInput = {
+    create?: XOR<AkuoVueltaCreateWithoutChoferInput, AkuoVueltaUncheckedCreateWithoutChoferInput> | AkuoVueltaCreateWithoutChoferInput[] | AkuoVueltaUncheckedCreateWithoutChoferInput[]
+    connectOrCreate?: AkuoVueltaCreateOrConnectWithoutChoferInput | AkuoVueltaCreateOrConnectWithoutChoferInput[]
+    upsert?: AkuoVueltaUpsertWithWhereUniqueWithoutChoferInput | AkuoVueltaUpsertWithWhereUniqueWithoutChoferInput[]
+    createMany?: AkuoVueltaCreateManyChoferInputEnvelope
+    set?: AkuoVueltaWhereUniqueInput | AkuoVueltaWhereUniqueInput[]
+    disconnect?: AkuoVueltaWhereUniqueInput | AkuoVueltaWhereUniqueInput[]
+    delete?: AkuoVueltaWhereUniqueInput | AkuoVueltaWhereUniqueInput[]
+    connect?: AkuoVueltaWhereUniqueInput | AkuoVueltaWhereUniqueInput[]
+    update?: AkuoVueltaUpdateWithWhereUniqueWithoutChoferInput | AkuoVueltaUpdateWithWhereUniqueWithoutChoferInput[]
+    updateMany?: AkuoVueltaUpdateManyWithWhereWithoutChoferInput | AkuoVueltaUpdateManyWithWhereWithoutChoferInput[]
+    deleteMany?: AkuoVueltaScalarWhereInput | AkuoVueltaScalarWhereInput[]
+  }
+
   export type AkuoGastoUpdateManyWithoutTransportistaNestedInput = {
     create?: XOR<AkuoGastoCreateWithoutTransportistaInput, AkuoGastoUncheckedCreateWithoutTransportistaInput> | AkuoGastoCreateWithoutTransportistaInput[] | AkuoGastoUncheckedCreateWithoutTransportistaInput[]
     connectOrCreate?: AkuoGastoCreateOrConnectWithoutTransportistaInput | AkuoGastoCreateOrConnectWithoutTransportistaInput[]
@@ -41691,6 +41821,20 @@ export namespace Prisma {
     connect?: AkuoVueltaWhereUniqueInput | AkuoVueltaWhereUniqueInput[]
     update?: AkuoVueltaUpdateWithWhereUniqueWithoutTransportistaInput | AkuoVueltaUpdateWithWhereUniqueWithoutTransportistaInput[]
     updateMany?: AkuoVueltaUpdateManyWithWhereWithoutTransportistaInput | AkuoVueltaUpdateManyWithWhereWithoutTransportistaInput[]
+    deleteMany?: AkuoVueltaScalarWhereInput | AkuoVueltaScalarWhereInput[]
+  }
+
+  export type AkuoVueltaUncheckedUpdateManyWithoutChoferNestedInput = {
+    create?: XOR<AkuoVueltaCreateWithoutChoferInput, AkuoVueltaUncheckedCreateWithoutChoferInput> | AkuoVueltaCreateWithoutChoferInput[] | AkuoVueltaUncheckedCreateWithoutChoferInput[]
+    connectOrCreate?: AkuoVueltaCreateOrConnectWithoutChoferInput | AkuoVueltaCreateOrConnectWithoutChoferInput[]
+    upsert?: AkuoVueltaUpsertWithWhereUniqueWithoutChoferInput | AkuoVueltaUpsertWithWhereUniqueWithoutChoferInput[]
+    createMany?: AkuoVueltaCreateManyChoferInputEnvelope
+    set?: AkuoVueltaWhereUniqueInput | AkuoVueltaWhereUniqueInput[]
+    disconnect?: AkuoVueltaWhereUniqueInput | AkuoVueltaWhereUniqueInput[]
+    delete?: AkuoVueltaWhereUniqueInput | AkuoVueltaWhereUniqueInput[]
+    connect?: AkuoVueltaWhereUniqueInput | AkuoVueltaWhereUniqueInput[]
+    update?: AkuoVueltaUpdateWithWhereUniqueWithoutChoferInput | AkuoVueltaUpdateWithWhereUniqueWithoutChoferInput[]
+    updateMany?: AkuoVueltaUpdateManyWithWhereWithoutChoferInput | AkuoVueltaUpdateManyWithWhereWithoutChoferInput[]
     deleteMany?: AkuoVueltaScalarWhereInput | AkuoVueltaScalarWhereInput[]
   }
 
@@ -42140,6 +42284,12 @@ export namespace Prisma {
     connect?: AkuoVehiculoWhereUniqueInput
   }
 
+  export type AkuoUsuarioCreateNestedOneWithoutVueltasComoChoferInput = {
+    create?: XOR<AkuoUsuarioCreateWithoutVueltasComoChoferInput, AkuoUsuarioUncheckedCreateWithoutVueltasComoChoferInput>
+    connectOrCreate?: AkuoUsuarioCreateOrConnectWithoutVueltasComoChoferInput
+    connect?: AkuoUsuarioWhereUniqueInput
+  }
+
   export type AkuoEntregaCreateNestedManyWithoutVueltaInput = {
     create?: XOR<AkuoEntregaCreateWithoutVueltaInput, AkuoEntregaUncheckedCreateWithoutVueltaInput> | AkuoEntregaCreateWithoutVueltaInput[] | AkuoEntregaUncheckedCreateWithoutVueltaInput[]
     connectOrCreate?: AkuoEntregaCreateOrConnectWithoutVueltaInput | AkuoEntregaCreateOrConnectWithoutVueltaInput[]
@@ -42184,6 +42334,16 @@ export namespace Prisma {
     delete?: AkuoVehiculoWhereInput | boolean
     connect?: AkuoVehiculoWhereUniqueInput
     update?: XOR<XOR<AkuoVehiculoUpdateToOneWithWhereWithoutVueltasInput, AkuoVehiculoUpdateWithoutVueltasInput>, AkuoVehiculoUncheckedUpdateWithoutVueltasInput>
+  }
+
+  export type AkuoUsuarioUpdateOneWithoutVueltasComoChoferNestedInput = {
+    create?: XOR<AkuoUsuarioCreateWithoutVueltasComoChoferInput, AkuoUsuarioUncheckedCreateWithoutVueltasComoChoferInput>
+    connectOrCreate?: AkuoUsuarioCreateOrConnectWithoutVueltasComoChoferInput
+    upsert?: AkuoUsuarioUpsertWithoutVueltasComoChoferInput
+    disconnect?: AkuoUsuarioWhereInput | boolean
+    delete?: AkuoUsuarioWhereInput | boolean
+    connect?: AkuoUsuarioWhereUniqueInput
+    update?: XOR<XOR<AkuoUsuarioUpdateToOneWithWhereWithoutVueltasComoChoferInput, AkuoUsuarioUpdateWithoutVueltasComoChoferInput>, AkuoUsuarioUncheckedUpdateWithoutVueltasComoChoferInput>
   }
 
   export type AkuoEntregaUpdateManyWithoutVueltaNestedInput = {
@@ -43614,6 +43774,7 @@ export namespace Prisma {
     activa?: boolean
     validadaManualmente?: boolean | null
     vehiculo?: AkuoVehiculoCreateNestedOneWithoutVueltasInput
+    chofer?: AkuoUsuarioCreateNestedOneWithoutVueltasComoChoferInput
     entregas?: AkuoEntregaCreateNestedManyWithoutVueltaInput
     gastos?: AkuoGastoCreateNestedManyWithoutVueltaInput
   }
@@ -43627,6 +43788,7 @@ export namespace Prisma {
     activa?: boolean
     validadaManualmente?: boolean | null
     vehiculoId?: string | null
+    choferId?: string | null
     entregas?: AkuoEntregaUncheckedCreateNestedManyWithoutVueltaInput
     gastos?: AkuoGastoUncheckedCreateNestedManyWithoutVueltaInput
   }
@@ -43638,6 +43800,43 @@ export namespace Prisma {
 
   export type AkuoVueltaCreateManyTransportistaInputEnvelope = {
     data: AkuoVueltaCreateManyTransportistaInput | AkuoVueltaCreateManyTransportistaInput[]
+  }
+
+  export type AkuoVueltaCreateWithoutChoferInput = {
+    id?: string
+    numero: number
+    iniciadaEn?: Date | string
+    cerradaEn?: Date | string | null
+    nota?: string | null
+    activa?: boolean
+    validadaManualmente?: boolean | null
+    transportista: AkuoUsuarioCreateNestedOneWithoutVueltasInput
+    vehiculo?: AkuoVehiculoCreateNestedOneWithoutVueltasInput
+    entregas?: AkuoEntregaCreateNestedManyWithoutVueltaInput
+    gastos?: AkuoGastoCreateNestedManyWithoutVueltaInput
+  }
+
+  export type AkuoVueltaUncheckedCreateWithoutChoferInput = {
+    id?: string
+    numero: number
+    iniciadaEn?: Date | string
+    cerradaEn?: Date | string | null
+    nota?: string | null
+    activa?: boolean
+    validadaManualmente?: boolean | null
+    transportistaId: string
+    vehiculoId?: string | null
+    entregas?: AkuoEntregaUncheckedCreateNestedManyWithoutVueltaInput
+    gastos?: AkuoGastoUncheckedCreateNestedManyWithoutVueltaInput
+  }
+
+  export type AkuoVueltaCreateOrConnectWithoutChoferInput = {
+    where: AkuoVueltaWhereUniqueInput
+    create: XOR<AkuoVueltaCreateWithoutChoferInput, AkuoVueltaUncheckedCreateWithoutChoferInput>
+  }
+
+  export type AkuoVueltaCreateManyChoferInputEnvelope = {
+    data: AkuoVueltaCreateManyChoferInput | AkuoVueltaCreateManyChoferInput[]
   }
 
   export type AkuoGastoCreateWithoutTransportistaInput = {
@@ -44285,6 +44484,23 @@ export namespace Prisma {
     validadaManualmente?: BoolNullableFilter<"AkuoVuelta"> | boolean | null
     transportistaId?: StringFilter<"AkuoVuelta"> | string
     vehiculoId?: StringNullableFilter<"AkuoVuelta"> | string | null
+    choferId?: StringNullableFilter<"AkuoVuelta"> | string | null
+  }
+
+  export type AkuoVueltaUpsertWithWhereUniqueWithoutChoferInput = {
+    where: AkuoVueltaWhereUniqueInput
+    update: XOR<AkuoVueltaUpdateWithoutChoferInput, AkuoVueltaUncheckedUpdateWithoutChoferInput>
+    create: XOR<AkuoVueltaCreateWithoutChoferInput, AkuoVueltaUncheckedCreateWithoutChoferInput>
+  }
+
+  export type AkuoVueltaUpdateWithWhereUniqueWithoutChoferInput = {
+    where: AkuoVueltaWhereUniqueInput
+    data: XOR<AkuoVueltaUpdateWithoutChoferInput, AkuoVueltaUncheckedUpdateWithoutChoferInput>
+  }
+
+  export type AkuoVueltaUpdateManyWithWhereWithoutChoferInput = {
+    where: AkuoVueltaScalarWhereInput
+    data: XOR<AkuoVueltaUpdateManyMutationInput, AkuoVueltaUncheckedUpdateManyWithoutChoferInput>
   }
 
   export type AkuoGastoUpsertWithWhereUniqueWithoutTransportistaInput = {
@@ -44445,6 +44661,7 @@ export namespace Prisma {
     pedidosClienteApp?: AkuoPedidoClienteCreateNestedManyWithoutClienteInput
     pedidosTransportistaApp?: AkuoPedidoClienteCreateNestedManyWithoutTransportistaInput
     vueltas?: AkuoVueltaCreateNestedManyWithoutTransportistaInput
+    vueltasComoChofer?: AkuoVueltaCreateNestedManyWithoutChoferInput
     gastos?: AkuoGastoCreateNestedManyWithoutTransportistaInput
   }
 
@@ -44576,6 +44793,7 @@ export namespace Prisma {
     pedidosClienteApp?: AkuoPedidoClienteUncheckedCreateNestedManyWithoutClienteInput
     pedidosTransportistaApp?: AkuoPedidoClienteUncheckedCreateNestedManyWithoutTransportistaInput
     vueltas?: AkuoVueltaUncheckedCreateNestedManyWithoutTransportistaInput
+    vueltasComoChofer?: AkuoVueltaUncheckedCreateNestedManyWithoutChoferInput
     gastos?: AkuoGastoUncheckedCreateNestedManyWithoutTransportistaInput
   }
 
@@ -44723,6 +44941,7 @@ export namespace Prisma {
     pedidosClienteApp?: AkuoPedidoClienteUpdateManyWithoutClienteNestedInput
     pedidosTransportistaApp?: AkuoPedidoClienteUpdateManyWithoutTransportistaNestedInput
     vueltas?: AkuoVueltaUpdateManyWithoutTransportistaNestedInput
+    vueltasComoChofer?: AkuoVueltaUpdateManyWithoutChoferNestedInput
     gastos?: AkuoGastoUpdateManyWithoutTransportistaNestedInput
   }
 
@@ -44854,6 +45073,7 @@ export namespace Prisma {
     pedidosClienteApp?: AkuoPedidoClienteUncheckedUpdateManyWithoutClienteNestedInput
     pedidosTransportistaApp?: AkuoPedidoClienteUncheckedUpdateManyWithoutTransportistaNestedInput
     vueltas?: AkuoVueltaUncheckedUpdateManyWithoutTransportistaNestedInput
+    vueltasComoChofer?: AkuoVueltaUncheckedUpdateManyWithoutChoferNestedInput
     gastos?: AkuoGastoUncheckedUpdateManyWithoutTransportistaNestedInput
   }
 
@@ -44985,6 +45205,7 @@ export namespace Prisma {
     pedidosClienteApp?: AkuoPedidoClienteCreateNestedManyWithoutClienteInput
     pedidosTransportistaApp?: AkuoPedidoClienteCreateNestedManyWithoutTransportistaInput
     vueltas?: AkuoVueltaCreateNestedManyWithoutTransportistaInput
+    vueltasComoChofer?: AkuoVueltaCreateNestedManyWithoutChoferInput
     gastos?: AkuoGastoCreateNestedManyWithoutTransportistaInput
   }
 
@@ -45116,6 +45337,7 @@ export namespace Prisma {
     pedidosClienteApp?: AkuoPedidoClienteUncheckedCreateNestedManyWithoutClienteInput
     pedidosTransportistaApp?: AkuoPedidoClienteUncheckedCreateNestedManyWithoutTransportistaInput
     vueltas?: AkuoVueltaUncheckedCreateNestedManyWithoutTransportistaInput
+    vueltasComoChofer?: AkuoVueltaUncheckedCreateNestedManyWithoutChoferInput
     gastos?: AkuoGastoUncheckedCreateNestedManyWithoutTransportistaInput
   }
 
@@ -45200,6 +45422,7 @@ export namespace Prisma {
     activa?: boolean
     validadaManualmente?: boolean | null
     transportista: AkuoUsuarioCreateNestedOneWithoutVueltasInput
+    chofer?: AkuoUsuarioCreateNestedOneWithoutVueltasComoChoferInput
     entregas?: AkuoEntregaCreateNestedManyWithoutVueltaInput
     gastos?: AkuoGastoCreateNestedManyWithoutVueltaInput
   }
@@ -45213,6 +45436,7 @@ export namespace Prisma {
     activa?: boolean
     validadaManualmente?: boolean | null
     transportistaId: string
+    choferId?: string | null
     entregas?: AkuoEntregaUncheckedCreateNestedManyWithoutVueltaInput
     gastos?: AkuoGastoUncheckedCreateNestedManyWithoutVueltaInput
   }
@@ -45365,6 +45589,7 @@ export namespace Prisma {
     pedidosClienteApp?: AkuoPedidoClienteUpdateManyWithoutClienteNestedInput
     pedidosTransportistaApp?: AkuoPedidoClienteUpdateManyWithoutTransportistaNestedInput
     vueltas?: AkuoVueltaUpdateManyWithoutTransportistaNestedInput
+    vueltasComoChofer?: AkuoVueltaUpdateManyWithoutChoferNestedInput
     gastos?: AkuoGastoUpdateManyWithoutTransportistaNestedInput
   }
 
@@ -45496,6 +45721,7 @@ export namespace Prisma {
     pedidosClienteApp?: AkuoPedidoClienteUncheckedUpdateManyWithoutClienteNestedInput
     pedidosTransportistaApp?: AkuoPedidoClienteUncheckedUpdateManyWithoutTransportistaNestedInput
     vueltas?: AkuoVueltaUncheckedUpdateManyWithoutTransportistaNestedInput
+    vueltasComoChofer?: AkuoVueltaUncheckedUpdateManyWithoutChoferNestedInput
     gastos?: AkuoGastoUncheckedUpdateManyWithoutTransportistaNestedInput
   }
 
@@ -45659,6 +45885,7 @@ export namespace Prisma {
     pedidosClienteApp?: AkuoPedidoClienteCreateNestedManyWithoutClienteInput
     pedidosTransportistaApp?: AkuoPedidoClienteCreateNestedManyWithoutTransportistaInput
     vueltas?: AkuoVueltaCreateNestedManyWithoutTransportistaInput
+    vueltasComoChofer?: AkuoVueltaCreateNestedManyWithoutChoferInput
     gastos?: AkuoGastoCreateNestedManyWithoutTransportistaInput
   }
 
@@ -45790,6 +46017,7 @@ export namespace Prisma {
     pedidosClienteApp?: AkuoPedidoClienteUncheckedCreateNestedManyWithoutClienteInput
     pedidosTransportistaApp?: AkuoPedidoClienteUncheckedCreateNestedManyWithoutTransportistaInput
     vueltas?: AkuoVueltaUncheckedCreateNestedManyWithoutTransportistaInput
+    vueltasComoChofer?: AkuoVueltaUncheckedCreateNestedManyWithoutChoferInput
     gastos?: AkuoGastoUncheckedCreateNestedManyWithoutTransportistaInput
   }
 
@@ -46090,6 +46318,7 @@ export namespace Prisma {
     pedidosClienteApp?: AkuoPedidoClienteUpdateManyWithoutClienteNestedInput
     pedidosTransportistaApp?: AkuoPedidoClienteUpdateManyWithoutTransportistaNestedInput
     vueltas?: AkuoVueltaUpdateManyWithoutTransportistaNestedInput
+    vueltasComoChofer?: AkuoVueltaUpdateManyWithoutChoferNestedInput
     gastos?: AkuoGastoUpdateManyWithoutTransportistaNestedInput
   }
 
@@ -46221,6 +46450,7 @@ export namespace Prisma {
     pedidosClienteApp?: AkuoPedidoClienteUncheckedUpdateManyWithoutClienteNestedInput
     pedidosTransportistaApp?: AkuoPedidoClienteUncheckedUpdateManyWithoutTransportistaNestedInput
     vueltas?: AkuoVueltaUncheckedUpdateManyWithoutTransportistaNestedInput
+    vueltasComoChofer?: AkuoVueltaUncheckedUpdateManyWithoutChoferNestedInput
     gastos?: AkuoGastoUncheckedUpdateManyWithoutTransportistaNestedInput
   }
 
@@ -46400,6 +46630,7 @@ export namespace Prisma {
     pedidosClienteApp?: AkuoPedidoClienteCreateNestedManyWithoutClienteInput
     pedidosTransportistaApp?: AkuoPedidoClienteCreateNestedManyWithoutTransportistaInput
     vueltas?: AkuoVueltaCreateNestedManyWithoutTransportistaInput
+    vueltasComoChofer?: AkuoVueltaCreateNestedManyWithoutChoferInput
     gastos?: AkuoGastoCreateNestedManyWithoutTransportistaInput
   }
 
@@ -46531,6 +46762,7 @@ export namespace Prisma {
     pedidosClienteApp?: AkuoPedidoClienteUncheckedCreateNestedManyWithoutClienteInput
     pedidosTransportistaApp?: AkuoPedidoClienteUncheckedCreateNestedManyWithoutTransportistaInput
     vueltas?: AkuoVueltaUncheckedCreateNestedManyWithoutTransportistaInput
+    vueltasComoChofer?: AkuoVueltaUncheckedCreateNestedManyWithoutChoferInput
     gastos?: AkuoGastoUncheckedCreateNestedManyWithoutTransportistaInput
   }
 
@@ -46792,6 +47024,7 @@ export namespace Prisma {
     pedidosClienteApp?: AkuoPedidoClienteUpdateManyWithoutClienteNestedInput
     pedidosTransportistaApp?: AkuoPedidoClienteUpdateManyWithoutTransportistaNestedInput
     vueltas?: AkuoVueltaUpdateManyWithoutTransportistaNestedInput
+    vueltasComoChofer?: AkuoVueltaUpdateManyWithoutChoferNestedInput
     gastos?: AkuoGastoUpdateManyWithoutTransportistaNestedInput
   }
 
@@ -46923,6 +47156,7 @@ export namespace Prisma {
     pedidosClienteApp?: AkuoPedidoClienteUncheckedUpdateManyWithoutClienteNestedInput
     pedidosTransportistaApp?: AkuoPedidoClienteUncheckedUpdateManyWithoutTransportistaNestedInput
     vueltas?: AkuoVueltaUncheckedUpdateManyWithoutTransportistaNestedInput
+    vueltasComoChofer?: AkuoVueltaUncheckedUpdateManyWithoutChoferNestedInput
     gastos?: AkuoGastoUncheckedUpdateManyWithoutTransportistaNestedInput
   }
 
@@ -47180,6 +47414,7 @@ export namespace Prisma {
     pedidosClienteApp?: AkuoPedidoClienteCreateNestedManyWithoutClienteInput
     pedidosTransportistaApp?: AkuoPedidoClienteCreateNestedManyWithoutTransportistaInput
     vueltas?: AkuoVueltaCreateNestedManyWithoutTransportistaInput
+    vueltasComoChofer?: AkuoVueltaCreateNestedManyWithoutChoferInput
     gastos?: AkuoGastoCreateNestedManyWithoutTransportistaInput
   }
 
@@ -47311,6 +47546,7 @@ export namespace Prisma {
     pedidosClienteApp?: AkuoPedidoClienteUncheckedCreateNestedManyWithoutClienteInput
     pedidosTransportistaApp?: AkuoPedidoClienteUncheckedCreateNestedManyWithoutTransportistaInput
     vueltas?: AkuoVueltaUncheckedCreateNestedManyWithoutTransportistaInput
+    vueltasComoChofer?: AkuoVueltaUncheckedCreateNestedManyWithoutChoferInput
     gastos?: AkuoGastoUncheckedCreateNestedManyWithoutTransportistaInput
   }
 
@@ -47509,6 +47745,7 @@ export namespace Prisma {
     pedidosClienteApp?: AkuoPedidoClienteUpdateManyWithoutClienteNestedInput
     pedidosTransportistaApp?: AkuoPedidoClienteUpdateManyWithoutTransportistaNestedInput
     vueltas?: AkuoVueltaUpdateManyWithoutTransportistaNestedInput
+    vueltasComoChofer?: AkuoVueltaUpdateManyWithoutChoferNestedInput
     gastos?: AkuoGastoUpdateManyWithoutTransportistaNestedInput
   }
 
@@ -47640,6 +47877,7 @@ export namespace Prisma {
     pedidosClienteApp?: AkuoPedidoClienteUncheckedUpdateManyWithoutClienteNestedInput
     pedidosTransportistaApp?: AkuoPedidoClienteUncheckedUpdateManyWithoutTransportistaNestedInput
     vueltas?: AkuoVueltaUncheckedUpdateManyWithoutTransportistaNestedInput
+    vueltasComoChofer?: AkuoVueltaUncheckedUpdateManyWithoutChoferNestedInput
     gastos?: AkuoGastoUncheckedUpdateManyWithoutTransportistaNestedInput
   }
 
@@ -47828,6 +48066,7 @@ export namespace Prisma {
     pedidosClienteApp?: AkuoPedidoClienteCreateNestedManyWithoutClienteInput
     pedidosTransportistaApp?: AkuoPedidoClienteCreateNestedManyWithoutTransportistaInput
     vueltas?: AkuoVueltaCreateNestedManyWithoutTransportistaInput
+    vueltasComoChofer?: AkuoVueltaCreateNestedManyWithoutChoferInput
     gastos?: AkuoGastoCreateNestedManyWithoutTransportistaInput
   }
 
@@ -47959,6 +48198,7 @@ export namespace Prisma {
     pedidosClienteApp?: AkuoPedidoClienteUncheckedCreateNestedManyWithoutClienteInput
     pedidosTransportistaApp?: AkuoPedidoClienteUncheckedCreateNestedManyWithoutTransportistaInput
     vueltas?: AkuoVueltaUncheckedCreateNestedManyWithoutTransportistaInput
+    vueltasComoChofer?: AkuoVueltaUncheckedCreateNestedManyWithoutChoferInput
     gastos?: AkuoGastoUncheckedCreateNestedManyWithoutTransportistaInput
   }
 
@@ -48083,6 +48323,7 @@ export namespace Prisma {
     validadaManualmente?: boolean | null
     transportista: AkuoUsuarioCreateNestedOneWithoutVueltasInput
     vehiculo?: AkuoVehiculoCreateNestedOneWithoutVueltasInput
+    chofer?: AkuoUsuarioCreateNestedOneWithoutVueltasComoChoferInput
     gastos?: AkuoGastoCreateNestedManyWithoutVueltaInput
   }
 
@@ -48096,6 +48337,7 @@ export namespace Prisma {
     validadaManualmente?: boolean | null
     transportistaId: string
     vehiculoId?: string | null
+    choferId?: string | null
     gastos?: AkuoGastoUncheckedCreateNestedManyWithoutVueltaInput
   }
 
@@ -48284,6 +48526,7 @@ export namespace Prisma {
     pedidosClienteApp?: AkuoPedidoClienteUpdateManyWithoutClienteNestedInput
     pedidosTransportistaApp?: AkuoPedidoClienteUpdateManyWithoutTransportistaNestedInput
     vueltas?: AkuoVueltaUpdateManyWithoutTransportistaNestedInput
+    vueltasComoChofer?: AkuoVueltaUpdateManyWithoutChoferNestedInput
     gastos?: AkuoGastoUpdateManyWithoutTransportistaNestedInput
   }
 
@@ -48415,6 +48658,7 @@ export namespace Prisma {
     pedidosClienteApp?: AkuoPedidoClienteUncheckedUpdateManyWithoutClienteNestedInput
     pedidosTransportistaApp?: AkuoPedidoClienteUncheckedUpdateManyWithoutTransportistaNestedInput
     vueltas?: AkuoVueltaUncheckedUpdateManyWithoutTransportistaNestedInput
+    vueltasComoChofer?: AkuoVueltaUncheckedUpdateManyWithoutChoferNestedInput
     gastos?: AkuoGastoUncheckedUpdateManyWithoutTransportistaNestedInput
   }
 
@@ -48557,6 +48801,7 @@ export namespace Prisma {
     validadaManualmente?: NullableBoolFieldUpdateOperationsInput | boolean | null
     transportista?: AkuoUsuarioUpdateOneRequiredWithoutVueltasNestedInput
     vehiculo?: AkuoVehiculoUpdateOneWithoutVueltasNestedInput
+    chofer?: AkuoUsuarioUpdateOneWithoutVueltasComoChoferNestedInput
     gastos?: AkuoGastoUpdateManyWithoutVueltaNestedInput
   }
 
@@ -48570,6 +48815,7 @@ export namespace Prisma {
     validadaManualmente?: NullableBoolFieldUpdateOperationsInput | boolean | null
     transportistaId?: StringFieldUpdateOperationsInput | string
     vehiculoId?: NullableStringFieldUpdateOperationsInput | string | null
+    choferId?: NullableStringFieldUpdateOperationsInput | string | null
     gastos?: AkuoGastoUncheckedUpdateManyWithoutVueltaNestedInput
   }
 
@@ -48748,6 +48994,7 @@ export namespace Prisma {
     mensajesEnviados?: AkuoMensajeCreateNestedManyWithoutRemitenteInput
     pedidosClienteApp?: AkuoPedidoClienteCreateNestedManyWithoutClienteInput
     pedidosTransportistaApp?: AkuoPedidoClienteCreateNestedManyWithoutTransportistaInput
+    vueltasComoChofer?: AkuoVueltaCreateNestedManyWithoutChoferInput
     gastos?: AkuoGastoCreateNestedManyWithoutTransportistaInput
   }
 
@@ -48879,6 +49126,7 @@ export namespace Prisma {
     mensajesEnviados?: AkuoMensajeUncheckedCreateNestedManyWithoutRemitenteInput
     pedidosClienteApp?: AkuoPedidoClienteUncheckedCreateNestedManyWithoutClienteInput
     pedidosTransportistaApp?: AkuoPedidoClienteUncheckedCreateNestedManyWithoutTransportistaInput
+    vueltasComoChofer?: AkuoVueltaUncheckedCreateNestedManyWithoutChoferInput
     gastos?: AkuoGastoUncheckedCreateNestedManyWithoutTransportistaInput
   }
 
@@ -48940,6 +49188,275 @@ export namespace Prisma {
   export type AkuoVehiculoCreateOrConnectWithoutVueltasInput = {
     where: AkuoVehiculoWhereUniqueInput
     create: XOR<AkuoVehiculoCreateWithoutVueltasInput, AkuoVehiculoUncheckedCreateWithoutVueltasInput>
+  }
+
+  export type AkuoUsuarioCreateWithoutVueltasComoChoferInput = {
+    id?: string
+    email: string
+    nombre: string
+    telefono?: string | null
+    direccion?: string | null
+    comuna?: string | null
+    lat?: number | null
+    lng?: number | null
+    rut?: string | null
+    indicacionesAcceso?: string | null
+    requiereClientePresente?: boolean
+    usoAgua?: string
+    saldo?: number
+    passwordHash?: string | null
+    avatarUrl?: string | null
+    rol?: string
+    activo?: boolean
+    aprobado?: boolean
+    banned?: boolean
+    banRazon?: string | null
+    creadoEn?: Date | string
+    ultimoLoginEn?: Date | string | null
+    googleId?: string | null
+    facebookId?: string | null
+    tipoPersona?: string | null
+    rutEmpresa?: string | null
+    razonSocial?: string | null
+    direccionEmpresa?: string | null
+    giro?: string | null
+    inicioActividades?: Date | string | null
+    comunaEmpresa?: string | null
+    ciudadEmpresa?: string | null
+    telefonoEmpresa?: string | null
+    emailEmpresa?: string | null
+    bancoNombre?: string | null
+    bancoTipoCuenta?: string | null
+    bancoNumeroCuenta?: string | null
+    bancoTitular?: string | null
+    bancoRutTitular?: string | null
+    bancoEmail?: string | null
+    facturacionPlataforma?: string | null
+    facturacionApiKey?: string | null
+    capacidadVehiculoKg?: number | null
+    patenteVehiculo?: string | null
+    tipoVehiculo?: string | null
+    licenciaConducirUrl?: string | null
+    licenciaConducirAtrasUrl?: string | null
+    permisoCircUrl?: string | null
+    seguroUrl?: string | null
+    revisonTecnicaUrl?: string | null
+    fotoVehiculoFrenteUrl?: string | null
+    fotoVehiculoAtrasUrl?: string | null
+    fotoVehiculoIzquierdaUrl?: string | null
+    fotoVehiculoDerechaUrl?: string | null
+    estadoAprobacion?: string | null
+    estadoAprobacionNota?: string | null
+    estadoAprobacionActualizadoEn?: Date | string | null
+    estadoAprobacionActualizadoPor?: string | null
+    areasCobertura?: string | null
+    descripcion?: string | null
+    plan?: string
+    suscripcionActiva?: boolean
+    suscripcionInicio?: Date | string | null
+    suscripcionFin?: Date | string | null
+    vehiculosPermitidos?: number
+    choferesPermitidos?: number
+    verificado?: boolean
+    verificadoEn?: Date | string | null
+    verificadoPor?: string | null
+    precioEfectivoPorLitro?: number | null
+    precioTransferenciaPorLitro?: number | null
+    mpUserId?: string | null
+    mpAccessToken?: string | null
+    mpRefreshToken?: string | null
+    mpTokenExpiresAt?: Date | string | null
+    mpConnectedAt?: Date | string | null
+    planActivoDesde?: Date | string | null
+    planActivoHasta?: Date | string | null
+    transbankBuyOrder?: string | null
+    transbankTokenWs?: string | null
+    transbankStatus?: string | null
+    transbankAmount?: number | null
+    transbankPlanSolicitado?: string | null
+    transbankCiclo?: string | null
+    transbankIniciadoEn?: Date | string | null
+    transbankAutorizadoEn?: Date | string | null
+    transbankAuthorizationCode?: string | null
+    tbkUsername?: string | null
+    tbkUser?: string | null
+    tbkCardType?: string | null
+    tbkCardLast4?: string | null
+    tbkInscriptionStatus?: string | null
+    tbkInscriptionToken?: string | null
+    tbkInscriptionEmail?: string | null
+    tbkSubscriptionActive?: boolean | null
+    tbkLastCobroBuyOrder?: string | null
+    tbkLastCobroEn?: Date | string | null
+    tbkLastCobroAuthCode?: string | null
+    mpSubPreapprovalId?: string | null
+    mpSubPlanSolicitado?: string | null
+    mpSubCiclo?: string | null
+    mpSubStatus?: string | null
+    mpSubIniciadoEn?: Date | string | null
+    mpSubAutorizadoEn?: Date | string | null
+    mpSubAmount?: number | null
+    mpSubSuspended?: boolean
+    mpSubSuspendedEn?: Date | string | null
+    mpSubSuspendedPor?: string | null
+    mpSubSuspendedRazon?: string | null
+    mpTestUserEmail?: string | null
+    zona?: AkuoZonaCreateNestedOneWithoutUsuariosInput
+    sesiones?: AkuoSesionCreateNestedManyWithoutUsuarioInput
+    pedidosCliente?: AkuoPedidoCreateNestedManyWithoutTransportistaInput
+    entregasHechas?: AkuoEntregaCreateNestedManyWithoutTransportistaInput
+    vehiculos?: AkuoVehiculoCreateNestedManyWithoutTransportistaInput
+    clientes?: AkuoClienteCreateNestedManyWithoutTransportistaInput
+    pedidosRecurrentes?: AkuoPedidoRecurrenteCreateNestedManyWithoutTransportistaInput
+    pagos?: AkuoPagoCreateNestedManyWithoutTransportistaInput
+    valoracionesRecibidas?: AkuoValoracionCreateNestedManyWithoutTransportistaInput
+    notificaciones?: AkuoNotificacionCreateNestedManyWithoutUsuarioInput
+    auditLogs?: AkuoAuditLogCreateNestedManyWithoutSuperadminInput
+    suscripciones?: AkuoSuscripcionCreateNestedManyWithoutTransportistaInput
+    conversacionesCliente?: AkuoConversacionCreateNestedManyWithoutClienteInput
+    conversacionesTransportista?: AkuoConversacionCreateNestedManyWithoutTransportistaInput
+    mensajesEnviados?: AkuoMensajeCreateNestedManyWithoutRemitenteInput
+    pedidosClienteApp?: AkuoPedidoClienteCreateNestedManyWithoutClienteInput
+    pedidosTransportistaApp?: AkuoPedidoClienteCreateNestedManyWithoutTransportistaInput
+    vueltas?: AkuoVueltaCreateNestedManyWithoutTransportistaInput
+    gastos?: AkuoGastoCreateNestedManyWithoutTransportistaInput
+  }
+
+  export type AkuoUsuarioUncheckedCreateWithoutVueltasComoChoferInput = {
+    id?: string
+    email: string
+    nombre: string
+    telefono?: string | null
+    direccion?: string | null
+    comuna?: string | null
+    lat?: number | null
+    lng?: number | null
+    rut?: string | null
+    indicacionesAcceso?: string | null
+    requiereClientePresente?: boolean
+    usoAgua?: string
+    saldo?: number
+    zonaId?: string | null
+    passwordHash?: string | null
+    avatarUrl?: string | null
+    rol?: string
+    activo?: boolean
+    aprobado?: boolean
+    banned?: boolean
+    banRazon?: string | null
+    creadoEn?: Date | string
+    ultimoLoginEn?: Date | string | null
+    googleId?: string | null
+    facebookId?: string | null
+    tipoPersona?: string | null
+    rutEmpresa?: string | null
+    razonSocial?: string | null
+    direccionEmpresa?: string | null
+    giro?: string | null
+    inicioActividades?: Date | string | null
+    comunaEmpresa?: string | null
+    ciudadEmpresa?: string | null
+    telefonoEmpresa?: string | null
+    emailEmpresa?: string | null
+    bancoNombre?: string | null
+    bancoTipoCuenta?: string | null
+    bancoNumeroCuenta?: string | null
+    bancoTitular?: string | null
+    bancoRutTitular?: string | null
+    bancoEmail?: string | null
+    facturacionPlataforma?: string | null
+    facturacionApiKey?: string | null
+    capacidadVehiculoKg?: number | null
+    patenteVehiculo?: string | null
+    tipoVehiculo?: string | null
+    licenciaConducirUrl?: string | null
+    licenciaConducirAtrasUrl?: string | null
+    permisoCircUrl?: string | null
+    seguroUrl?: string | null
+    revisonTecnicaUrl?: string | null
+    fotoVehiculoFrenteUrl?: string | null
+    fotoVehiculoAtrasUrl?: string | null
+    fotoVehiculoIzquierdaUrl?: string | null
+    fotoVehiculoDerechaUrl?: string | null
+    estadoAprobacion?: string | null
+    estadoAprobacionNota?: string | null
+    estadoAprobacionActualizadoEn?: Date | string | null
+    estadoAprobacionActualizadoPor?: string | null
+    areasCobertura?: string | null
+    descripcion?: string | null
+    plan?: string
+    suscripcionActiva?: boolean
+    suscripcionInicio?: Date | string | null
+    suscripcionFin?: Date | string | null
+    vehiculosPermitidos?: number
+    choferesPermitidos?: number
+    verificado?: boolean
+    verificadoEn?: Date | string | null
+    verificadoPor?: string | null
+    precioEfectivoPorLitro?: number | null
+    precioTransferenciaPorLitro?: number | null
+    mpUserId?: string | null
+    mpAccessToken?: string | null
+    mpRefreshToken?: string | null
+    mpTokenExpiresAt?: Date | string | null
+    mpConnectedAt?: Date | string | null
+    planActivoDesde?: Date | string | null
+    planActivoHasta?: Date | string | null
+    transbankBuyOrder?: string | null
+    transbankTokenWs?: string | null
+    transbankStatus?: string | null
+    transbankAmount?: number | null
+    transbankPlanSolicitado?: string | null
+    transbankCiclo?: string | null
+    transbankIniciadoEn?: Date | string | null
+    transbankAutorizadoEn?: Date | string | null
+    transbankAuthorizationCode?: string | null
+    tbkUsername?: string | null
+    tbkUser?: string | null
+    tbkCardType?: string | null
+    tbkCardLast4?: string | null
+    tbkInscriptionStatus?: string | null
+    tbkInscriptionToken?: string | null
+    tbkInscriptionEmail?: string | null
+    tbkSubscriptionActive?: boolean | null
+    tbkLastCobroBuyOrder?: string | null
+    tbkLastCobroEn?: Date | string | null
+    tbkLastCobroAuthCode?: string | null
+    mpSubPreapprovalId?: string | null
+    mpSubPlanSolicitado?: string | null
+    mpSubCiclo?: string | null
+    mpSubStatus?: string | null
+    mpSubIniciadoEn?: Date | string | null
+    mpSubAutorizadoEn?: Date | string | null
+    mpSubAmount?: number | null
+    mpSubSuspended?: boolean
+    mpSubSuspendedEn?: Date | string | null
+    mpSubSuspendedPor?: string | null
+    mpSubSuspendedRazon?: string | null
+    mpTestUserEmail?: string | null
+    sesiones?: AkuoSesionUncheckedCreateNestedManyWithoutUsuarioInput
+    pedidosCliente?: AkuoPedidoUncheckedCreateNestedManyWithoutTransportistaInput
+    entregasHechas?: AkuoEntregaUncheckedCreateNestedManyWithoutTransportistaInput
+    vehiculos?: AkuoVehiculoUncheckedCreateNestedManyWithoutTransportistaInput
+    clientes?: AkuoClienteUncheckedCreateNestedManyWithoutTransportistaInput
+    pedidosRecurrentes?: AkuoPedidoRecurrenteUncheckedCreateNestedManyWithoutTransportistaInput
+    pagos?: AkuoPagoUncheckedCreateNestedManyWithoutTransportistaInput
+    valoracionesRecibidas?: AkuoValoracionUncheckedCreateNestedManyWithoutTransportistaInput
+    notificaciones?: AkuoNotificacionUncheckedCreateNestedManyWithoutUsuarioInput
+    auditLogs?: AkuoAuditLogUncheckedCreateNestedManyWithoutSuperadminInput
+    suscripciones?: AkuoSuscripcionUncheckedCreateNestedManyWithoutTransportistaInput
+    conversacionesCliente?: AkuoConversacionUncheckedCreateNestedManyWithoutClienteInput
+    conversacionesTransportista?: AkuoConversacionUncheckedCreateNestedManyWithoutTransportistaInput
+    mensajesEnviados?: AkuoMensajeUncheckedCreateNestedManyWithoutRemitenteInput
+    pedidosClienteApp?: AkuoPedidoClienteUncheckedCreateNestedManyWithoutClienteInput
+    pedidosTransportistaApp?: AkuoPedidoClienteUncheckedCreateNestedManyWithoutTransportistaInput
+    vueltas?: AkuoVueltaUncheckedCreateNestedManyWithoutTransportistaInput
+    gastos?: AkuoGastoUncheckedCreateNestedManyWithoutTransportistaInput
+  }
+
+  export type AkuoUsuarioCreateOrConnectWithoutVueltasComoChoferInput = {
+    where: AkuoUsuarioWhereUniqueInput
+    create: XOR<AkuoUsuarioCreateWithoutVueltasComoChoferInput, AkuoUsuarioUncheckedCreateWithoutVueltasComoChoferInput>
   }
 
   export type AkuoEntregaCreateWithoutVueltaInput = {
@@ -49177,6 +49694,7 @@ export namespace Prisma {
     mensajesEnviados?: AkuoMensajeUpdateManyWithoutRemitenteNestedInput
     pedidosClienteApp?: AkuoPedidoClienteUpdateManyWithoutClienteNestedInput
     pedidosTransportistaApp?: AkuoPedidoClienteUpdateManyWithoutTransportistaNestedInput
+    vueltasComoChofer?: AkuoVueltaUpdateManyWithoutChoferNestedInput
     gastos?: AkuoGastoUpdateManyWithoutTransportistaNestedInput
   }
 
@@ -49308,6 +49826,7 @@ export namespace Prisma {
     mensajesEnviados?: AkuoMensajeUncheckedUpdateManyWithoutRemitenteNestedInput
     pedidosClienteApp?: AkuoPedidoClienteUncheckedUpdateManyWithoutClienteNestedInput
     pedidosTransportistaApp?: AkuoPedidoClienteUncheckedUpdateManyWithoutTransportistaNestedInput
+    vueltasComoChofer?: AkuoVueltaUncheckedUpdateManyWithoutChoferNestedInput
     gastos?: AkuoGastoUncheckedUpdateManyWithoutTransportistaNestedInput
   }
 
@@ -49370,6 +49889,281 @@ export namespace Prisma {
     verificadoEn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     verificadoPor?: NullableStringFieldUpdateOperationsInput | string | null
     entregas?: AkuoEntregaUncheckedUpdateManyWithoutVehiculoNestedInput
+  }
+
+  export type AkuoUsuarioUpsertWithoutVueltasComoChoferInput = {
+    update: XOR<AkuoUsuarioUpdateWithoutVueltasComoChoferInput, AkuoUsuarioUncheckedUpdateWithoutVueltasComoChoferInput>
+    create: XOR<AkuoUsuarioCreateWithoutVueltasComoChoferInput, AkuoUsuarioUncheckedCreateWithoutVueltasComoChoferInput>
+    where?: AkuoUsuarioWhereInput
+  }
+
+  export type AkuoUsuarioUpdateToOneWithWhereWithoutVueltasComoChoferInput = {
+    where?: AkuoUsuarioWhereInput
+    data: XOR<AkuoUsuarioUpdateWithoutVueltasComoChoferInput, AkuoUsuarioUncheckedUpdateWithoutVueltasComoChoferInput>
+  }
+
+  export type AkuoUsuarioUpdateWithoutVueltasComoChoferInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    nombre?: StringFieldUpdateOperationsInput | string
+    telefono?: NullableStringFieldUpdateOperationsInput | string | null
+    direccion?: NullableStringFieldUpdateOperationsInput | string | null
+    comuna?: NullableStringFieldUpdateOperationsInput | string | null
+    lat?: NullableFloatFieldUpdateOperationsInput | number | null
+    lng?: NullableFloatFieldUpdateOperationsInput | number | null
+    rut?: NullableStringFieldUpdateOperationsInput | string | null
+    indicacionesAcceso?: NullableStringFieldUpdateOperationsInput | string | null
+    requiereClientePresente?: BoolFieldUpdateOperationsInput | boolean
+    usoAgua?: StringFieldUpdateOperationsInput | string
+    saldo?: FloatFieldUpdateOperationsInput | number
+    passwordHash?: NullableStringFieldUpdateOperationsInput | string | null
+    avatarUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    rol?: StringFieldUpdateOperationsInput | string
+    activo?: BoolFieldUpdateOperationsInput | boolean
+    aprobado?: BoolFieldUpdateOperationsInput | boolean
+    banned?: BoolFieldUpdateOperationsInput | boolean
+    banRazon?: NullableStringFieldUpdateOperationsInput | string | null
+    creadoEn?: DateTimeFieldUpdateOperationsInput | Date | string
+    ultimoLoginEn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    googleId?: NullableStringFieldUpdateOperationsInput | string | null
+    facebookId?: NullableStringFieldUpdateOperationsInput | string | null
+    tipoPersona?: NullableStringFieldUpdateOperationsInput | string | null
+    rutEmpresa?: NullableStringFieldUpdateOperationsInput | string | null
+    razonSocial?: NullableStringFieldUpdateOperationsInput | string | null
+    direccionEmpresa?: NullableStringFieldUpdateOperationsInput | string | null
+    giro?: NullableStringFieldUpdateOperationsInput | string | null
+    inicioActividades?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    comunaEmpresa?: NullableStringFieldUpdateOperationsInput | string | null
+    ciudadEmpresa?: NullableStringFieldUpdateOperationsInput | string | null
+    telefonoEmpresa?: NullableStringFieldUpdateOperationsInput | string | null
+    emailEmpresa?: NullableStringFieldUpdateOperationsInput | string | null
+    bancoNombre?: NullableStringFieldUpdateOperationsInput | string | null
+    bancoTipoCuenta?: NullableStringFieldUpdateOperationsInput | string | null
+    bancoNumeroCuenta?: NullableStringFieldUpdateOperationsInput | string | null
+    bancoTitular?: NullableStringFieldUpdateOperationsInput | string | null
+    bancoRutTitular?: NullableStringFieldUpdateOperationsInput | string | null
+    bancoEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    facturacionPlataforma?: NullableStringFieldUpdateOperationsInput | string | null
+    facturacionApiKey?: NullableStringFieldUpdateOperationsInput | string | null
+    capacidadVehiculoKg?: NullableIntFieldUpdateOperationsInput | number | null
+    patenteVehiculo?: NullableStringFieldUpdateOperationsInput | string | null
+    tipoVehiculo?: NullableStringFieldUpdateOperationsInput | string | null
+    licenciaConducirUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    licenciaConducirAtrasUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    permisoCircUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    seguroUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    revisonTecnicaUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    fotoVehiculoFrenteUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    fotoVehiculoAtrasUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    fotoVehiculoIzquierdaUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    fotoVehiculoDerechaUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    estadoAprobacion?: NullableStringFieldUpdateOperationsInput | string | null
+    estadoAprobacionNota?: NullableStringFieldUpdateOperationsInput | string | null
+    estadoAprobacionActualizadoEn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    estadoAprobacionActualizadoPor?: NullableStringFieldUpdateOperationsInput | string | null
+    areasCobertura?: NullableStringFieldUpdateOperationsInput | string | null
+    descripcion?: NullableStringFieldUpdateOperationsInput | string | null
+    plan?: StringFieldUpdateOperationsInput | string
+    suscripcionActiva?: BoolFieldUpdateOperationsInput | boolean
+    suscripcionInicio?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    suscripcionFin?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    vehiculosPermitidos?: IntFieldUpdateOperationsInput | number
+    choferesPermitidos?: IntFieldUpdateOperationsInput | number
+    verificado?: BoolFieldUpdateOperationsInput | boolean
+    verificadoEn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    verificadoPor?: NullableStringFieldUpdateOperationsInput | string | null
+    precioEfectivoPorLitro?: NullableFloatFieldUpdateOperationsInput | number | null
+    precioTransferenciaPorLitro?: NullableFloatFieldUpdateOperationsInput | number | null
+    mpUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    mpAccessToken?: NullableStringFieldUpdateOperationsInput | string | null
+    mpRefreshToken?: NullableStringFieldUpdateOperationsInput | string | null
+    mpTokenExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    mpConnectedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    planActivoDesde?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    planActivoHasta?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    transbankBuyOrder?: NullableStringFieldUpdateOperationsInput | string | null
+    transbankTokenWs?: NullableStringFieldUpdateOperationsInput | string | null
+    transbankStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    transbankAmount?: NullableFloatFieldUpdateOperationsInput | number | null
+    transbankPlanSolicitado?: NullableStringFieldUpdateOperationsInput | string | null
+    transbankCiclo?: NullableStringFieldUpdateOperationsInput | string | null
+    transbankIniciadoEn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    transbankAutorizadoEn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    transbankAuthorizationCode?: NullableStringFieldUpdateOperationsInput | string | null
+    tbkUsername?: NullableStringFieldUpdateOperationsInput | string | null
+    tbkUser?: NullableStringFieldUpdateOperationsInput | string | null
+    tbkCardType?: NullableStringFieldUpdateOperationsInput | string | null
+    tbkCardLast4?: NullableStringFieldUpdateOperationsInput | string | null
+    tbkInscriptionStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    tbkInscriptionToken?: NullableStringFieldUpdateOperationsInput | string | null
+    tbkInscriptionEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    tbkSubscriptionActive?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    tbkLastCobroBuyOrder?: NullableStringFieldUpdateOperationsInput | string | null
+    tbkLastCobroEn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    tbkLastCobroAuthCode?: NullableStringFieldUpdateOperationsInput | string | null
+    mpSubPreapprovalId?: NullableStringFieldUpdateOperationsInput | string | null
+    mpSubPlanSolicitado?: NullableStringFieldUpdateOperationsInput | string | null
+    mpSubCiclo?: NullableStringFieldUpdateOperationsInput | string | null
+    mpSubStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    mpSubIniciadoEn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    mpSubAutorizadoEn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    mpSubAmount?: NullableFloatFieldUpdateOperationsInput | number | null
+    mpSubSuspended?: BoolFieldUpdateOperationsInput | boolean
+    mpSubSuspendedEn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    mpSubSuspendedPor?: NullableStringFieldUpdateOperationsInput | string | null
+    mpSubSuspendedRazon?: NullableStringFieldUpdateOperationsInput | string | null
+    mpTestUserEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    zona?: AkuoZonaUpdateOneWithoutUsuariosNestedInput
+    sesiones?: AkuoSesionUpdateManyWithoutUsuarioNestedInput
+    pedidosCliente?: AkuoPedidoUpdateManyWithoutTransportistaNestedInput
+    entregasHechas?: AkuoEntregaUpdateManyWithoutTransportistaNestedInput
+    vehiculos?: AkuoVehiculoUpdateManyWithoutTransportistaNestedInput
+    clientes?: AkuoClienteUpdateManyWithoutTransportistaNestedInput
+    pedidosRecurrentes?: AkuoPedidoRecurrenteUpdateManyWithoutTransportistaNestedInput
+    pagos?: AkuoPagoUpdateManyWithoutTransportistaNestedInput
+    valoracionesRecibidas?: AkuoValoracionUpdateManyWithoutTransportistaNestedInput
+    notificaciones?: AkuoNotificacionUpdateManyWithoutUsuarioNestedInput
+    auditLogs?: AkuoAuditLogUpdateManyWithoutSuperadminNestedInput
+    suscripciones?: AkuoSuscripcionUpdateManyWithoutTransportistaNestedInput
+    conversacionesCliente?: AkuoConversacionUpdateManyWithoutClienteNestedInput
+    conversacionesTransportista?: AkuoConversacionUpdateManyWithoutTransportistaNestedInput
+    mensajesEnviados?: AkuoMensajeUpdateManyWithoutRemitenteNestedInput
+    pedidosClienteApp?: AkuoPedidoClienteUpdateManyWithoutClienteNestedInput
+    pedidosTransportistaApp?: AkuoPedidoClienteUpdateManyWithoutTransportistaNestedInput
+    vueltas?: AkuoVueltaUpdateManyWithoutTransportistaNestedInput
+    gastos?: AkuoGastoUpdateManyWithoutTransportistaNestedInput
+  }
+
+  export type AkuoUsuarioUncheckedUpdateWithoutVueltasComoChoferInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    nombre?: StringFieldUpdateOperationsInput | string
+    telefono?: NullableStringFieldUpdateOperationsInput | string | null
+    direccion?: NullableStringFieldUpdateOperationsInput | string | null
+    comuna?: NullableStringFieldUpdateOperationsInput | string | null
+    lat?: NullableFloatFieldUpdateOperationsInput | number | null
+    lng?: NullableFloatFieldUpdateOperationsInput | number | null
+    rut?: NullableStringFieldUpdateOperationsInput | string | null
+    indicacionesAcceso?: NullableStringFieldUpdateOperationsInput | string | null
+    requiereClientePresente?: BoolFieldUpdateOperationsInput | boolean
+    usoAgua?: StringFieldUpdateOperationsInput | string
+    saldo?: FloatFieldUpdateOperationsInput | number
+    zonaId?: NullableStringFieldUpdateOperationsInput | string | null
+    passwordHash?: NullableStringFieldUpdateOperationsInput | string | null
+    avatarUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    rol?: StringFieldUpdateOperationsInput | string
+    activo?: BoolFieldUpdateOperationsInput | boolean
+    aprobado?: BoolFieldUpdateOperationsInput | boolean
+    banned?: BoolFieldUpdateOperationsInput | boolean
+    banRazon?: NullableStringFieldUpdateOperationsInput | string | null
+    creadoEn?: DateTimeFieldUpdateOperationsInput | Date | string
+    ultimoLoginEn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    googleId?: NullableStringFieldUpdateOperationsInput | string | null
+    facebookId?: NullableStringFieldUpdateOperationsInput | string | null
+    tipoPersona?: NullableStringFieldUpdateOperationsInput | string | null
+    rutEmpresa?: NullableStringFieldUpdateOperationsInput | string | null
+    razonSocial?: NullableStringFieldUpdateOperationsInput | string | null
+    direccionEmpresa?: NullableStringFieldUpdateOperationsInput | string | null
+    giro?: NullableStringFieldUpdateOperationsInput | string | null
+    inicioActividades?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    comunaEmpresa?: NullableStringFieldUpdateOperationsInput | string | null
+    ciudadEmpresa?: NullableStringFieldUpdateOperationsInput | string | null
+    telefonoEmpresa?: NullableStringFieldUpdateOperationsInput | string | null
+    emailEmpresa?: NullableStringFieldUpdateOperationsInput | string | null
+    bancoNombre?: NullableStringFieldUpdateOperationsInput | string | null
+    bancoTipoCuenta?: NullableStringFieldUpdateOperationsInput | string | null
+    bancoNumeroCuenta?: NullableStringFieldUpdateOperationsInput | string | null
+    bancoTitular?: NullableStringFieldUpdateOperationsInput | string | null
+    bancoRutTitular?: NullableStringFieldUpdateOperationsInput | string | null
+    bancoEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    facturacionPlataforma?: NullableStringFieldUpdateOperationsInput | string | null
+    facturacionApiKey?: NullableStringFieldUpdateOperationsInput | string | null
+    capacidadVehiculoKg?: NullableIntFieldUpdateOperationsInput | number | null
+    patenteVehiculo?: NullableStringFieldUpdateOperationsInput | string | null
+    tipoVehiculo?: NullableStringFieldUpdateOperationsInput | string | null
+    licenciaConducirUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    licenciaConducirAtrasUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    permisoCircUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    seguroUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    revisonTecnicaUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    fotoVehiculoFrenteUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    fotoVehiculoAtrasUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    fotoVehiculoIzquierdaUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    fotoVehiculoDerechaUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    estadoAprobacion?: NullableStringFieldUpdateOperationsInput | string | null
+    estadoAprobacionNota?: NullableStringFieldUpdateOperationsInput | string | null
+    estadoAprobacionActualizadoEn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    estadoAprobacionActualizadoPor?: NullableStringFieldUpdateOperationsInput | string | null
+    areasCobertura?: NullableStringFieldUpdateOperationsInput | string | null
+    descripcion?: NullableStringFieldUpdateOperationsInput | string | null
+    plan?: StringFieldUpdateOperationsInput | string
+    suscripcionActiva?: BoolFieldUpdateOperationsInput | boolean
+    suscripcionInicio?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    suscripcionFin?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    vehiculosPermitidos?: IntFieldUpdateOperationsInput | number
+    choferesPermitidos?: IntFieldUpdateOperationsInput | number
+    verificado?: BoolFieldUpdateOperationsInput | boolean
+    verificadoEn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    verificadoPor?: NullableStringFieldUpdateOperationsInput | string | null
+    precioEfectivoPorLitro?: NullableFloatFieldUpdateOperationsInput | number | null
+    precioTransferenciaPorLitro?: NullableFloatFieldUpdateOperationsInput | number | null
+    mpUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    mpAccessToken?: NullableStringFieldUpdateOperationsInput | string | null
+    mpRefreshToken?: NullableStringFieldUpdateOperationsInput | string | null
+    mpTokenExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    mpConnectedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    planActivoDesde?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    planActivoHasta?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    transbankBuyOrder?: NullableStringFieldUpdateOperationsInput | string | null
+    transbankTokenWs?: NullableStringFieldUpdateOperationsInput | string | null
+    transbankStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    transbankAmount?: NullableFloatFieldUpdateOperationsInput | number | null
+    transbankPlanSolicitado?: NullableStringFieldUpdateOperationsInput | string | null
+    transbankCiclo?: NullableStringFieldUpdateOperationsInput | string | null
+    transbankIniciadoEn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    transbankAutorizadoEn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    transbankAuthorizationCode?: NullableStringFieldUpdateOperationsInput | string | null
+    tbkUsername?: NullableStringFieldUpdateOperationsInput | string | null
+    tbkUser?: NullableStringFieldUpdateOperationsInput | string | null
+    tbkCardType?: NullableStringFieldUpdateOperationsInput | string | null
+    tbkCardLast4?: NullableStringFieldUpdateOperationsInput | string | null
+    tbkInscriptionStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    tbkInscriptionToken?: NullableStringFieldUpdateOperationsInput | string | null
+    tbkInscriptionEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    tbkSubscriptionActive?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    tbkLastCobroBuyOrder?: NullableStringFieldUpdateOperationsInput | string | null
+    tbkLastCobroEn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    tbkLastCobroAuthCode?: NullableStringFieldUpdateOperationsInput | string | null
+    mpSubPreapprovalId?: NullableStringFieldUpdateOperationsInput | string | null
+    mpSubPlanSolicitado?: NullableStringFieldUpdateOperationsInput | string | null
+    mpSubCiclo?: NullableStringFieldUpdateOperationsInput | string | null
+    mpSubStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    mpSubIniciadoEn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    mpSubAutorizadoEn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    mpSubAmount?: NullableFloatFieldUpdateOperationsInput | number | null
+    mpSubSuspended?: BoolFieldUpdateOperationsInput | boolean
+    mpSubSuspendedEn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    mpSubSuspendedPor?: NullableStringFieldUpdateOperationsInput | string | null
+    mpSubSuspendedRazon?: NullableStringFieldUpdateOperationsInput | string | null
+    mpTestUserEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    sesiones?: AkuoSesionUncheckedUpdateManyWithoutUsuarioNestedInput
+    pedidosCliente?: AkuoPedidoUncheckedUpdateManyWithoutTransportistaNestedInput
+    entregasHechas?: AkuoEntregaUncheckedUpdateManyWithoutTransportistaNestedInput
+    vehiculos?: AkuoVehiculoUncheckedUpdateManyWithoutTransportistaNestedInput
+    clientes?: AkuoClienteUncheckedUpdateManyWithoutTransportistaNestedInput
+    pedidosRecurrentes?: AkuoPedidoRecurrenteUncheckedUpdateManyWithoutTransportistaNestedInput
+    pagos?: AkuoPagoUncheckedUpdateManyWithoutTransportistaNestedInput
+    valoracionesRecibidas?: AkuoValoracionUncheckedUpdateManyWithoutTransportistaNestedInput
+    notificaciones?: AkuoNotificacionUncheckedUpdateManyWithoutUsuarioNestedInput
+    auditLogs?: AkuoAuditLogUncheckedUpdateManyWithoutSuperadminNestedInput
+    suscripciones?: AkuoSuscripcionUncheckedUpdateManyWithoutTransportistaNestedInput
+    conversacionesCliente?: AkuoConversacionUncheckedUpdateManyWithoutClienteNestedInput
+    conversacionesTransportista?: AkuoConversacionUncheckedUpdateManyWithoutTransportistaNestedInput
+    mensajesEnviados?: AkuoMensajeUncheckedUpdateManyWithoutRemitenteNestedInput
+    pedidosClienteApp?: AkuoPedidoClienteUncheckedUpdateManyWithoutClienteNestedInput
+    pedidosTransportistaApp?: AkuoPedidoClienteUncheckedUpdateManyWithoutTransportistaNestedInput
+    vueltas?: AkuoVueltaUncheckedUpdateManyWithoutTransportistaNestedInput
+    gastos?: AkuoGastoUncheckedUpdateManyWithoutTransportistaNestedInput
   }
 
   export type AkuoEntregaUpsertWithWhereUniqueWithoutVueltaInput = {
@@ -49533,6 +50327,7 @@ export namespace Prisma {
     pedidosClienteApp?: AkuoPedidoClienteCreateNestedManyWithoutClienteInput
     pedidosTransportistaApp?: AkuoPedidoClienteCreateNestedManyWithoutTransportistaInput
     vueltas?: AkuoVueltaCreateNestedManyWithoutTransportistaInput
+    vueltasComoChofer?: AkuoVueltaCreateNestedManyWithoutChoferInput
   }
 
   export type AkuoUsuarioUncheckedCreateWithoutGastosInput = {
@@ -49664,6 +50459,7 @@ export namespace Prisma {
     pedidosClienteApp?: AkuoPedidoClienteUncheckedCreateNestedManyWithoutClienteInput
     pedidosTransportistaApp?: AkuoPedidoClienteUncheckedCreateNestedManyWithoutTransportistaInput
     vueltas?: AkuoVueltaUncheckedCreateNestedManyWithoutTransportistaInput
+    vueltasComoChofer?: AkuoVueltaUncheckedCreateNestedManyWithoutChoferInput
   }
 
   export type AkuoUsuarioCreateOrConnectWithoutGastosInput = {
@@ -49681,6 +50477,7 @@ export namespace Prisma {
     validadaManualmente?: boolean | null
     transportista: AkuoUsuarioCreateNestedOneWithoutVueltasInput
     vehiculo?: AkuoVehiculoCreateNestedOneWithoutVueltasInput
+    chofer?: AkuoUsuarioCreateNestedOneWithoutVueltasComoChoferInput
     entregas?: AkuoEntregaCreateNestedManyWithoutVueltaInput
   }
 
@@ -49694,6 +50491,7 @@ export namespace Prisma {
     validadaManualmente?: boolean | null
     transportistaId: string
     vehiculoId?: string | null
+    choferId?: string | null
     entregas?: AkuoEntregaUncheckedCreateNestedManyWithoutVueltaInput
   }
 
@@ -49842,6 +50640,7 @@ export namespace Prisma {
     pedidosClienteApp?: AkuoPedidoClienteUpdateManyWithoutClienteNestedInput
     pedidosTransportistaApp?: AkuoPedidoClienteUpdateManyWithoutTransportistaNestedInput
     vueltas?: AkuoVueltaUpdateManyWithoutTransportistaNestedInput
+    vueltasComoChofer?: AkuoVueltaUpdateManyWithoutChoferNestedInput
   }
 
   export type AkuoUsuarioUncheckedUpdateWithoutGastosInput = {
@@ -49973,6 +50772,7 @@ export namespace Prisma {
     pedidosClienteApp?: AkuoPedidoClienteUncheckedUpdateManyWithoutClienteNestedInput
     pedidosTransportistaApp?: AkuoPedidoClienteUncheckedUpdateManyWithoutTransportistaNestedInput
     vueltas?: AkuoVueltaUncheckedUpdateManyWithoutTransportistaNestedInput
+    vueltasComoChofer?: AkuoVueltaUncheckedUpdateManyWithoutChoferNestedInput
   }
 
   export type AkuoVueltaUpsertWithoutGastosInput = {
@@ -49996,6 +50796,7 @@ export namespace Prisma {
     validadaManualmente?: NullableBoolFieldUpdateOperationsInput | boolean | null
     transportista?: AkuoUsuarioUpdateOneRequiredWithoutVueltasNestedInput
     vehiculo?: AkuoVehiculoUpdateOneWithoutVueltasNestedInput
+    chofer?: AkuoUsuarioUpdateOneWithoutVueltasComoChoferNestedInput
     entregas?: AkuoEntregaUpdateManyWithoutVueltaNestedInput
   }
 
@@ -50009,6 +50810,7 @@ export namespace Prisma {
     validadaManualmente?: NullableBoolFieldUpdateOperationsInput | boolean | null
     transportistaId?: StringFieldUpdateOperationsInput | string
     vehiculoId?: NullableStringFieldUpdateOperationsInput | string | null
+    choferId?: NullableStringFieldUpdateOperationsInput | string | null
     entregas?: AkuoEntregaUncheckedUpdateManyWithoutVueltaNestedInput
   }
 
@@ -50140,6 +50942,7 @@ export namespace Prisma {
     pedidosClienteApp?: AkuoPedidoClienteCreateNestedManyWithoutClienteInput
     pedidosTransportistaApp?: AkuoPedidoClienteCreateNestedManyWithoutTransportistaInput
     vueltas?: AkuoVueltaCreateNestedManyWithoutTransportistaInput
+    vueltasComoChofer?: AkuoVueltaCreateNestedManyWithoutChoferInput
     gastos?: AkuoGastoCreateNestedManyWithoutTransportistaInput
   }
 
@@ -50271,6 +51074,7 @@ export namespace Prisma {
     pedidosClienteApp?: AkuoPedidoClienteUncheckedCreateNestedManyWithoutClienteInput
     pedidosTransportistaApp?: AkuoPedidoClienteUncheckedCreateNestedManyWithoutTransportistaInput
     vueltas?: AkuoVueltaUncheckedCreateNestedManyWithoutTransportistaInput
+    vueltasComoChofer?: AkuoVueltaUncheckedCreateNestedManyWithoutChoferInput
     gastos?: AkuoGastoUncheckedCreateNestedManyWithoutTransportistaInput
   }
 
@@ -50418,6 +51222,7 @@ export namespace Prisma {
     pedidosClienteApp?: AkuoPedidoClienteUpdateManyWithoutClienteNestedInput
     pedidosTransportistaApp?: AkuoPedidoClienteUpdateManyWithoutTransportistaNestedInput
     vueltas?: AkuoVueltaUpdateManyWithoutTransportistaNestedInput
+    vueltasComoChofer?: AkuoVueltaUpdateManyWithoutChoferNestedInput
     gastos?: AkuoGastoUpdateManyWithoutTransportistaNestedInput
   }
 
@@ -50549,6 +51354,7 @@ export namespace Prisma {
     pedidosClienteApp?: AkuoPedidoClienteUncheckedUpdateManyWithoutClienteNestedInput
     pedidosTransportistaApp?: AkuoPedidoClienteUncheckedUpdateManyWithoutTransportistaNestedInput
     vueltas?: AkuoVueltaUncheckedUpdateManyWithoutTransportistaNestedInput
+    vueltasComoChofer?: AkuoVueltaUncheckedUpdateManyWithoutChoferNestedInput
     gastos?: AkuoGastoUncheckedUpdateManyWithoutTransportistaNestedInput
   }
 
@@ -50680,6 +51486,7 @@ export namespace Prisma {
     pedidosClienteApp?: AkuoPedidoClienteCreateNestedManyWithoutClienteInput
     pedidosTransportistaApp?: AkuoPedidoClienteCreateNestedManyWithoutTransportistaInput
     vueltas?: AkuoVueltaCreateNestedManyWithoutTransportistaInput
+    vueltasComoChofer?: AkuoVueltaCreateNestedManyWithoutChoferInput
     gastos?: AkuoGastoCreateNestedManyWithoutTransportistaInput
   }
 
@@ -50811,6 +51618,7 @@ export namespace Prisma {
     pedidosClienteApp?: AkuoPedidoClienteUncheckedCreateNestedManyWithoutClienteInput
     pedidosTransportistaApp?: AkuoPedidoClienteUncheckedCreateNestedManyWithoutTransportistaInput
     vueltas?: AkuoVueltaUncheckedCreateNestedManyWithoutTransportistaInput
+    vueltasComoChofer?: AkuoVueltaUncheckedCreateNestedManyWithoutChoferInput
     gastos?: AkuoGastoUncheckedCreateNestedManyWithoutTransportistaInput
   }
 
@@ -50958,6 +51766,7 @@ export namespace Prisma {
     pedidosClienteApp?: AkuoPedidoClienteUpdateManyWithoutClienteNestedInput
     pedidosTransportistaApp?: AkuoPedidoClienteUpdateManyWithoutTransportistaNestedInput
     vueltas?: AkuoVueltaUpdateManyWithoutTransportistaNestedInput
+    vueltasComoChofer?: AkuoVueltaUpdateManyWithoutChoferNestedInput
     gastos?: AkuoGastoUpdateManyWithoutTransportistaNestedInput
   }
 
@@ -51089,6 +51898,7 @@ export namespace Prisma {
     pedidosClienteApp?: AkuoPedidoClienteUncheckedUpdateManyWithoutClienteNestedInput
     pedidosTransportistaApp?: AkuoPedidoClienteUncheckedUpdateManyWithoutTransportistaNestedInput
     vueltas?: AkuoVueltaUncheckedUpdateManyWithoutTransportistaNestedInput
+    vueltasComoChofer?: AkuoVueltaUncheckedUpdateManyWithoutChoferNestedInput
     gastos?: AkuoGastoUncheckedUpdateManyWithoutTransportistaNestedInput
   }
 
@@ -51220,6 +52030,7 @@ export namespace Prisma {
     pedidosClienteApp?: AkuoPedidoClienteCreateNestedManyWithoutClienteInput
     pedidosTransportistaApp?: AkuoPedidoClienteCreateNestedManyWithoutTransportistaInput
     vueltas?: AkuoVueltaCreateNestedManyWithoutTransportistaInput
+    vueltasComoChofer?: AkuoVueltaCreateNestedManyWithoutChoferInput
     gastos?: AkuoGastoCreateNestedManyWithoutTransportistaInput
   }
 
@@ -51351,6 +52162,7 @@ export namespace Prisma {
     pedidosClienteApp?: AkuoPedidoClienteUncheckedCreateNestedManyWithoutClienteInput
     pedidosTransportistaApp?: AkuoPedidoClienteUncheckedCreateNestedManyWithoutTransportistaInput
     vueltas?: AkuoVueltaUncheckedCreateNestedManyWithoutTransportistaInput
+    vueltasComoChofer?: AkuoVueltaUncheckedCreateNestedManyWithoutChoferInput
     gastos?: AkuoGastoUncheckedCreateNestedManyWithoutTransportistaInput
   }
 
@@ -51498,6 +52310,7 @@ export namespace Prisma {
     pedidosClienteApp?: AkuoPedidoClienteUpdateManyWithoutClienteNestedInput
     pedidosTransportistaApp?: AkuoPedidoClienteUpdateManyWithoutTransportistaNestedInput
     vueltas?: AkuoVueltaUpdateManyWithoutTransportistaNestedInput
+    vueltasComoChofer?: AkuoVueltaUpdateManyWithoutChoferNestedInput
     gastos?: AkuoGastoUpdateManyWithoutTransportistaNestedInput
   }
 
@@ -51629,6 +52442,7 @@ export namespace Prisma {
     pedidosClienteApp?: AkuoPedidoClienteUncheckedUpdateManyWithoutClienteNestedInput
     pedidosTransportistaApp?: AkuoPedidoClienteUncheckedUpdateManyWithoutTransportistaNestedInput
     vueltas?: AkuoVueltaUncheckedUpdateManyWithoutTransportistaNestedInput
+    vueltasComoChofer?: AkuoVueltaUncheckedUpdateManyWithoutChoferNestedInput
     gastos?: AkuoGastoUncheckedUpdateManyWithoutTransportistaNestedInput
   }
 
@@ -51760,6 +52574,7 @@ export namespace Prisma {
     pedidosClienteApp?: AkuoPedidoClienteCreateNestedManyWithoutClienteInput
     pedidosTransportistaApp?: AkuoPedidoClienteCreateNestedManyWithoutTransportistaInput
     vueltas?: AkuoVueltaCreateNestedManyWithoutTransportistaInput
+    vueltasComoChofer?: AkuoVueltaCreateNestedManyWithoutChoferInput
     gastos?: AkuoGastoCreateNestedManyWithoutTransportistaInput
   }
 
@@ -51891,6 +52706,7 @@ export namespace Prisma {
     pedidosClienteApp?: AkuoPedidoClienteUncheckedCreateNestedManyWithoutClienteInput
     pedidosTransportistaApp?: AkuoPedidoClienteUncheckedCreateNestedManyWithoutTransportistaInput
     vueltas?: AkuoVueltaUncheckedCreateNestedManyWithoutTransportistaInput
+    vueltasComoChofer?: AkuoVueltaUncheckedCreateNestedManyWithoutChoferInput
     gastos?: AkuoGastoUncheckedCreateNestedManyWithoutTransportistaInput
   }
 
@@ -52038,6 +52854,7 @@ export namespace Prisma {
     pedidosClienteApp?: AkuoPedidoClienteUpdateManyWithoutClienteNestedInput
     pedidosTransportistaApp?: AkuoPedidoClienteUpdateManyWithoutTransportistaNestedInput
     vueltas?: AkuoVueltaUpdateManyWithoutTransportistaNestedInput
+    vueltasComoChofer?: AkuoVueltaUpdateManyWithoutChoferNestedInput
     gastos?: AkuoGastoUpdateManyWithoutTransportistaNestedInput
   }
 
@@ -52169,6 +52986,7 @@ export namespace Prisma {
     pedidosClienteApp?: AkuoPedidoClienteUncheckedUpdateManyWithoutClienteNestedInput
     pedidosTransportistaApp?: AkuoPedidoClienteUncheckedUpdateManyWithoutTransportistaNestedInput
     vueltas?: AkuoVueltaUncheckedUpdateManyWithoutTransportistaNestedInput
+    vueltasComoChofer?: AkuoVueltaUncheckedUpdateManyWithoutChoferNestedInput
     gastos?: AkuoGastoUncheckedUpdateManyWithoutTransportistaNestedInput
   }
 
@@ -52300,6 +53118,7 @@ export namespace Prisma {
     pedidosClienteApp?: AkuoPedidoClienteCreateNestedManyWithoutClienteInput
     pedidosTransportistaApp?: AkuoPedidoClienteCreateNestedManyWithoutTransportistaInput
     vueltas?: AkuoVueltaCreateNestedManyWithoutTransportistaInput
+    vueltasComoChofer?: AkuoVueltaCreateNestedManyWithoutChoferInput
     gastos?: AkuoGastoCreateNestedManyWithoutTransportistaInput
   }
 
@@ -52431,6 +53250,7 @@ export namespace Prisma {
     pedidosClienteApp?: AkuoPedidoClienteUncheckedCreateNestedManyWithoutClienteInput
     pedidosTransportistaApp?: AkuoPedidoClienteUncheckedCreateNestedManyWithoutTransportistaInput
     vueltas?: AkuoVueltaUncheckedCreateNestedManyWithoutTransportistaInput
+    vueltasComoChofer?: AkuoVueltaUncheckedCreateNestedManyWithoutChoferInput
     gastos?: AkuoGastoUncheckedCreateNestedManyWithoutTransportistaInput
   }
 
@@ -52578,6 +53398,7 @@ export namespace Prisma {
     pedidosClienteApp?: AkuoPedidoClienteUpdateManyWithoutClienteNestedInput
     pedidosTransportistaApp?: AkuoPedidoClienteUpdateManyWithoutTransportistaNestedInput
     vueltas?: AkuoVueltaUpdateManyWithoutTransportistaNestedInput
+    vueltasComoChofer?: AkuoVueltaUpdateManyWithoutChoferNestedInput
     gastos?: AkuoGastoUpdateManyWithoutTransportistaNestedInput
   }
 
@@ -52709,6 +53530,7 @@ export namespace Prisma {
     pedidosClienteApp?: AkuoPedidoClienteUncheckedUpdateManyWithoutClienteNestedInput
     pedidosTransportistaApp?: AkuoPedidoClienteUncheckedUpdateManyWithoutTransportistaNestedInput
     vueltas?: AkuoVueltaUncheckedUpdateManyWithoutTransportistaNestedInput
+    vueltasComoChofer?: AkuoVueltaUncheckedUpdateManyWithoutChoferNestedInput
     gastos?: AkuoGastoUncheckedUpdateManyWithoutTransportistaNestedInput
   }
 
@@ -52840,6 +53662,7 @@ export namespace Prisma {
     pedidosClienteApp?: AkuoPedidoClienteCreateNestedManyWithoutClienteInput
     pedidosTransportistaApp?: AkuoPedidoClienteCreateNestedManyWithoutTransportistaInput
     vueltas?: AkuoVueltaCreateNestedManyWithoutTransportistaInput
+    vueltasComoChofer?: AkuoVueltaCreateNestedManyWithoutChoferInput
     gastos?: AkuoGastoCreateNestedManyWithoutTransportistaInput
   }
 
@@ -52971,6 +53794,7 @@ export namespace Prisma {
     pedidosClienteApp?: AkuoPedidoClienteUncheckedCreateNestedManyWithoutClienteInput
     pedidosTransportistaApp?: AkuoPedidoClienteUncheckedCreateNestedManyWithoutTransportistaInput
     vueltas?: AkuoVueltaUncheckedCreateNestedManyWithoutTransportistaInput
+    vueltasComoChofer?: AkuoVueltaUncheckedCreateNestedManyWithoutChoferInput
     gastos?: AkuoGastoUncheckedCreateNestedManyWithoutTransportistaInput
   }
 
@@ -53455,6 +54279,7 @@ export namespace Prisma {
     pedidosClienteApp?: AkuoPedidoClienteCreateNestedManyWithoutClienteInput
     pedidosTransportistaApp?: AkuoPedidoClienteCreateNestedManyWithoutTransportistaInput
     vueltas?: AkuoVueltaCreateNestedManyWithoutTransportistaInput
+    vueltasComoChofer?: AkuoVueltaCreateNestedManyWithoutChoferInput
     gastos?: AkuoGastoCreateNestedManyWithoutTransportistaInput
   }
 
@@ -53586,6 +54411,7 @@ export namespace Prisma {
     pedidosClienteApp?: AkuoPedidoClienteUncheckedCreateNestedManyWithoutClienteInput
     pedidosTransportistaApp?: AkuoPedidoClienteUncheckedCreateNestedManyWithoutTransportistaInput
     vueltas?: AkuoVueltaUncheckedCreateNestedManyWithoutTransportistaInput
+    vueltasComoChofer?: AkuoVueltaUncheckedCreateNestedManyWithoutChoferInput
     gastos?: AkuoGastoUncheckedCreateNestedManyWithoutTransportistaInput
   }
 
@@ -53722,6 +54548,7 @@ export namespace Prisma {
     pedidosClienteApp?: AkuoPedidoClienteCreateNestedManyWithoutClienteInput
     pedidosTransportistaApp?: AkuoPedidoClienteCreateNestedManyWithoutTransportistaInput
     vueltas?: AkuoVueltaCreateNestedManyWithoutTransportistaInput
+    vueltasComoChofer?: AkuoVueltaCreateNestedManyWithoutChoferInput
     gastos?: AkuoGastoCreateNestedManyWithoutTransportistaInput
   }
 
@@ -53853,6 +54680,7 @@ export namespace Prisma {
     pedidosClienteApp?: AkuoPedidoClienteUncheckedCreateNestedManyWithoutClienteInput
     pedidosTransportistaApp?: AkuoPedidoClienteUncheckedCreateNestedManyWithoutTransportistaInput
     vueltas?: AkuoVueltaUncheckedCreateNestedManyWithoutTransportistaInput
+    vueltasComoChofer?: AkuoVueltaUncheckedCreateNestedManyWithoutChoferInput
     gastos?: AkuoGastoUncheckedCreateNestedManyWithoutTransportistaInput
   }
 
@@ -54025,6 +54853,7 @@ export namespace Prisma {
     pedidosClienteApp?: AkuoPedidoClienteUpdateManyWithoutClienteNestedInput
     pedidosTransportistaApp?: AkuoPedidoClienteUpdateManyWithoutTransportistaNestedInput
     vueltas?: AkuoVueltaUpdateManyWithoutTransportistaNestedInput
+    vueltasComoChofer?: AkuoVueltaUpdateManyWithoutChoferNestedInput
     gastos?: AkuoGastoUpdateManyWithoutTransportistaNestedInput
   }
 
@@ -54156,6 +54985,7 @@ export namespace Prisma {
     pedidosClienteApp?: AkuoPedidoClienteUncheckedUpdateManyWithoutClienteNestedInput
     pedidosTransportistaApp?: AkuoPedidoClienteUncheckedUpdateManyWithoutTransportistaNestedInput
     vueltas?: AkuoVueltaUncheckedUpdateManyWithoutTransportistaNestedInput
+    vueltasComoChofer?: AkuoVueltaUncheckedUpdateManyWithoutChoferNestedInput
     gastos?: AkuoGastoUncheckedUpdateManyWithoutTransportistaNestedInput
   }
 
@@ -54298,6 +55128,7 @@ export namespace Prisma {
     pedidosClienteApp?: AkuoPedidoClienteUpdateManyWithoutClienteNestedInput
     pedidosTransportistaApp?: AkuoPedidoClienteUpdateManyWithoutTransportistaNestedInput
     vueltas?: AkuoVueltaUpdateManyWithoutTransportistaNestedInput
+    vueltasComoChofer?: AkuoVueltaUpdateManyWithoutChoferNestedInput
     gastos?: AkuoGastoUpdateManyWithoutTransportistaNestedInput
   }
 
@@ -54429,6 +55260,7 @@ export namespace Prisma {
     pedidosClienteApp?: AkuoPedidoClienteUncheckedUpdateManyWithoutClienteNestedInput
     pedidosTransportistaApp?: AkuoPedidoClienteUncheckedUpdateManyWithoutTransportistaNestedInput
     vueltas?: AkuoVueltaUncheckedUpdateManyWithoutTransportistaNestedInput
+    vueltasComoChofer?: AkuoVueltaUncheckedUpdateManyWithoutChoferNestedInput
     gastos?: AkuoGastoUncheckedUpdateManyWithoutTransportistaNestedInput
   }
 
@@ -54597,6 +55429,7 @@ export namespace Prisma {
     pedidosClienteApp?: AkuoPedidoClienteCreateNestedManyWithoutClienteInput
     pedidosTransportistaApp?: AkuoPedidoClienteCreateNestedManyWithoutTransportistaInput
     vueltas?: AkuoVueltaCreateNestedManyWithoutTransportistaInput
+    vueltasComoChofer?: AkuoVueltaCreateNestedManyWithoutChoferInput
     gastos?: AkuoGastoCreateNestedManyWithoutTransportistaInput
   }
 
@@ -54728,6 +55561,7 @@ export namespace Prisma {
     pedidosClienteApp?: AkuoPedidoClienteUncheckedCreateNestedManyWithoutClienteInput
     pedidosTransportistaApp?: AkuoPedidoClienteUncheckedCreateNestedManyWithoutTransportistaInput
     vueltas?: AkuoVueltaUncheckedCreateNestedManyWithoutTransportistaInput
+    vueltasComoChofer?: AkuoVueltaUncheckedCreateNestedManyWithoutChoferInput
     gastos?: AkuoGastoUncheckedCreateNestedManyWithoutTransportistaInput
   }
 
@@ -54902,6 +55736,7 @@ export namespace Prisma {
     pedidosClienteApp?: AkuoPedidoClienteUpdateManyWithoutClienteNestedInput
     pedidosTransportistaApp?: AkuoPedidoClienteUpdateManyWithoutTransportistaNestedInput
     vueltas?: AkuoVueltaUpdateManyWithoutTransportistaNestedInput
+    vueltasComoChofer?: AkuoVueltaUpdateManyWithoutChoferNestedInput
     gastos?: AkuoGastoUpdateManyWithoutTransportistaNestedInput
   }
 
@@ -55033,6 +55868,7 @@ export namespace Prisma {
     pedidosClienteApp?: AkuoPedidoClienteUncheckedUpdateManyWithoutClienteNestedInput
     pedidosTransportistaApp?: AkuoPedidoClienteUncheckedUpdateManyWithoutTransportistaNestedInput
     vueltas?: AkuoVueltaUncheckedUpdateManyWithoutTransportistaNestedInput
+    vueltasComoChofer?: AkuoVueltaUncheckedUpdateManyWithoutChoferNestedInput
     gastos?: AkuoGastoUncheckedUpdateManyWithoutTransportistaNestedInput
   }
 
@@ -55164,6 +56000,7 @@ export namespace Prisma {
     mensajesEnviados?: AkuoMensajeCreateNestedManyWithoutRemitenteInput
     pedidosTransportistaApp?: AkuoPedidoClienteCreateNestedManyWithoutTransportistaInput
     vueltas?: AkuoVueltaCreateNestedManyWithoutTransportistaInput
+    vueltasComoChofer?: AkuoVueltaCreateNestedManyWithoutChoferInput
     gastos?: AkuoGastoCreateNestedManyWithoutTransportistaInput
   }
 
@@ -55295,6 +56132,7 @@ export namespace Prisma {
     mensajesEnviados?: AkuoMensajeUncheckedCreateNestedManyWithoutRemitenteInput
     pedidosTransportistaApp?: AkuoPedidoClienteUncheckedCreateNestedManyWithoutTransportistaInput
     vueltas?: AkuoVueltaUncheckedCreateNestedManyWithoutTransportistaInput
+    vueltasComoChofer?: AkuoVueltaUncheckedCreateNestedManyWithoutChoferInput
     gastos?: AkuoGastoUncheckedCreateNestedManyWithoutTransportistaInput
   }
 
@@ -55431,6 +56269,7 @@ export namespace Prisma {
     mensajesEnviados?: AkuoMensajeCreateNestedManyWithoutRemitenteInput
     pedidosClienteApp?: AkuoPedidoClienteCreateNestedManyWithoutClienteInput
     vueltas?: AkuoVueltaCreateNestedManyWithoutTransportistaInput
+    vueltasComoChofer?: AkuoVueltaCreateNestedManyWithoutChoferInput
     gastos?: AkuoGastoCreateNestedManyWithoutTransportistaInput
   }
 
@@ -55562,6 +56401,7 @@ export namespace Prisma {
     mensajesEnviados?: AkuoMensajeUncheckedCreateNestedManyWithoutRemitenteInput
     pedidosClienteApp?: AkuoPedidoClienteUncheckedCreateNestedManyWithoutClienteInput
     vueltas?: AkuoVueltaUncheckedCreateNestedManyWithoutTransportistaInput
+    vueltasComoChofer?: AkuoVueltaUncheckedCreateNestedManyWithoutChoferInput
     gastos?: AkuoGastoUncheckedCreateNestedManyWithoutTransportistaInput
   }
 
@@ -55709,6 +56549,7 @@ export namespace Prisma {
     mensajesEnviados?: AkuoMensajeUpdateManyWithoutRemitenteNestedInput
     pedidosTransportistaApp?: AkuoPedidoClienteUpdateManyWithoutTransportistaNestedInput
     vueltas?: AkuoVueltaUpdateManyWithoutTransportistaNestedInput
+    vueltasComoChofer?: AkuoVueltaUpdateManyWithoutChoferNestedInput
     gastos?: AkuoGastoUpdateManyWithoutTransportistaNestedInput
   }
 
@@ -55840,6 +56681,7 @@ export namespace Prisma {
     mensajesEnviados?: AkuoMensajeUncheckedUpdateManyWithoutRemitenteNestedInput
     pedidosTransportistaApp?: AkuoPedidoClienteUncheckedUpdateManyWithoutTransportistaNestedInput
     vueltas?: AkuoVueltaUncheckedUpdateManyWithoutTransportistaNestedInput
+    vueltasComoChofer?: AkuoVueltaUncheckedUpdateManyWithoutChoferNestedInput
     gastos?: AkuoGastoUncheckedUpdateManyWithoutTransportistaNestedInput
   }
 
@@ -55982,6 +56824,7 @@ export namespace Prisma {
     mensajesEnviados?: AkuoMensajeUpdateManyWithoutRemitenteNestedInput
     pedidosClienteApp?: AkuoPedidoClienteUpdateManyWithoutClienteNestedInput
     vueltas?: AkuoVueltaUpdateManyWithoutTransportistaNestedInput
+    vueltasComoChofer?: AkuoVueltaUpdateManyWithoutChoferNestedInput
     gastos?: AkuoGastoUpdateManyWithoutTransportistaNestedInput
   }
 
@@ -56113,6 +56956,7 @@ export namespace Prisma {
     mensajesEnviados?: AkuoMensajeUncheckedUpdateManyWithoutRemitenteNestedInput
     pedidosClienteApp?: AkuoPedidoClienteUncheckedUpdateManyWithoutClienteNestedInput
     vueltas?: AkuoVueltaUncheckedUpdateManyWithoutTransportistaNestedInput
+    vueltasComoChofer?: AkuoVueltaUncheckedUpdateManyWithoutChoferNestedInput
     gastos?: AkuoGastoUncheckedUpdateManyWithoutTransportistaNestedInput
   }
 
@@ -56535,6 +57379,19 @@ export namespace Prisma {
     nota?: string | null
     activa?: boolean
     validadaManualmente?: boolean | null
+    vehiculoId?: string | null
+    choferId?: string | null
+  }
+
+  export type AkuoVueltaCreateManyChoferInput = {
+    id?: string
+    numero: number
+    iniciadaEn?: Date | string
+    cerradaEn?: Date | string | null
+    nota?: string | null
+    activa?: boolean
+    validadaManualmente?: boolean | null
+    transportistaId: string
     vehiculoId?: string | null
   }
 
@@ -57350,6 +58207,7 @@ export namespace Prisma {
     activa?: BoolFieldUpdateOperationsInput | boolean
     validadaManualmente?: NullableBoolFieldUpdateOperationsInput | boolean | null
     vehiculo?: AkuoVehiculoUpdateOneWithoutVueltasNestedInput
+    chofer?: AkuoUsuarioUpdateOneWithoutVueltasComoChoferNestedInput
     entregas?: AkuoEntregaUpdateManyWithoutVueltaNestedInput
     gastos?: AkuoGastoUpdateManyWithoutVueltaNestedInput
   }
@@ -57363,6 +58221,7 @@ export namespace Prisma {
     activa?: BoolFieldUpdateOperationsInput | boolean
     validadaManualmente?: NullableBoolFieldUpdateOperationsInput | boolean | null
     vehiculoId?: NullableStringFieldUpdateOperationsInput | string | null
+    choferId?: NullableStringFieldUpdateOperationsInput | string | null
     entregas?: AkuoEntregaUncheckedUpdateManyWithoutVueltaNestedInput
     gastos?: AkuoGastoUncheckedUpdateManyWithoutVueltaNestedInput
   }
@@ -57375,6 +58234,47 @@ export namespace Prisma {
     nota?: NullableStringFieldUpdateOperationsInput | string | null
     activa?: BoolFieldUpdateOperationsInput | boolean
     validadaManualmente?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    vehiculoId?: NullableStringFieldUpdateOperationsInput | string | null
+    choferId?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type AkuoVueltaUpdateWithoutChoferInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    numero?: IntFieldUpdateOperationsInput | number
+    iniciadaEn?: DateTimeFieldUpdateOperationsInput | Date | string
+    cerradaEn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    nota?: NullableStringFieldUpdateOperationsInput | string | null
+    activa?: BoolFieldUpdateOperationsInput | boolean
+    validadaManualmente?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    transportista?: AkuoUsuarioUpdateOneRequiredWithoutVueltasNestedInput
+    vehiculo?: AkuoVehiculoUpdateOneWithoutVueltasNestedInput
+    entregas?: AkuoEntregaUpdateManyWithoutVueltaNestedInput
+    gastos?: AkuoGastoUpdateManyWithoutVueltaNestedInput
+  }
+
+  export type AkuoVueltaUncheckedUpdateWithoutChoferInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    numero?: IntFieldUpdateOperationsInput | number
+    iniciadaEn?: DateTimeFieldUpdateOperationsInput | Date | string
+    cerradaEn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    nota?: NullableStringFieldUpdateOperationsInput | string | null
+    activa?: BoolFieldUpdateOperationsInput | boolean
+    validadaManualmente?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    transportistaId?: StringFieldUpdateOperationsInput | string
+    vehiculoId?: NullableStringFieldUpdateOperationsInput | string | null
+    entregas?: AkuoEntregaUncheckedUpdateManyWithoutVueltaNestedInput
+    gastos?: AkuoGastoUncheckedUpdateManyWithoutVueltaNestedInput
+  }
+
+  export type AkuoVueltaUncheckedUpdateManyWithoutChoferInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    numero?: IntFieldUpdateOperationsInput | number
+    iniciadaEn?: DateTimeFieldUpdateOperationsInput | Date | string
+    cerradaEn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    nota?: NullableStringFieldUpdateOperationsInput | string | null
+    activa?: BoolFieldUpdateOperationsInput | boolean
+    validadaManualmente?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    transportistaId?: StringFieldUpdateOperationsInput | string
     vehiculoId?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
@@ -57445,6 +58345,7 @@ export namespace Prisma {
     activa?: boolean
     validadaManualmente?: boolean | null
     transportistaId: string
+    choferId?: string | null
   }
 
   export type AkuoEntregaUpdateWithoutVehiculoInput = {
@@ -57542,6 +58443,7 @@ export namespace Prisma {
     activa?: BoolFieldUpdateOperationsInput | boolean
     validadaManualmente?: NullableBoolFieldUpdateOperationsInput | boolean | null
     transportista?: AkuoUsuarioUpdateOneRequiredWithoutVueltasNestedInput
+    chofer?: AkuoUsuarioUpdateOneWithoutVueltasComoChoferNestedInput
     entregas?: AkuoEntregaUpdateManyWithoutVueltaNestedInput
     gastos?: AkuoGastoUpdateManyWithoutVueltaNestedInput
   }
@@ -57555,6 +58457,7 @@ export namespace Prisma {
     activa?: BoolFieldUpdateOperationsInput | boolean
     validadaManualmente?: NullableBoolFieldUpdateOperationsInput | boolean | null
     transportistaId?: StringFieldUpdateOperationsInput | string
+    choferId?: NullableStringFieldUpdateOperationsInput | string | null
     entregas?: AkuoEntregaUncheckedUpdateManyWithoutVueltaNestedInput
     gastos?: AkuoGastoUncheckedUpdateManyWithoutVueltaNestedInput
   }
@@ -57568,6 +58471,7 @@ export namespace Prisma {
     activa?: BoolFieldUpdateOperationsInput | boolean
     validadaManualmente?: NullableBoolFieldUpdateOperationsInput | boolean | null
     transportistaId?: StringFieldUpdateOperationsInput | string
+    choferId?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
   export type AkuoPedidoCreateManyClienteInput = {
@@ -58237,6 +59141,7 @@ export namespace Prisma {
     pedidosClienteApp?: AkuoPedidoClienteUpdateManyWithoutClienteNestedInput
     pedidosTransportistaApp?: AkuoPedidoClienteUpdateManyWithoutTransportistaNestedInput
     vueltas?: AkuoVueltaUpdateManyWithoutTransportistaNestedInput
+    vueltasComoChofer?: AkuoVueltaUpdateManyWithoutChoferNestedInput
     gastos?: AkuoGastoUpdateManyWithoutTransportistaNestedInput
   }
 
@@ -58368,6 +59273,7 @@ export namespace Prisma {
     pedidosClienteApp?: AkuoPedidoClienteUncheckedUpdateManyWithoutClienteNestedInput
     pedidosTransportistaApp?: AkuoPedidoClienteUncheckedUpdateManyWithoutTransportistaNestedInput
     vueltas?: AkuoVueltaUncheckedUpdateManyWithoutTransportistaNestedInput
+    vueltasComoChofer?: AkuoVueltaUncheckedUpdateManyWithoutChoferNestedInput
     gastos?: AkuoGastoUncheckedUpdateManyWithoutTransportistaNestedInput
   }
 

@@ -10,16 +10,17 @@ export async function GET() {
   const tid = scope.transportistaId;
   if (!tid) return NextResponse.json({ vuelta: null });
 
-  // Buscar vuelta activa del transportista (no cerrada)
+  // Buscar vuelta activa (no cerrada). Chofer → la SUYA (choferId). Transportista → la más
+  // reciente de cualquier chofer (para el widget del admin; el detalle por chofer vive en el
+  // Dashboard vía /api/akuosplash/vueltas?activa=true).
+  const activaWhere: any = { transportistaId: tid, activa: true, cerradaEn: null };
+  if (scope.esChofer) activaWhere.choferId = scope.user.id;
   const vuelta = await akuosplashDb.akuoVuelta.findFirst({
-    where: {
-      transportistaId: tid,
-      activa: true,
-      cerradaEn: null,
-    },
+    where: activaWhere,
     orderBy: { iniciadaEn: "desc" },
     include: {
       vehiculo: { select: { id: true, patente: true, capacidadLitros: true, marca: true, modelo: true } },
+      chofer: { select: { id: true, nombre: true } },
       _count: { select: { entregas: true } },
     },
   });
@@ -67,6 +68,7 @@ export async function GET() {
       iniciadaEn: vuelta.iniciadaEn,
       cerradaEn: vuelta.cerradaEn,
       nota: vuelta.nota,
+      chofer: vuelta.chofer ? { id: vuelta.chofer.id, nombre: vuelta.chofer.nombre } : null,
       vehiculo: vuelta.vehiculo ? {
         id: vuelta.vehiculo.id,
         nombre: `${vuelta.vehiculo.marca || ""} ${vuelta.vehiculo.modelo || ""}`.trim() || vuelta.vehiculo.patente,

@@ -38,6 +38,7 @@ import {
   ChevronDown,
   ChevronRight,
   Clock,
+  Users,
   Download,
   FileText,
   FileSpreadsheet,
@@ -176,6 +177,9 @@ export function Dashboard({
   const [entregasVuelta, setEntregasVuelta] = useState<Record<string, any[]>>({});
   const [cargandoEntregasVuelta, setCargandoEntregasVuelta] = useState<Set<string>>(new Set());
 
+  // Choferes en ruta (solo admin) — vueltas activas agrupadas por chofer
+  const [choferesEnRuta, setChoferesEnRuta] = useState<any[]>([]);
+
   const [entregaFormOpen, setEntregaFormOpen] = useState(false);
   const [gastoFormOpen, setGastoFormOpen] = useState(false);
   const [pagoFormOpen, setPagoFormOpen] = useState(false);
@@ -188,6 +192,17 @@ export function Dashboard({
       console.error(e);
     }
   }, []);
+
+  // Cargar todas las vueltas activas del transportista (una por chofer en ruta)
+  const cargarChoferesEnRuta = useCallback(async () => {
+    if (!isDueno) return;
+    try {
+      const data = await apiGet<{ vueltas: any[] }>("/api/akuosplash/vueltas?activa=true&_t=" + Date.now());
+      setChoferesEnRuta(data.vueltas || []);
+    } catch (e) {
+      console.error(e);
+    }
+  }, [isDueno]);
 
   async function toggleVueltaDetalle(vueltaId: string) {
     if (vueltaExpandida === vueltaId) {
@@ -238,6 +253,10 @@ export function Dashboard({
   useEffect(() => {
     cargarVuelta();
   }, [cargarVuelta, refreshKey]);
+
+  useEffect(() => {
+    cargarChoferesEnRuta();
+  }, [cargarChoferesEnRuta, refreshKey]);
 
   return (
     <div className="space-y-5">
@@ -341,10 +360,50 @@ export function Dashboard({
         umbralCompletacionVuelta={config?.umbralCompletacionVuelta ?? 0.975}
         onVueltaChange={() => {
           cargarVuelta();
+          cargarChoferesEnRuta();
           onRefresh();
         }}
         onRegistrarEntrega={() => setEntregaFormOpen(true)}
       />
+
+      {/* Choferes en ruta (solo admin) — cada chofer con su vuelta activa */}
+      {isDueno && choferesEnRuta.length > 0 && (
+        <Card>
+          <CardHeader className="pb-3">
+            <div className="flex items-center gap-2">
+              <Users className="h-4 w-4 text-primary" />
+              <CardTitle className="text-base">Choferes en ruta ({choferesEnRuta.length})</CardTitle>
+            </div>
+          </CardHeader>
+          <CardContent className="p-0">
+            <div className="divide-y divide-border">
+              {choferesEnRuta.map((v) => (
+                <div key={v.id} className="flex items-center gap-3 p-3">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground font-bold">
+                    #{v.numero}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="font-medium text-sm">{v.chofer?.nombre ?? "Sin chofer asignado"}</span>
+                      <span className="inline-flex items-center gap-0.5 rounded-full bg-emerald-100 px-1.5 py-0.5 text-[10px] font-medium text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300">
+                        <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> Activa
+                      </span>
+                    </div>
+                    <p className="text-xs text-muted-foreground">
+                      Vuelta #{v.numero} · {v.numEntregas} entrega(s) · {formatNumber(v.litros, 0)} L
+                      {v.vehiculo ? ` · ${v.vehiculo.nombre}` : ""}
+                    </p>
+                  </div>
+                  <div className="shrink-0 text-right">
+                    <p className="font-semibold tabular-nums text-sm">{formatCurrency(v.ventas)}</p>
+                    <p className="text-xs text-muted-foreground tabular-nums">{formatDate(v.iniciadaEn)}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       {/* Resumen de efectivo de la vuelta actual */}
       {vueltaActual && vueltaActual.cantidadEntregas > 0 && (
