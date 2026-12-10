@@ -124,17 +124,29 @@ export function PedidosRecurrentesTab({ refreshKey, onRefresh, clientes, chofere
   const [choferAsignadoId, setChoferAsignadoId] = useState("");
   const [saving, setSaving] = useState(false);
 
+  // Clientes/choferes del formulario: los de la página (tablas Akuo) o, si vienen
+  // vacíos, los del dueño de AljibeApp vinculado que devuelve la propia API.
+  const [clientesForm, setClientesForm] = useState(clientes);
+  const [choferesForm, setChoferesForm] = useState(choferes);
+
   const cargar = useCallback(async () => {
     setLoading(true);
     try {
-      const data = await apiGet<{ recurrentes: Recurrente[] }>("/api/akuosplash/pedidos-recurrentes");
+      const data = await apiGet<{
+        recurrentes: Recurrente[];
+        clientes?: { id: string; nombre: string; zona: string | null; direccion: string | null }[];
+        choferes?: { id: string; nombre: string }[];
+      }>("/api/akuosplash/pedidos-recurrentes");
       setRecurrentes(data.recurrentes);
+      if (clientes.length === 0 && data.clientes?.length) setClientesForm(data.clientes);
+      if (choferes.length === 0 && data.choferes?.length) setChoferesForm(data.choferes);
     } catch (e) {
       console.error(e);
       toast.error("No se pudieron cargar los pedidos recurrentes");
     } finally {
       setLoading(false);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
@@ -551,7 +563,7 @@ export function PedidosRecurrentesTab({ refreshKey, onRefresh, clientes, chofere
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="__ninguno" disabled>— Selecciona —</SelectItem>
-                  {clientes.map((c) => (
+                  {clientesForm.map((c) => (
                     <SelectItem key={c.id} value={c.id}>
                       {c.nombre}
                       {c.zona ? ` · ${c.zona}` : ""}
@@ -677,7 +689,7 @@ export function PedidosRecurrentesTab({ refreshKey, onRefresh, clientes, chofere
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="__ninguno">— Sin asignar —</SelectItem>
-                      {choferes.map((c) => (
+                      {choferesForm.map((c) => (
                         <SelectItem key={c.id} value={c.id}>
                           {c.nombre}
                         </SelectItem>
