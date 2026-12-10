@@ -1,13 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 
 export function middleware(req: NextRequest) {
-  const host = req.headers.get("host") || "";
-  const isAkuosplash = host.includes("akuosplash.cl");
-
-  if (isAkuosplash && req.nextUrl.pathname === "/") {
-    return NextResponse.redirect(new URL("/akuosplash", req.url));
-  }
-
+  // Antes: akuosplash.cl/ redirigía a /akuosplash (portal), dejando la app principal
+  // (AljibeApp, con los pedidos recurrentes) inaccesible desde el dominio propio.
+  // Ahora / sirve AljibeApp y el portal AkuoSplash vive en /akuosplash.
   const authHeader = req.headers.get("authorization");
   const existingCookie = req.cookies.get("aljibe-session")?.value;
   const existingAkuoCookie = req.cookies.get("akuosplash_session")?.value;
