@@ -392,7 +392,9 @@ export default function Home() {
             {(!interfazSimple || isDueno) && <option value="gastos">💵 Gastos</option>}
             <option value="liquidacion">🧮 Liquidación</option>
             {(!interfazSimple || isDueno) && <option value="clientes">👥 Clientes</option>}
-            {(!interfazSimple || isDueno) && <option value="recurrentes">🔁 Recurrentes</option>}
+            {/* Recurrentes: SIEMPRE visible (admin y chofer, también en modo simple) —
+                es la programación de entregas, el chofer la necesita para trabajar */}
+            <option value="recurrentes">🔁 Recurrentes</option>
             {(!interfazSimple || isDueno) && <option value="historial">📜 Historial</option>}
             {isDueno && <option value="equipo">👥 Equipo</option>}
             {isDueno && <option value="config">⚙️ Ajustes</option>}
@@ -436,13 +438,11 @@ export default function Home() {
               <span className="inline">Clientes</span>
             </TabsTrigger>
             )}
-            {/* Recurrentes: admin y chofer */}
-            {(!interfazSimple || isDueno) && (
-              <TabsTrigger value="recurrentes" className="flex-initial shrink-0">
-                <CalendarClock className="mr-1 h-4 w-4" />
-                <span className="inline">Recurrentes</span>
-              </TabsTrigger>
-            )}
+            {/* Recurrentes: SIEMPRE visible (admin y chofer, también en modo simple) */}
+            <TabsTrigger value="recurrentes" className="flex-initial shrink-0">
+              <CalendarClock className="mr-1 h-4 w-4" />
+              <span className="inline">Recurrentes</span>
+            </TabsTrigger>
             {/* Historial: visible en completa */}
             {(!interfazSimple || isDueno) && (
             <TabsTrigger value="historial" className="flex-initial shrink-0">
@@ -596,17 +596,16 @@ export default function Home() {
             />
           </TabsContent>
 
-          {(!interfazSimple || isDueno) && (
-            <TabsContent value="recurrentes" className="mt-0">
-              <PedidosRecurrentesTab
-                refreshKey={refreshKey}
-                onRefresh={refresh}
-                clientes={clientes}
-                choferes={usuarios.filter((u) => (u.role === "chofer" || u.role === "dueno") && u.activo).map((u) => ({ id: u.id, nombre: u.nombre }))}
-                pedidos={todosPedidos}
-              />
-            </TabsContent>
-          )}
+          {/* Recurrentes: SIEMPRE visible (admin y chofer, también en modo simple) */}
+          <TabsContent value="recurrentes" className="mt-0">
+            <PedidosRecurrentesTab
+              refreshKey={refreshKey}
+              onRefresh={refresh}
+              clientes={clientes}
+              choferes={usuarios.filter((u) => (u.role === "chofer" || u.role === "dueno") && u.activo).map((u) => ({ id: u.id, nombre: u.nombre }))}
+              pedidos={todosPedidos}
+            />
+          </TabsContent>
 
           <TabsContent value="historial" className="mt-0">
             <HistorialVueltasTab refreshKey={refreshKey} onRefresh={refresh} />

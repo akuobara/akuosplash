@@ -153,7 +153,8 @@ export default function ChoferPage() {
     }));
 
   // Tabs en el orden de AljibeApp. isDueno=false siempre (es página de chofer).
-  // Modo simple oculta: pedidos, gastos, clientes, recurrentes, historial.
+  // Modo simple oculta: pedidos, gastos, clientes, historial.
+  // Recurrentes queda SIEMPRE visible: es la programación de entregas, el chofer la necesita.
   const verCompleto = !interfazSimple;
   const tabs: { key: TabKey; label: string; icon: any }[] = [
     { key: "dashboard", label: "Panel", icon: LayoutDashboard },
@@ -163,7 +164,7 @@ export default function ChoferPage() {
     ...(verCompleto ? [{ key: "gastos" as TabKey, label: "Gastos", icon: Receipt }] : []),
     { key: "liquidacion", label: "Liquidación", icon: Calculator },
     ...(verCompleto ? [{ key: "clientes" as TabKey, label: "Clientes", icon: Users }] : []),
-    ...(verCompleto ? [{ key: "recurrentes" as TabKey, label: "Recurrentes", icon: CalendarClock }] : []),
+    { key: "recurrentes" as TabKey, label: "Recurrentes", icon: CalendarClock },
     ...(verCompleto ? [{ key: "historial" as TabKey, label: "Historial", icon: History }] : []),
     { key: "perfil", label: "Mi Perfil", icon: UserCog },
   ];

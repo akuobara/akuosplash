@@ -68,7 +68,11 @@ export async function GET(req: NextRequest) {
           metodoPagoPreferido: rec.metodoPagoPreferido,
           nota: rec.nota,
           estado: "pendiente",
-          choferId: rec.choferAsignadoId || rec.duenoId,
+          // choferId = quién CREÓ el pedido. El cron es el sistema → null
+          // (NO el dueño: con choferId=dueño, los clientes viejos que filtran
+          // "choferId = mío o null" escondían los pedidos recurrentes generados).
+          // null = sin asignar → visible para todo el equipo.
+          choferId: null,
           duenoId: rec.duenoId,
           asignacionTipo: rec.asignacionTipo,
           choferAsignadoId: rec.choferAsignadoId,
