@@ -154,7 +154,7 @@ function TransportistaPage() {
     if (features.gastos) base.push("gastos");
     if (features.liquidacion) base.push("liquidacion");
     if (features.clientes) base.push("clientes");
-    if (features.recurrentes) base.push("recurrentes");
+    base.push("recurrentes"); // siempre disponible, sin depender del plan
     if (features.equipo) base.push("equipo");
     if (features.subscripcion) base.push("subscripcion");
     return base;
