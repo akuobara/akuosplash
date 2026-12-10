@@ -3,6 +3,19 @@
 import { NextRequest, NextResponse } from "next/server";
 import { akuoGetCurrentUser } from "@/lib/akuosplash-auth";
 import { akuosplashDb } from "@/lib/akuosplash-db";
+import { getPlanActivo } from "@/lib/akuosplash-plans";
+
+// Límite de vehículos efectivo según el plan activo (incluye el PRO de regalo).
+// Superadmin = ilimitado. Si falla la resolución, cae al valor guardado en el usuario.
+async function limiteEfectivo(user: { id: string; rol: string; vehiculosPermitidos: number }): Promise<{ limite: number; plan: string }> {
+  if (user.rol === "superadmin") return { limite: 999, plan: "superadmin" };
+  try {
+    const info = await getPlanActivo(user.id);
+    return { limite: info.plan.maxVehiculos, plan: info.planId };
+  } catch {
+    return { limite: user.vehiculosPermitidos, plan: "gratis" };
+  }
+}
 
 export async function GET() {
   const user = await akuoGetCurrentUser();
@@ -14,7 +27,8 @@ export async function GET() {
     where: { transportistaId: user.id },
     orderBy: { creadoEn: "desc" },
   });
-  return NextResponse.json({ vehiculos, limite: user.vehiculosPermitidos });
+  const { limite } = await limiteEfectivo(user);
+  return NextResponse.json({ vehiculos, limite });
 }
 
 export async function POST(req: NextRequest) {
@@ -44,15 +58,15 @@ export async function POST(req: NextRequest) {
     const cantidadActual = await akuosplashDb.akuoVehiculo.count({
       where: { transportistaId: user.id },
     });
-    const limite = user.vehiculosPermitidos;
+    const { limite, plan: planEfectivo } = await limiteEfectivo(user);
     // enterprise = 999 → se considera ilimitado en la UI
     if (limite < 999 && cantidadActual >= limite) {
       return NextResponse.json(
         {
-          error: `Tu plan ${user.plan} permite hasta ${limite} vehículo(s). Mejorá tu suscripción para agregar más.`,
+          error: `Tu plan ${planEfectivo} permite hasta ${limite} vehículo(s). Mejorá tu suscripción para agregar más.`,
           codigo: "LIMITE_VEHICULOS_ALCANZADO",
           limite,
-          plan: user.plan,
+          plan: planEfectivo,
         },
         { status: 402 }
       );

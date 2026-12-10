@@ -615,6 +615,7 @@ export async function getPlanActivo(userId: string): Promise<{
 }> {
   await ensureAkuoConfigColumns();
   let userPlan: string | null = null;
+  let userRol: string | null = null;
   let userPlanActivoDesde: Date | null = null;
   let userPlanActivoHasta: Date | null = null;
   try {
@@ -625,12 +626,13 @@ export async function getPlanActivo(userId: string): Promise<{
       authToken: process.env.DATABASE_AUTH_TOKEN,
     });
     const result = await client.execute({
-      sql: "SELECT plan, planActivoDesde, planActivoHasta FROM AkuoUsuario WHERE id = ? LIMIT 1",
+      sql: "SELECT plan, rol, planActivoDesde, planActivoHasta FROM AkuoUsuario WHERE id = ? LIMIT 1",
       args: [userId],
     });
     if (result.rows.length > 0) {
       const row = result.rows[0] as any;
       userPlan = row.plan || null;
+      userRol = row.rol || null;
       userPlanActivoDesde = row.planActivoDesde ? new Date(row.planActivoDesde) : null;
       userPlanActivoHasta = row.planActivoHasta ? new Date(row.planActivoHasta) : null;
     }
@@ -643,6 +645,21 @@ export async function getPlanActivo(userId: string): Promise<{
   const planActivoHasta = userPlanActivoHasta;
   const ahora = new Date();
   const estaActivo = planId !== "gratis" && planActivoHasta ? planActivoHasta > ahora : planId === "gratis";
+
+  // === Plan PRO de regalo (promoción de lanzamiento, hasta PLAN_REGALO_FIN) ===
+  // Todo transportista cuyo plan efectivo sea gratis (original o por vencimiento)
+  // accede a PRO completo hasta el fin del regalo. Alcanza a cuentas existentes que
+  // nunca recibieron el regalo en el alta y a cualquier flujo de registro.
+  if (userRol === "transportista" && ahora < PLAN_REGALO_FIN && (planId === "gratis" || !estaActivo)) {
+    return {
+      planId: "pro" as PlanId,
+      plan: configs.pro || configs.gratis,
+      planActivoDesde: userPlanActivoDesde || ahora,
+      planActivoHasta: PLAN_REGALO_FIN,
+      estaActivo: true,
+    };
+  }
+
   // Si plan vencido, efectivamente es "gratis"
   if (!estaActivo && planId !== "gratis") {
     return {
@@ -712,6 +729,12 @@ export async function puedeUsarTrial(userId: string): Promise<boolean> {
 // Al vencer, getPlanActivo() lo devuelve como "gratis" automáticamente y el cron
 // expirar-planes lo rebaja en la DB + notifica. Sin cobros ni renovación automática.
 export const PLAN_REGALO: PlanId = "pro";
+
+// Fin de la promoción "PRO de regalo" de lanzamiento (diciembre 2025).
+// Hasta esta fecha, todo transportista sin suscripción paga efectiva accede a PRO
+// completo (getPlanActivo lo aplica dinámicamente, alcance: cuentas existentes + nuevas).
+// 2026-01-01T00:00:00-03:00 == 31/12/2025 23:59:59 hora de Chile.
+export const PLAN_REGALO_FIN: Date = new Date("2026-01-01T00:00:00-03:00");
 
 export function finDeMesActual(desde: Date = new Date()): Date {
   // día 0 del mes siguiente = último día del mes actual
