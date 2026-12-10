@@ -730,11 +730,11 @@ export async function puedeUsarTrial(userId: string): Promise<boolean> {
 // expirar-planes lo rebaja en la DB + notifica. Sin cobros ni renovación automática.
 export const PLAN_REGALO: PlanId = "pro";
 
-// Fin de la promoción "PRO de regalo" de lanzamiento (diciembre 2025).
+// Fin de la promoción "PRO de regalo" de lanzamiento (diciembre 2026).
 // Hasta esta fecha, todo transportista sin suscripción paga efectiva accede a PRO
 // completo (getPlanActivo lo aplica dinámicamente, alcance: cuentas existentes + nuevas).
-// 2026-01-01T00:00:00-03:00 == 31/12/2025 23:59:59 hora de Chile.
-export const PLAN_REGALO_FIN: Date = new Date("2026-01-01T00:00:00-03:00");
+// 2027-01-01T00:00:00-03:00 == 31/12/2026 23:59:59 hora de Chile.
+export const PLAN_REGALO_FIN: Date = new Date("2027-01-01T00:00:00-03:00");
 
 export function finDeMesActual(desde: Date = new Date()): Date {
   // día 0 del mes siguiente = último día del mes actual
