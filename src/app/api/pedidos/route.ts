@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { getSession, getDuenoId } from "@/lib/auth";
 import { parseDateTimeLocalInput } from "@/lib/helpers";
 import { checkDemoBlock } from "@/lib/demo-guard";
+import { generarRecurrentesVencidos } from "@/lib/generar-recurrentes";
 
 // GET /api/pedidos?estado=...&clienteId=...&disponibles=true
 // - Dueño: ve todos sus pedidos
@@ -18,16 +19,24 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: "No autorizado" }, { status: 401 });
   }
 
-  // NOTA: La generación de pedidos recurrentes se hace exclusivamente vía
-  // cron diario (/api/cron/generar-recurrentes) y el botón manual
-  // (/api/pedidos-recurrentes/[id]/generar).
+  // Generar pedidos recurrentes vencidos del dueño de la sesión antes de leer.
   //
-  // Antes este GET generaba pedidos como SIDE-EFFECT de cada carga de página
-  // (mirando 7 días al futuro y avanzando fechaProximaGeneracion). Eso causaba
-  // doble avance de fechaProximaGeneracion cuando el cron o el botón manual
-  // también corrían, y saltos de semanas enteras sin pedido (bug reportado:
-  // "se crea un pedido para dos semanas en vez de una por semana").
-  // Un endpoint GET de lectura NO debe mutar estado. Se eliminó.
+  // En Render no corre el cron de vercel.json, así que este GET es el disparador
+  // natural: cuando el dueño (o un chofer suyo) abre la app, se generan los
+  // recurrentes cuya fechaProximaGeneracion ya pasó.
+  //
+  // SEGURO contra el viejo bug de doble avance:
+  //  - El helper solo mira recurrentes con fechaProximaGeneracion <= ahora
+  //    (no mira N días al futuro como el viejo side-effect).
+  //  - Dedup por (pedidoRecurrenteId + fechaSolicitada): si ya existe un
+  //    pedido para esa fecha (aunque sea de otra corrida), no crea otro;
+  //    solo avanza la fecha. Llamarlo varias veces el mismo día es idempotente.
+  try {
+    await generarRecurrentesVencidos(duenoId);
+  } catch (e) {
+    // La generación no debe bloquear la lectura de pedidos.
+    console.error("generarRecurrentesVencidos inline:", e);
+  }
 
   const { searchParams } = new URL(req.url);
   const estado = searchParams.get("estado");
