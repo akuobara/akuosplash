@@ -407,7 +407,7 @@ export interface DatosBienvenida {
   email: string;
   nombre: string;
   rol?: string;                                    // "transportista" | "cliente" | ...
-  planRegalo?: { plan: string; hasta: Date } | null; // PRO gratis hasta fin de mes
+  planRegalo?: { plan: string; hasta: Date } | null; // PRO gratis (para siempre si hasta es sentinel 9999)
   linkVerificacion?: string | null;                 // null = correo ya verificado (OAuth)
 }
 
@@ -426,7 +426,9 @@ export async function enviarEmailBienvenida(datos: DatosBienvenida): Promise<boo
       from: getFrom(),
       to: datos.email,
       subject: datos.planRegalo
-        ? `🎉 Bienvenido a AkuoSplash — Plan PRO de regalo hasta el ${datos.planRegalo.hasta.toLocaleDateString("es-CL")}`
+        ? (datos.planRegalo.hasta.getFullYear() >= 9000
+            ? `🎉 Bienvenido a AkuoSplash — Plan PRO gratis PARA SIEMPRE`
+            : `🎉 Bienvenido a AkuoSplash — Plan PRO de regalo hasta el ${datos.planRegalo.hasta.toLocaleDateString("es-CL")}`)
         : "🎉 Bienvenido a AkuoSplash",
       html: templateBienvenida(datos),
     });
@@ -439,6 +441,7 @@ export async function enviarEmailBienvenida(datos: DatosBienvenida): Promise<boo
 }
 
 function templateBienvenida(datos: DatosBienvenida): string {
+  const esParaSiempre = !!datos.planRegalo && datos.planRegalo.hasta.getFullYear() >= 9000;
   const fechaFin = datos.planRegalo?.hasta.toLocaleDateString("es-CL", { day: "numeric", month: "long", year: "numeric" });
   const verificacion = datos.linkVerificacion
     ? `
@@ -463,11 +466,13 @@ function templateBienvenida(datos: DatosBienvenida): string {
     ? `
       <div style="background:#ecfdf5;border:1px solid #a7f3d0;border-radius:8px;padding:18px 20px;margin:0 0 24px;">
         <div style="font-family:Arial,Helvetica,sans-serif;font-size:13px;color:#0e7490;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px;">Regalo de lanzamiento 🎁</div>
-        <div style="font-family:Arial,Helvetica,sans-serif;font-size:20px;font-weight:700;color:#0f172a;">Plan ${escapeHtml(datos.planRegalo.plan.toUpperCase())} gratis hasta el ${fechaFin}</div>
+        <div style="font-family:Arial,Helvetica,sans-serif;font-size:20px;font-weight:700;color:#0f172a;">Plan ${escapeHtml(datos.planRegalo.plan.toUpperCase())} gratis ${esParaSiempre ? "para siempre" : `hasta el ${fechaFin}`}</div>
         <ul style="font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#475569;line-height:1.7;margin:12px 0 0;padding-left:20px;">
-          <li><strong>Sin cargos y sin datos de pago</strong>: no te pedimos tarjeta.</li>
+          <li><strong>Sin cargos y sin datos de pago</strong>: no te pedimos tarjeta (100% de descuento).</li>
           <li>Todos los beneficios PRO: hasta 5 vehículos, equipo de choferes, menor comisión y prioridad en el marketplace.</li>
-          <li>Al terminar, pasás al plan <strong>Gratis</strong> automáticamente — sin cobros sorpresa.</li>
+          ${esParaSiempre
+            ? "<li><strong>Acceso de por vida</strong>: te registraste dentro del período de promoción, así que conservás PRO para siempre.</li>"
+            : "<li>Al terminar, pasás al plan <strong>Gratis</strong> automáticamente — sin cobros sorpresa.</li>"}
         </ul>
       </div>`
     : "";

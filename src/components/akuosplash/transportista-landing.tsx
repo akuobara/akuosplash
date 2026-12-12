@@ -432,6 +432,19 @@ export function TransportistaLanding() {
               <p className="mt-4 text-lg text-blue-800/80">
                 Gestioná camiones, vueltas, entregas, gastos, clientes, liquidación y equipo en una sola app. <strong className="text-blue-900">+ Marketplace de AkuoSplash próximamente</strong> con clientes que piden agua en tu zona.
               </p>
+              {/* Banner promoción */}
+              <div className="mt-5 rounded-xl border border-emerald-200 bg-gradient-to-r from-emerald-50 to-teal-50 p-4 shadow-sm">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-600 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-white">🎁 Promoción de lanzamiento</span>
+                  <span className="text-[11px] font-medium text-emerald-700/80">Vigente · sin fecha de cierre definida</span>
+                </div>
+                <p className="mt-2 text-base font-extrabold leading-snug text-emerald-900 sm:text-lg">
+                  Plan PRO <span className="underline decoration-emerald-400 decoration-2 underline-offset-2">gratis para siempre</span>
+                </p>
+                <p className="mt-1 text-sm text-emerald-800/90">
+                  Registrate antes del <strong>31 de enero de 2027</strong> y accedés a PRO de por vida: <strong>100% de descuento, sin tarjeta</strong>. Todos los beneficios (hasta 5 vehículos, equipo, liquidación y prioridad en el marketplace).
+                </p>
+              </div>
               <div className="mt-6 flex flex-col gap-3 sm:flex-row">
                 <Link href="/akuosplash?view=register-transportista">
                   <Button size="lg" className="w-full bg-blue-600 text-white hover:bg-blue-700 sm:w-auto">
@@ -694,10 +707,20 @@ export function TransportistaLanding() {
                      <ShieldCheck className="h-5 w-5 text-amber-600" />}
                     <CardTitle className="text-xl text-blue-950">{p.nombre}</CardTitle>
                   </div>
-                  <p className="mt-2 text-3xl font-extrabold text-blue-950">
-                    {formatCLP(p.precioMensual)}
-                    <span className="text-base font-normal text-blue-700/70">/mes</span>
-                  </p>
+                  {p.id === "pro" ? (
+                    <div className="mt-2">
+                      <p className="text-sm font-medium text-blue-700/60 line-through">{formatCLP(p.precioMensual)}/mes</p>
+                      <p className="text-3xl font-extrabold text-emerald-600">
+                        GRATIS<span className="ml-1 text-base font-bold text-emerald-700/80">para siempre</span>
+                      </p>
+                      <p className="mt-1 text-[11px] font-medium text-emerald-700/90">🎁 100% descuento · sin tarjeta · si te registrás antes del 31/01/2027</p>
+                    </div>
+                  ) : (
+                    <p className="mt-2 text-3xl font-extrabold text-blue-950">
+                      {formatCLP(p.precioMensual)}
+                      <span className="text-base font-normal text-blue-700/70">/mes</span>
+                    </p>
+                  )}
                 </CardHeader>
                 <CardContent className="space-y-3">
                   <div className="rounded-lg bg-white/70 p-3">
@@ -747,7 +770,7 @@ export function TransportistaLanding() {
                               : "bg-amber-500 text-white hover:bg-amber-600"
                           }`}
                         >
-                          {p.precioMensual === 0 ? "Empezar gratis" : "Elegir " + p.nombre}
+                          {p.precioMensual === 0 ? "Empezar gratis" : p.id === "pro" ? "Registrarme gratis" : "Elegir " + p.nombre}
                         </Button>
                       </Link>
                     ) : (

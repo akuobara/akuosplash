@@ -646,10 +646,13 @@ export async function getPlanActivo(userId: string): Promise<{
   const ahora = new Date();
   const estaActivo = planId !== "gratis" && planActivoHasta ? planActivoHasta > ahora : planId === "gratis";
 
-  // === Plan PRO de regalo (promoción de lanzamiento, hasta PLAN_REGALO_FIN) ===
-  // Todo transportista cuyo plan efectivo sea gratis (original o por vencimiento)
-  // accede a PRO completo hasta el fin del regalo. Alcanza a cuentas existentes que
-  // nunca recibieron el regalo en el alta y a cualquier flujo de registro.
+  // === Liberación: PRO gratis para todo transportista sin suscripción paga ===
+  // Mientras ahora < PLAN_REGALO_FIN (vigente sin fecha definida), todo
+  // transportista cuyo plan efectivo sea gratis (original o por vencimiento)
+  // accede a PRO completo. Alcanza a cuentas existentes que nunca recibieron
+  // el regalo en el alta y a cualquier flujo. Los que se registraron antes de
+  // PLAN_REGALO_REGISTRO_HASTA ya tienen planActivoHasta = PARA_SIEMPRE en la
+  // DB y no llegan a este branch (su plan está activo).
   if (userRol === "transportista" && ahora < PLAN_REGALO_FIN && (planId === "gratis" || !estaActivo)) {
     return {
       planId: "pro" as PlanId,
@@ -723,26 +726,45 @@ export async function puedeUsarTrial(userId: string): Promise<boolean> {
   }
 }
 
-// ==================== Regalo de lanzamiento: PRO gratis hasta fin de mes ====================
-// Cada transportista que se registra arranca en plan PRO SIN ingresar datos de pago.
-// Vigencia: hasta el último día del mes en que se registró (23:59:59).
-// Al vencer, getPlanActivo() lo devuelve como "gratis" automáticamente y el cron
-// expirar-planes lo rebaja en la DB + notifica. Sin cobros ni renovación automática.
+// ==================== Regalo de lanzamiento: PRO gratis PARA SIEMPRE ====================
+// Cada transportista que se registra arranca en plan PRO SIN ingresar datos de
+// pago (descuento 100%, sin tarjeta). Promoción vigente:
+//   - Quien se registra ANTES de PLAN_REGALO_REGISTRO_HASTA (31/01/2027) obtiene
+//     PRO PARA SIEMPRE (de por vida, sin vencimiento).
+//   - La liberación general (getPlanActivo) da PRO a todo transportista sin
+//     suscripción paga efectiva mientras ahora < PLAN_REGALO_FIN.
 export const PLAN_REGALO: PlanId = "pro";
 
-// Fin de la promoción "PRO de regalo" de lanzamiento (diciembre 2026).
-// Hasta esta fecha, todo transportista sin suscripción paga efectiva accede a PRO
-// completo (getPlanActivo lo aplica dinámicamente, alcance: cuentas existentes + nuevas).
-// 2027-01-01T00:00:00-03:00 == 31/12/2026 23:59:59 hora de Chile.
-export const PLAN_REGALO_FIN: Date = new Date("2027-01-01T00:00:00-03:00");
+// Sentinel "para siempre": planActivoHasta de los transportistas que recibieron
+// el regalo de por vida. Año lejano para que nunca venza (9999). No cambiar
+// salvo que se decida revocar el regalo de por vida (no aplica ahora).
+export const PLAN_REGALO_PARA_SIEMPRE_HASTA: Date = new Date("9999-12-31T23:59:59Z");
+
+// Fin del período de registro con regalo de por vida.
+// 2027-02-01T00:00:00-03:00 == 31/01/2027 23:59:59 hora de Chile.
+// Quien se registra antes de esta fecha obtiene PRO para siempre.
+export const PLAN_REGALO_REGISTRO_HASTA: Date = new Date("2027-02-01T00:00:00-03:00");
+
+// Fin de la LIBERACIÓN general (acceso PRO gratis para todo transportista sin
+// suscripción paga, vía getPlanActivo). Vigente sin fecha definida todavía:
+// se deja en el sentinel "para siempre" hasta que se defina la fecha real de
+// cierre de la promoción. Cambiar este valor cuando se defina.
+export const PLAN_REGALO_FIN: Date = PLAN_REGALO_PARA_SIEMPRE_HASTA;
 
 export function finDeMesActual(desde: Date = new Date()): Date {
   // día 0 del mes siguiente = último día del mes actual
   return new Date(desde.getFullYear(), desde.getMonth() + 1, 0, 23, 59, 59, 999);
 }
 
+// ¿Es una fecha "para siempre" (sentinel 9999)?
+export function esPlanParaSiempre(hasta: Date | null | undefined): boolean {
+  return !!hasta && hasta.getFullYear() >= 9000;
+}
+
 // Datos de plan a asignar al registrar un transportista nuevo.
 // Lee el límite de vehículos real del plan PRO desde AkuoConfig (default 5).
+// Si se registra antes de PLAN_REGALO_REGISTRO_HASTA → PRO para siempre.
+// Si no → PRO hasta fin de mes (comportamiento de respaldo).
 export async function datosPlanRegaloAlta(): Promise<{
   plan: string;
   planActivoDesde: Date;
@@ -757,10 +779,11 @@ export async function datosPlanRegaloAlta(): Promise<{
     const pro = configs[PLAN_REGALO];
     if (pro && Number(pro.maxVehiculos) > 0) vehiculosPermitidos = Number(pro.maxVehiculos);
   } catch {}
+  const paraSiempre = desde < PLAN_REGALO_REGISTRO_HASTA;
   return {
     plan: PLAN_REGALO,
     planActivoDesde: desde,
-    planActivoHasta: finDeMesActual(desde),
+    planActivoHasta: paraSiempre ? PLAN_REGALO_PARA_SIEMPRE_HASTA : finDeMesActual(desde),
     vehiculosPermitidos,
   };
 }
