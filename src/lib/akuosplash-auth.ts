@@ -14,16 +14,16 @@ function getDirectClient() {
 const COOKIE = "akuosplash_session";
 const SECRET = process.env.AKUOSPLASH_JWT_SECRET || "akuosplash-secret-dev-cambiar-en-produccion-1234567890";
 
-export interface AkuoSession { userId: string; rol: string; nombre: string; exp: number; }
+export interface AkuoSession { userId: string; rol: string; nombre: string; exp: number; esDemo?: boolean; }
 
 async function getKey() { return new TextEncoder().encode(SECRET); }
 
-export async function akuoSignToken(p: { userId: string; rol: string; nombre: string }) {
+export async function akuoSignToken(p: { userId: string; rol: string; nombre: string; esDemo?: boolean }) {
   return await new SignJWT({ ...p }).setProtectedHeader({ alg: "HS256" }).setIssuedAt().setExpirationTime("30d").sign(await getKey());
 }
 
 export async function akuoVerifyToken(token: string): Promise<AkuoSession | null> {
-  try { const { payload } = await jwtVerify(token, await getKey()); return { userId: payload.userId as string, rol: payload.rol as string, nombre: payload.nombre as string, exp: payload.exp as number }; } catch { return null; }
+  try { const { payload } = await jwtVerify(token, await getKey()); return { userId: payload.userId as string, rol: payload.rol as string, nombre: payload.nombre as string, exp: payload.exp as number, esDemo: payload.esDemo as boolean | undefined }; } catch { return null; }
 }
 
 // --- Token de invitación para choferes (válido 7 días) ---

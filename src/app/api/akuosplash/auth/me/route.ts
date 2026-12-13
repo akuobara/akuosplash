@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { akuoGetCurrentUser } from "@/lib/akuosplash-auth";
+import { akuoGetCurrentUser, akuoGetSession } from "@/lib/akuosplash-auth";
 import { akuoGetScope } from "@/lib/akuo-scope";
 import { akuosplashDb } from "@/lib/akuosplash-db";
 import { getPlanActivo, getPlanConfigs, PLAN_ORDER, normalizePlanId } from "@/lib/akuosplash-plans";
@@ -106,11 +106,15 @@ export async function GET(req: Request) {
     planInfo = await getPlanActivo(user.id);
   }
 
+  // Flag demo (sesión de solo lectura para inversores) — viene del JWT, no de la DB.
+  const demoSession = await akuoGetSession();
+
   return NextResponse.json({
     user: {
       id: user.id, userId: user.id, email: user.email, telefono: user.telefono,
       nombre: user.nombre, rol: user.rol, role: user.rol,
       aprobado: user.aprobado, plan: planInfo.planId, planActivoHasta: planInfo.planActivoHasta, avatarUrl: user.avatarUrl, activo: user.activo,
+      esDemo: !!demoSession?.esDemo,
       // Verificación de correo (banner "Verificá tu correo" en la app)
       emailVerificado: !!(user as any).emailVerificado,
       // Flag para saber si el perfil está incompleto
