@@ -231,5 +231,5 @@ console.log("\n=== SEED DEMO OK ===");
 console.log("Transportista (dueño): demo@akuosplash.cl  → /akuosplash/transportista");
 console.log("Chofer:                demo.chofer@akuosplash.cl → /akuosplash/chofer");
 console.log("Cliente:               demo.cliente@akuosplash.cl → /akuosplash/cliente/pedir");
-console.log("Password demo: DemoAkuo2026!  (ingresar en /akuosplash/demo)");
+console.log("Password demo: ver env var AKUOSPLASH_DEMO_PASSWORD en Render (no está en el código).");
 process.exit(0);
