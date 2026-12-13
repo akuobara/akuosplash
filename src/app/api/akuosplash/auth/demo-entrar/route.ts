@@ -4,7 +4,8 @@ import { createClient } from "@libsql/client";
 
 // Credenciales demo para inversores (read-only, datos ficticios).
 // Una sola contraseña da acceso al selector de rol; luego se cambia de rol sin re-ingresarla.
-const DEMO_PASSWORD = process.env.AKUOSPLASH_DEMO_PASSWORD || "DemoAkuo2026!";
+// La contraseña vive SOLO en la env var AKUOSPLASH_DEMO_PASSWORD (no está en el código).
+const DEMO_PASSWORD = process.env.AKUOSPLASH_DEMO_PASSWORD || "";
 
 const DEMO_USERS: Record<string, { email: string; redirect: string }> = {
   transportista: { email: "demo@akuosplash.cl", redirect: "/akuosplash/transportista" },
@@ -35,6 +36,9 @@ export async function POST(req: NextRequest) {
     const yaDemo = !!session?.esDemo;
 
     if (!yaDemo) {
+      if (!DEMO_PASSWORD) {
+        return NextResponse.json({ ok: false, error: "Acceso demo no configurado en el servidor." }, { status: 503 });
+      }
       const password = String(body.password || "");
       if (password !== DEMO_PASSWORD) {
         return NextResponse.json({ ok: false, error: "Contraseña demo incorrecta." }, { status: 401 });
