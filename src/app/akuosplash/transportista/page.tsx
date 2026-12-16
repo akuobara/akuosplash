@@ -323,7 +323,7 @@ function TransportistaPage() {
             </TabsContent>
           )}
           {allowedTabs.includes("pedidos") && (
-            <TabsContent value="pedidos" className="mt-4"><ErrorBoundary><PedidosTab clientes={clientes} refreshKey={refreshKey} onRefresh={refresh} config={config} camiones={camiones} vueltaActual={vueltaActual} /></ErrorBoundary></TabsContent>
+            <TabsContent value="pedidos" className="mt-4"><ErrorBoundary><PedidosTab clientes={clientes} refreshKey={refreshKey} onRefresh={refresh} config={config} camiones={camiones} vueltaActual={vueltaActual} canCreate={true} isDueno={true} currentUserId={user.id} choferes={[]} /></ErrorBoundary></TabsContent>
           )}
           {allowedTabs.includes("entregas") && (
             <TabsContent value="entregas" className="mt-4"><ErrorBoundary><EntregasTab clientes={clientes} refreshKey={refreshKey} onRefresh={refresh} config={config} camiones={camiones} vueltaActual={vueltaActual} /></ErrorBoundary></TabsContent>
