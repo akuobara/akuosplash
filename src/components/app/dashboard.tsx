@@ -138,6 +138,7 @@ interface DashboardProps {
   onGoToLiquidacion: () => void;
   pedidosPendientes?: { id: string; clienteNombre: string; clienteId: string | null; litrosSolicitados: number; metodoPagoPreferido: string }[];
   isDueno?: boolean;
+  onNuevoPedido?: () => void;
 }
 
 const PERIODS: { value: Period; label: string }[] = [
@@ -163,6 +164,7 @@ export function Dashboard({
   onGoToLiquidacion,
   pedidosPendientes = [],
   isDueno = false,
+  onNuevoPedido,
 }: DashboardProps) {
   const [period, setPeriod] = useState<Period>("hoy");
   const [resumen, setResumen] = useState<Resumen | null>(null);
@@ -305,6 +307,9 @@ export function Dashboard({
           </Button>
           <Button onClick={() => setPagoFormOpen(true)} variant="outline" size="sm" className="bg-emerald-50 border-emerald-300 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-900/20 dark:border-emerald-800 dark:text-emerald-300">
             <Banknote className="mr-1 h-4 w-4" /> Recibir pago
+          </Button>
+          <Button onClick={onNuevoPedido} size="sm">
+            <Plus className="mr-1 h-4 w-4" /> Nuevo pedido
           </Button>
           {/* Solo el chofer puede registrar entregas, no el admin */}
           {!isDueno && (

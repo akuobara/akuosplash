@@ -156,6 +156,8 @@ interface PedidosTabProps {
   onPreselectConsumed?: () => void;
   vueltaActual?: { litros: number; capacidadCamion?: number; numero: number } | null;
   camiones?: { id: string; nombre: string; activo: boolean }[];
+  nuevoPedidoTrigger?: number;
+  onNuevoPedidoConsumed?: () => void;
 }
 
 const ESTADO_COLORS: Record<string, string> = {
@@ -166,7 +168,7 @@ const ESTADO_COLORS: Record<string, string> = {
   cancelado: "bg-muted text-muted-foreground",
 };
 
-export function PedidosTab({ refreshKey, onRefresh, canCreate, isDueno, currentUserId, clientes, choferes, clientePreselect, onPreselectConsumed, vueltaActual, camiones }: PedidosTabProps) {
+export function PedidosTab({ refreshKey, onRefresh, canCreate, isDueno, currentUserId, clientes, choferes, clientePreselect, onPreselectConsumed, vueltaActual, camiones, nuevoPedidoTrigger, onNuevoPedidoConsumed }: PedidosTabProps) {
   const [pedidos, setPedidos] = useState<Pedido[]>([]);
   const [loading, setLoading] = useState(true);
   const [filtroEstado, setFiltroEstado] = useState<string>("activos");
@@ -266,6 +268,14 @@ export function PedidosTab({ refreshKey, onRefresh, canCreate, isDueno, currentU
       onPreselectConsumed?.();
     }
   }, [clientePreselect, clientes]);
+
+  // Trigger para abrir el formulario de nuevo pedido desde el dashboard (panel principal).
+  useEffect(() => {
+    if (nuevoPedidoTrigger) {
+      abrirNuevo();
+      onNuevoPedidoConsumed?.();
+    }
+  }, [nuevoPedidoTrigger]);
 
   const filtrados = pedidos.filter((p) => {
     if (filtroEstado === "todos") return true;

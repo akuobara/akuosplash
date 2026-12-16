@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import {
   Droplets,
+  Plus,
   LayoutDashboard,
   ClipboardList,
   Truck,
@@ -125,6 +126,7 @@ export default function Home() {
   const [authLoading, setAuthLoading] = useState(true);
 
   const [tab, setTab] = useState<TabKey>("dashboard");
+  const [nuevoPedidoTrigger, setNuevoPedidoTrigger] = useState(0);
   const [refreshKey, setRefreshKey] = useState(0);
   const [clientes, setClientes] = useState<Cliente[]>([]);
   const [config, setConfig] = useState<Config | null>(null);
@@ -305,8 +307,17 @@ export default function Home() {
             </div>
           </div>
 
-          {/* User menu */}
-          <DropdownMenu>
+          <div className="flex items-center gap-2">
+            <Button
+              onClick={() => { setTab("pedidos"); setNuevoPedidoTrigger((n) => n + 1); }}
+              size="sm"
+              className="bg-violet-600 hover:bg-violet-700 text-white"
+            >
+              <Plus className="h-4 w-4 sm:mr-1" />
+              <span className="hidden sm:inline">Nuevo pedido</span>
+            </Button>
+            {/* User menu */}
+            <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" size="sm" className="gap-2">
                 <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/10 text-primary">
@@ -371,6 +382,7 @@ export default function Home() {
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
+          </div>
         </div>
       </header>
 
@@ -486,6 +498,7 @@ export default function Home() {
               onGoToEntregas={() => setTab("entregas")}
               onGoToGastos={() => setTab("gastos")}
               onGoToLiquidacion={() => setTab("liquidacion")}
+              onNuevoPedido={() => { setTab("pedidos"); setNuevoPedidoTrigger((n) => n + 1); }}
               isDueno={isDueno}
               pedidosPendientes={(() => {
                 // Filtrar solo pendientes/programados
@@ -536,6 +549,8 @@ export default function Home() {
               onPreselectConsumed={() => setPedidoClientePreselect(null)}
               vueltaActual={vueltaActual}
               camiones={camiones}
+              nuevoPedidoTrigger={nuevoPedidoTrigger}
+              onNuevoPedidoConsumed={() => setNuevoPedidoTrigger(0)}
             />
           </TabsContent>
 
