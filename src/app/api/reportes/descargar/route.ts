@@ -22,7 +22,7 @@ export async function GET(req: NextRequest) {
     const { searchParams } = new URL(req.url);
     const formato = searchParams.get("formato") || "pdf";
     const period = searchParams.get("period") || "hoy";
-    const { start, end } = getRange(period);
+    const { start, end } = await getRange(period, duenoId);
 
   const rangeFilter = { AND: [start ? { fecha: { gte: start } } : {}, end ? { fecha: { lt: end } } : {}] };
   const entregaWhere = { ...rangeFilter, duenoId, ...(session.role === "chofer" ? { choferId: session.userId } : {}) };

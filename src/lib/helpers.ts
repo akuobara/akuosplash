@@ -1,5 +1,7 @@
 // Tipos y helpers compartidos
 
+import { rangoSemana, DEFAULT_SEMANA_CONFIG } from "@/lib/semana";
+
 export const TIPOS_GASTO = [
   { value: "agua_planta", label: "Carga de agua en planta" },
   { value: "combustible_camion", label: "Combustible camión" },
@@ -317,7 +319,10 @@ export function porcentajeCompletado(
 // Devuelve un rango de fechas para el período solicitado
 // IMPORTANTE: usa zona horaria de Chile (America/Santiago) para que "hoy"
 // coincida con el día local del usuario, no con el día UTC del servidor.
-export function getRange(period: string): { start?: Date; end?: Date } {
+// Para "semana"/"semana_anterior": si se pasa duenoId, usa el esquema configurado
+// (diaCierreSemana + ventana de transición) vía import dinámico de semana-server.
+// Sin duenoId cae al esquema viejo Dom-Sáb (backward compat).
+export async function getRange(period: string, duenoId?: string): Promise<{ start?: Date; end?: Date }> {
   // Obtener "hoy" en zona horaria Chile (UTC-4)
   const nowCL = new Date(new Date().toLocaleString("en-US", { timeZone: "America/Santiago" }));
   const year = nowCL.getFullYear();
@@ -339,9 +344,22 @@ export function getRange(period: string): { start?: Date; end?: Date } {
   if (period === "ayer") {
     return { start: chileDayStart(year, month, date - 1), end: chileDayStart(year, month, date) };
   }
-  if (period === "semana") {
+  if (period === "semana" || period === "semana_anterior") {
+    const offset = period === "semana_anterior" ? -1 : 0;
+    // Config-aware: si hay duenoId, usar el esquema configurado (con transición).
+    // Import dinámico para no meter Prisma en el bundle cliente.
+    if (duenoId) {
+      const { rangoSemanaActual } = await import("@/lib/semana-server");
+      const r = await rangoSemanaActual(duenoId, offset);
+      return { start: r.start, end: r.end };
+    }
+    // Fallback sin config: viejo Dom-Sáb (backward compat).
     const dayOfWeek = nowCL.getDay();
-    return { start: chileDayStart(year, month, date - dayOfWeek), end: chileDayEnd(year, month, date - dayOfWeek + 6) };
+    const startThisWeek = date - dayOfWeek;
+    if (offset === -1) {
+      return { start: chileDayStart(year, month, startThisWeek - 7), end: chileDayEnd(year, month, startThisWeek - 1) };
+    }
+    return { start: chileDayStart(year, month, startThisWeek), end: chileDayEnd(year, month, startThisWeek + 6) };
   }
   if (period === "semana7") {
     return { start: chileDayStart(year, month, date - 6), end: chileDayEnd(year, month, date) };
@@ -359,11 +377,17 @@ export function getRange(period: string): { start?: Date; end?: Date } {
     return { start: chileDayStart(year, month - 2, 1), end: chileDayEnd(year, month, date) };
   }
   if (period.startsWith("custom:")) {
-    // Formato: custom:YYYY-MM-DD:YYYY-MM-DD
+    // Formato: custom:YYYY-MM-DD:YYYY-MM-DD (rango) o custom:YYYY-MM-DD (un solo día)
     const parts = period.split(":");
     if (parts.length === 3) {
+      // Rango: desde fecha inicio hasta fecha fin
       const start = new Date(parts[1] + "T00:00:00-04:00"); // hora Chile
       const end = new Date(parts[2] + "T23:59:59-04:00");
+      return { start, end };
+    } else if (parts.length === 2) {
+      // Un solo día: esa fecha completa (00:00 a 23:59)
+      const start = new Date(parts[1] + "T00:00:00-04:00");
+      const end = new Date(parts[1] + "T23:59:59-04:00");
       return { start, end };
     }
   }

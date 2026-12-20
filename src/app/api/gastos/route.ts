@@ -21,7 +21,7 @@ export async function GET(req: NextRequest) {
   const period = searchParams.get("period") || "todo";
   const tipo = searchParams.get("tipo");
   const pagadoPor = searchParams.get("pagadoPor");
-  const { start, end } = getRange(period);
+  const { start, end } = await getRange(period, duenoId);
 
   const where: Record<string, unknown> = {
     duenoId,

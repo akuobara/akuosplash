@@ -89,6 +89,14 @@ export async function PUT(req: NextRequest) {
     return NextResponse.json({ error: "El precio por camión completo no puede ser negativo" }, { status: 400 });
   }
 
+  // Parsea "YYYY-MM-DD" → Date a medianoche Chile (04:00 UTC). null/vacío → null.
+  const parseFechaChile = (s: string | null | undefined): Date | null => {
+    if (!s) return null;
+    const parts = String(s).split("-").map(Number);
+    if (parts.length !== 3 || !parts[0] || !parts[1] || !parts[2]) return null;
+    return new Date(Date.UTC(parts[0], parts[1] - 1, parts[2], 4, 0, 0));
+  };
+
   const config = await db.configuracion.upsert({
     where: { duenoId: session.userId },
     update: {
@@ -112,6 +120,8 @@ export async function PUT(req: NextRequest) {
       ...(body.periodoLiquidacion !== undefined && { periodoLiquidacion: body.periodoLiquidacion }),
       ...(body.diaCierreMes !== undefined && { diaCierreMes: Number(body.diaCierreMes) || 0 }),
       ...(body.diaCierreSemana !== undefined && { diaCierreSemana: Number(body.diaCierreSemana) || 6 }),
+      ...(body.transicionSemanaInicio !== undefined && { transicionSemanaInicio: parseFechaChile(body.transicionSemanaInicio) }),
+      ...(body.transicionSemanaFin !== undefined && { transicionSemanaFin: parseFechaChile(body.transicionSemanaFin) }),
       // Datos de empresa
       ...(body.empresaRazonSocial !== undefined && { empresaRazonSocial: body.empresaRazonSocial?.trim() || null }),
       ...(body.empresaRut !== undefined && { empresaRut: body.empresaRut?.trim() || null }),
@@ -152,6 +162,8 @@ export async function PUT(req: NextRequest) {
       periodoLiquidacion: body.periodoLiquidacion || "mensual",
       diaCierreMes: Number(body.diaCierreMes) || 0,
       diaCierreSemana: Number(body.diaCierreSemana) || 6,
+      transicionSemanaInicio: parseFechaChile(body.transicionSemanaInicio),
+      transicionSemanaFin: parseFechaChile(body.transicionSemanaFin),
     },
   });
 

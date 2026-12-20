@@ -20,7 +20,7 @@ export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
   const period = searchParams.get("period") || "todo";
   const clienteId = searchParams.get("clienteId");
-  const { start, end } = getRange(period);
+  const { start, end } = await getRange(period, duenoId);
 
   // Si se pasa clienteId, obtener el nombre del cliente para también buscar
   // entregas manuales (clienteId=null) que coincidan por nombre

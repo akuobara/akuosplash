@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getSession, getDuenoId } from "@/lib/auth";
 import { formatCurrency, formatNumber, formatDate, labelModoLiquidacion, esVueltaCompletada } from "@/lib/helpers";
+import { rangoSemanaActual } from "@/lib/semana-server";
 
 // GET /api/liquidacion/periodo?offset=0
 // offset=0 = periodo actual, offset=-1 = periodo anterior, etc.
@@ -42,55 +43,31 @@ export async function GET(req: NextRequest) {
   // Vercel está en UTC, así que después de las 20:00 Chile (00:00 UTC del día siguiente)
   // el servidor ya cambió de día. Esto causaba que la "semana actual" saltara
   // al domingo siguiente y se perdieran todos los datos del sábado.
-  function getPeriodoRange(offsetNum: number): { start: Date; end: Date; label: string } {
-    // Obtener "hoy" en zona horaria Chile (UTC-4)
-    const nowCL = new Date(new Date().toLocaleString("en-US", { timeZone: "America/Santiago" }));
+  async function getPeriodoRange(offsetNum: number, duenoId: string): Promise<{ start: Date; end: Date; label: string }> {
     if (periodo === "semanal") {
-      // Semana de domingo a sábado. offset=0 = semana actual (la que contiene hoy)
-      // offset=-1 = semana anterior, etc.
-      const today = new Date(nowCL.getFullYear(), nowCL.getMonth(), nowCL.getDate());
-      const todayDow = today.getDay(); // 0=domingo, 1=lunes, ..., 6=sabado
-      // Inicio de la semana actual = hoy - todayDow (domingo)
-      const startCurrent = new Date(today);
-      startCurrent.setDate(today.getDate() - todayDow + 7 * offsetNum);
-      // Convertir a UTC pero manteniendo el día Chile (00:00 Chile = 04:00 UTC)
-      const start = new Date(Date.UTC(
-        startCurrent.getFullYear(),
-        startCurrent.getMonth(),
-        startCurrent.getDate(),
-        4, 0, 0
-      ));
-      const endCierreCL = new Date(startCurrent);
-      endCierreCL.setDate(startCurrent.getDate() + 6); // sábado
-      const end = new Date(Date.UTC(
-        endCierreCL.getFullYear(),
-        endCierreCL.getMonth(),
-        endCierreCL.getDate() + 1, // exclusive (domingo siguiente)
-        4, 0, 0
-      ));
-      const label = `Semana ${startCurrent.getDate()}/${startCurrent.getMonth() + 1} - ${endCierreCL.getDate()}/${endCierreCL.getMonth() + 1}/${endCierreCL.getFullYear()}`;
-      return { start, end, label };
-    } else {
-      // Mensual: día 1 al último día del mes
-      // offset=0 = mes actual, offset=-1 = mes anterior
-      const baseMonth = nowCL.getMonth() + offsetNum;
-      const baseYear = nowCL.getFullYear();
-      // Ajustar año si el mes se va de rango
-      const adjustedDate = new Date(baseYear, baseMonth, 1);
-      const start = new Date(Date.UTC(adjustedDate.getFullYear(), adjustedDate.getMonth(), 1, 4, 0, 0));
-      const end = new Date(Date.UTC(adjustedDate.getFullYear(), adjustedDate.getMonth() + 1, 1, 4, 0, 0));
-      const monthNames = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
-      const label = `${monthNames[adjustedDate.getMonth()]} ${adjustedDate.getFullYear()}`;
-      return { start, end, label };
+      // Esquema configurable (diaCierreSemana + ventana de transición) vía semana-server.
+      return await rangoSemanaActual(duenoId, offsetNum);
     }
+    // Mensual: día 1 al último día del mes (zona horaria Chile)
+    // offset=0 = mes actual, offset=-1 = mes anterior
+    const nowCL = new Date(new Date().toLocaleString("en-US", { timeZone: "America/Santiago" }));
+    const baseMonth = nowCL.getMonth() + offsetNum;
+    const baseYear = nowCL.getFullYear();
+    // Ajustar año si el mes se va de rango
+    const adjustedDate = new Date(baseYear, baseMonth, 1);
+    const start = new Date(Date.UTC(adjustedDate.getFullYear(), adjustedDate.getMonth(), 1, 4, 0, 0));
+    const end = new Date(Date.UTC(adjustedDate.getFullYear(), adjustedDate.getMonth() + 1, 1, 4, 0, 0));
+    const monthNames = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+    const label = `${monthNames[adjustedDate.getMonth()]} ${adjustedDate.getFullYear()}`;
+    return { start, end, label };
   }
 
-  const { start, end, label } = getPeriodoRange(offset);
+  const { start, end, label } = await getPeriodoRange(offset, duenoId);
 
   // Generar historial de periodos (últimos 12)
   const historial: { offset: number; label: string; start: Date; end: Date }[] = [];
   for (let i = -11; i <= 0; i++) {
-    const p = getPeriodoRange(i);
+    const p = await getPeriodoRange(i, duenoId);
     historial.push({ offset: i, label: p.label, start: p.start, end: p.end });
   }
 

@@ -47,6 +47,9 @@ interface Config {
   periodoLiquidacion?: string;
   diaCierreMes?: number;
   diaCierreSemana?: number;
+  // Transición de esquema semanal (una sola vez): ventana de 8 días.
+  transicionSemanaInicio?: string | null; // ISO date (YYYY-MM-DD)
+  transicionSemanaFin?: string | null;
   // Empresa
   empresaRazonSocial?: string | null;
   empresaRut?: string | null;
@@ -129,6 +132,9 @@ export function ConfiguracionTab({
   const [periodoLiquidacion, setPeriodoLiquidacion] = useState("mensual");
   const [diaCierreMes, setDiaCierreMes] = useState("0");
   const [diaCierreSemana, setDiaCierreSemana] = useState("6");
+  // Transición de esquema semanal (una sola vez): fechas YYYY-MM-DD (vacío = sin transición).
+  const [transicionSemanaInicio, setTransicionSemanaInicio] = useState("");
+  const [transicionSemanaFin, setTransicionSemanaFin] = useState("");
 
   const [saving, setSaving] = useState(false);
 
@@ -155,6 +161,10 @@ export function ConfiguracionTab({
       setPeriodoLiquidacion(config.periodoLiquidacion || "mensual");
       setDiaCierreMes(String(config.diaCierreMes ?? 0));
       setDiaCierreSemana(String(config.diaCierreSemana ?? 6));
+      // Transición: ISO → YYYY-MM-DD (vacío si no hay)
+      const toDateInput = (iso?: string | null) => (iso ? new Date(iso).toISOString().slice(0, 10) : "");
+      setTransicionSemanaInicio(toDateInput(config.transicionSemanaInicio));
+      setTransicionSemanaFin(toDateInput(config.transicionSemanaFin));
       // Empresa
       setEmpresaRazonSocial(config.empresaRazonSocial ?? "");
       setEmpresaRut(config.empresaRut ?? "");
@@ -220,6 +230,8 @@ export function ConfiguracionTab({
         periodoLiquidacion,
         diaCierreMes: Number(diaCierreMes) || 0,
         diaCierreSemana: Number(diaCierreSemana) || 6,
+        transicionSemanaInicio: transicionSemanaInicio || null,
+        transicionSemanaFin: transicionSemanaFin || null,
         empresaRazonSocial,
         empresaRut,
         empresaDireccion,
@@ -619,8 +631,26 @@ export function ConfiguracionTab({
                 </SelectContent>
               </Select>
               <p className="text-xs text-muted-foreground">
-                La semana cierra ese día en la noche. Por defecto sábado.
+                La semana cierra ese día en la noche. Sábado = Dom-Sáb (viejo); Domingo = Lun-Dom (nuevo).
               </p>
+              <div className="space-y-1 pt-2 border-t mt-2">
+                <Label className="text-xs">Transición de esquema (una sola vez)</Label>
+                <p className="text-xs text-muted-foreground">
+                  Ventana de 8 días para cambiar de Dom-Sáb a Lun-Dom sin perder ningún día.
+                  Vacío = esquema normal. Ej: inicio 2026-12-13, fin 2026-12-20 → esa semana
+                  abarca Dom 13 a Dom 20, y desde Lun 21 arranca Lun-Dom.
+                </p>
+                <div className="grid grid-cols-2 gap-2">
+                  <div className="space-y-1">
+                    <Label htmlFor="cfgTransicionInicio" className="text-xs">Inicio</Label>
+                    <Input id="cfgTransicionInicio" type="date" value={transicionSemanaInicio} onChange={(e) => setTransicionSemanaInicio(e.target.value)} />
+                  </div>
+                  <div className="space-y-1">
+                    <Label htmlFor="cfgTransicionFin" className="text-xs">Fin (día de cierre)</Label>
+                    <Input id="cfgTransicionFin" type="date" value={transicionSemanaFin} onChange={(e) => setTransicionSemanaFin(e.target.value)} />
+                  </div>
+                </div>
+              </div>
             </div>
           )}
         </CardContent>

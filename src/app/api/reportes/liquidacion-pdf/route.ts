@@ -12,6 +12,7 @@ import autoTable from "jspdf-autotable";
 import { db } from "@/lib/db";
 import { getSession, getDuenoId } from "@/lib/auth";
 import { formatCurrency, formatNumber, formatDateTime, labelTipoGasto, esVueltaCompletada } from "@/lib/helpers";
+import { rangoSemanaActual } from "@/lib/semana-server";
 
 export async function GET(req: NextRequest) {
   try {
@@ -46,32 +47,22 @@ export async function GET(req: NextRequest) {
     const periodo = cfg.periodoLiquidacion || "mensual";
 
     // Calcular rango del período (zona horaria Chile)
-    function getPeriodoRange(offsetNum: number): { start: Date; end: Date; label: string } {
-      const nowCL = new Date(new Date().toLocaleString("en-US", { timeZone: "America/Santiago" }));
+    async function getPeriodoRange(offsetNum: number, duenoId: string): Promise<{ start: Date; end: Date; label: string }> {
       if (periodo === "semanal") {
-        const today = new Date(nowCL.getFullYear(), nowCL.getMonth(), nowCL.getDate());
-        const todayDow = today.getDay();
-        const startCurrent = new Date(today);
-        startCurrent.setDate(today.getDate() - todayDow + 7 * offsetNum);
-        const start = new Date(Date.UTC(startCurrent.getFullYear(), startCurrent.getMonth(), startCurrent.getDate(), 4, 0, 0));
-        const endCierreCL = new Date(startCurrent);
-        endCierreCL.setDate(startCurrent.getDate() + 6);
-        const end = new Date(Date.UTC(endCierreCL.getFullYear(), endCierreCL.getMonth(), endCierreCL.getDate() + 1, 4, 0, 0));
-        const label = `Semana ${startCurrent.getDate()}/${startCurrent.getMonth() + 1} - ${endCierreCL.getDate()}/${endCierreCL.getMonth() + 1}/${endCierreCL.getFullYear()}`;
-        return { start, end, label };
-      } else {
-        const baseMonth = nowCL.getMonth() + offsetNum;
-        const baseYear = nowCL.getFullYear();
-        const adjustedDate = new Date(baseYear, baseMonth, 1);
-        const start = new Date(Date.UTC(adjustedDate.getFullYear(), adjustedDate.getMonth(), 1, 4, 0, 0));
-        const end = new Date(Date.UTC(adjustedDate.getFullYear(), adjustedDate.getMonth() + 1, 1, 4, 0, 0));
-        const monthNames = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
-        const label = `${monthNames[adjustedDate.getMonth()]} ${adjustedDate.getFullYear()}`;
-        return { start, end, label };
+        // Esquema configurable (diaCierreSemana + transición) vía semana-server.
+        return await rangoSemanaActual(duenoId, offsetNum);
       }
+      // Mensual
+      const nowCL = new Date(new Date().toLocaleString("en-US", { timeZone: "America/Santiago" }));
+      const adjustedDate = new Date(nowCL.getFullYear(), nowCL.getMonth() + offsetNum, 1);
+      const start = new Date(Date.UTC(adjustedDate.getFullYear(), adjustedDate.getMonth(), 1, 4, 0, 0));
+      const end = new Date(Date.UTC(adjustedDate.getFullYear(), adjustedDate.getMonth() + 1, 1, 4, 0, 0));
+      const monthNames = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+      const label = `${monthNames[adjustedDate.getMonth()]} ${adjustedDate.getFullYear()}`;
+      return { start, end, label };
     }
 
-    const { start, end, label } = getPeriodoRange(offset);
+    const { start, end, label } = await getPeriodoRange(offset, duenoId);
 
     // Cargar datos
     const esChofer = session.role === "chofer";
