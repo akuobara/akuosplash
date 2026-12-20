@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getSession, getDuenoId } from "@/lib/auth";
+import { rawSetTransicion, rawGetTransicion } from "@/lib/semana-server";
 
 // GET /api/configuracion
 export async function GET() {
@@ -25,7 +26,16 @@ export async function GET() {
       },
     });
   }
-  return NextResponse.json({ configuracion: config });
+  // Transición: leerla vía SQL crudo para que esté en la respuesta aunque el
+  // cliente Prisma esté desactualizado (no conozca las columnas nuevas).
+  const tr = await rawGetTransicion(duenoId);
+  return NextResponse.json({
+    configuracion: {
+      ...config,
+      transicionSemanaInicio: tr.transicionSemanaInicio,
+      transicionSemanaFin: tr.transicionSemanaFin,
+    },
+  });
 }
 
 // PUT /api/configuracion — solo dueño
@@ -120,8 +130,6 @@ export async function PUT(req: NextRequest) {
       ...(body.periodoLiquidacion !== undefined && { periodoLiquidacion: body.periodoLiquidacion }),
       ...(body.diaCierreMes !== undefined && { diaCierreMes: Number(body.diaCierreMes) || 0 }),
       ...(body.diaCierreSemana !== undefined && { diaCierreSemana: Number(body.diaCierreSemana) || 6 }),
-      ...(body.transicionSemanaInicio !== undefined && { transicionSemanaInicio: parseFechaChile(body.transicionSemanaInicio) }),
-      ...(body.transicionSemanaFin !== undefined && { transicionSemanaFin: parseFechaChile(body.transicionSemanaFin) }),
       // Datos de empresa
       ...(body.empresaRazonSocial !== undefined && { empresaRazonSocial: body.empresaRazonSocial?.trim() || null }),
       ...(body.empresaRut !== undefined && { empresaRut: body.empresaRut?.trim() || null }),
@@ -162,10 +170,19 @@ export async function PUT(req: NextRequest) {
       periodoLiquidacion: body.periodoLiquidacion || "mensual",
       diaCierreMes: Number(body.diaCierreMes) || 0,
       diaCierreSemana: Number(body.diaCierreSemana) || 6,
-      transicionSemanaInicio: parseFechaChile(body.transicionSemanaInicio),
-      transicionSemanaFin: parseFechaChile(body.transicionSemanaFin),
     },
   });
+
+  // Transición de semana: escritura vía SQL crudo (inmune a un cliente Prisma
+  // desactualizado y a columnas recién creadas por la auto-migración).
+  if (body.transicionSemanaInicio !== undefined || body.transicionSemanaFin !== undefined) {
+    const inicio = parseFechaChile(body.transicionSemanaInicio);
+    const fin = parseFechaChile(body.transicionSemanaFin);
+    await rawSetTransicion(session.userId, inicio ? inicio.toISOString() : null, fin ? fin.toISOString() : null);
+    const tr = await rawGetTransicion(session.userId);
+    (config as any).transicionSemanaInicio = tr.transicionSemanaInicio;
+    (config as any).transicionSemanaFin = tr.transicionSemanaFin;
+  }
 
   return NextResponse.json({ configuracion: config });
 }
