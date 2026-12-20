@@ -25,7 +25,7 @@ export async function GET() {
     }
 
     const period = "hoy";
-    const { start, end } = getRange(period);
+    const { start, end } = await getRange(period, duenoId);
 
     const rangeFilter = { AND: [start ? { fecha: { gte: start } } : {}, end ? { fecha: { lt: end } } : {}] };
     const entregaWhere = { ...rangeFilter, duenoId, ...(session.role === "chofer" ? { choferId: session.userId } : {}) };

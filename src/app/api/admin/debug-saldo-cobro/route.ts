@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getSession, getDuenoId } from "@/lib/auth";
+import { rangoSemanaActual } from "@/lib/semana-server";
 
 // GET /api/admin/debug-saldo-cobro
 // Diagnóstico completo del bug "saldo cobrado no se detecta".
@@ -104,14 +105,10 @@ export async function GET(_req: NextRequest) {
   let start: Date;
   let end: Date;
   if (periodo === "semanal") {
-    const today = new Date(nowCL.getFullYear(), nowCL.getMonth(), nowCL.getDate());
-    const todayDow = today.getDay();
-    const startCurrent = new Date(today);
-    startCurrent.setDate(today.getDate() - todayDow);
-    start = new Date(Date.UTC(startCurrent.getFullYear(), startCurrent.getMonth(), startCurrent.getDate(), 4, 0, 0));
-    const endCierreCL = new Date(startCurrent);
-    endCierreCL.setDate(startCurrent.getDate() + 6);
-    end = new Date(Date.UTC(endCierreCL.getFullYear(), endCierreCL.getMonth(), endCierreCL.getDate() + 1, 4, 0, 0));
+    // Esquema configurable (diaCierreSemana + transición) vía semana-server.
+    const r = await rangoSemanaActual(duenoId, 0);
+    start = r.start;
+    end = r.end;
   } else {
     start = new Date(Date.UTC(nowCL.getFullYear(), nowCL.getMonth(), 1, 4, 0, 0));
     end = new Date(Date.UTC(nowCL.getFullYear(), nowCL.getMonth() + 1, 1, 4, 0, 0));

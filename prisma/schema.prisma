@@ -484,6 +484,15 @@ model Configuracion {
   diaCierreMes                Int     @default(0)
   // Dia de cierre de la semana (0=domingo, 1=lunes, ..., 6=sabado). Por defecto 6 (sabado)
   diaCierreSemana             Int     @default(6)
+  // === Transición de esquema semanal (una sola vez) ===
+  // Ventana de 8 días para cambiar p.ej. de Dom-Sáb a Lun-Dom sin perder ningún día.
+  // transicionSemanaInicio = medianoche Chile del primer día de la semana de transición.
+  // transicionSemanaFin    = día de CIERRE (inclusive) de esa semana (fin = fin+1 00:00).
+  // Ej: pasar a Lun-Dom con transicion 2026-12-13 (dom) → 2026-12-20 (dom):
+  //     esa semana = Dom 13 → Dom 20 (8 días), y desde Lun 21 arranca Lun-Dom normal.
+  // Antes de la ventana se usa el esquema viejo (Dom-Sáb); después, el configurado.
+  transicionSemanaInicio      DateTime?
+  transicionSemanaFin         DateTime?
 
   // Cierre de período: fecha del último cierre (las entregas/gastos antes de esta fecha están cerrados)
   ultimoCierre                DateTime?

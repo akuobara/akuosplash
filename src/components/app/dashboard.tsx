@@ -144,8 +144,8 @@ interface DashboardProps {
 const PERIODS: { value: Period; label: string }[] = [
   { value: "hoy", label: "Hoy" },
   { value: "ayer", label: "Ayer" },
-  { value: "semana", label: "Esta semana (Dom-Sáb)" },
-  { value: "semana_anterior", label: "Semana anterior (Dom-Sáb)" },
+  { value: "semana", label: "Esta semana" },
+  { value: "semana_anterior", label: "Semana anterior" },
   { value: "semana7", label: "Últimos 7 días" },
   { value: "mes", label: "Este mes" },
   { value: "mes_anterior", label: "Mes anterior" },

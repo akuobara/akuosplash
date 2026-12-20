@@ -3,29 +3,25 @@ import { db } from "@/lib/db";
 import { getSession, getDuenoId } from "@/lib/auth";
 import { checkDemoBlock } from "@/lib/demo-guard";
 import { clearCierreCache } from "@/lib/periodo-cerrado";
+import { rangoSemanaActual } from "@/lib/semana-server";
 
-// Helper para calcular el rango del período
-function getPeriodoRange(offsetNum: number, body: any = {}): { start: Date; end: Date } {
-  const nowCL = new Date(new Date().toLocaleString("en-US", { timeZone: "America/Santiago" }));
-  const periodo = "semanal"; // simplificado — el body no trae el tipo
+// Helper para calcular el rango del período (esquema configurable vía semana-server)
+async function getPeriodoRange(offsetNum: number, duenoId: string): Promise<{ start: Date; end: Date }> {
+  const config = await db.configuracion.findUnique({
+    where: { duenoId },
+    select: { periodoLiquidacion: true },
+  });
+  const periodo = config?.periodoLiquidacion || "mensual";
   if (periodo === "semanal") {
-    const today = new Date(nowCL.getFullYear(), nowCL.getMonth(), nowCL.getDate());
-    const todayDow = today.getDay();
-    const startCurrent = new Date(today);
-    startCurrent.setDate(today.getDate() - todayDow + 7 * offsetNum);
-    const start = new Date(Date.UTC(startCurrent.getFullYear(), startCurrent.getMonth(), startCurrent.getDate(), 4, 0, 0));
-    const endCierreCL = new Date(startCurrent);
-    endCierreCL.setDate(startCurrent.getDate() + 6);
-    const end = new Date(Date.UTC(endCierreCL.getFullYear(), endCierreCL.getMonth(), endCierreCL.getDate() + 1, 4, 0, 0));
-    return { start, end };
-  } else {
-    const baseMonth = nowCL.getMonth() + offsetNum;
-    const baseYear = nowCL.getFullYear();
-    const adjustedDate = new Date(baseYear, baseMonth, 1);
-    const start = new Date(Date.UTC(adjustedDate.getFullYear(), adjustedDate.getMonth(), 1, 4, 0, 0));
-    const end = new Date(Date.UTC(adjustedDate.getFullYear(), adjustedDate.getMonth() + 1, 1, 4, 0, 0));
-    return { start, end };
+    const r = await rangoSemanaActual(duenoId, offsetNum);
+    return { start: r.start, end: r.end };
   }
+  // Mensual
+  const nowCL = new Date(new Date().toLocaleString("en-US", { timeZone: "America/Santiago" }));
+  const adjustedDate = new Date(nowCL.getFullYear(), nowCL.getMonth() + offsetNum, 1);
+  const start = new Date(Date.UTC(adjustedDate.getFullYear(), adjustedDate.getMonth(), 1, 4, 0, 0));
+  const end = new Date(Date.UTC(adjustedDate.getFullYear(), adjustedDate.getMonth() + 1, 1, 4, 0, 0));
+  return { start, end };
 }
 
 // POST /api/liquidacion/cerrar
@@ -55,7 +51,7 @@ export async function POST(req: NextRequest) {
 
   // === Calcular el saldo final del período que se cierra ===
   // Buscar el saldo del período actual
-  const { start, end } = getPeriodoRange(0, body);
+  const { start, end } = await getPeriodoRange(0, duenoId);
   // (usamos el mismo cálculo que /api/liquidacion/periodo pero simplificado)
   const entregas = await db.entrega.findMany({
     where: { duenoId, fecha: { gte: start, lt: end } },

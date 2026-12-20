@@ -18,7 +18,7 @@ export async function GET(req: NextRequest) {
 
   const { searchParams } = new URL(req.url);
   const period = searchParams.get("period") || "todo";
-  const { start, end } = getRange(period);
+  const { start, end } = await getRange(period, duenoId);
 
   // Filtro base por duenoId
   const where: Record<string, unknown> = {

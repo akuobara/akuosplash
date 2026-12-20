@@ -23,7 +23,7 @@ export async function GET(req: NextRequest) {
     if (desde && hasta) period = `custom:${desde}:${hasta}`;
     else if (desde) period = `custom:${desde}`;
 
-    const { start, end } = getRange(period);
+    const { start, end } = await getRange(period, duenoId);
 
     const where: Record<string, unknown> = {
       duenoId,

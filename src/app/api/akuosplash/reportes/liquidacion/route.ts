@@ -25,7 +25,7 @@ export async function GET(req: NextRequest) {
 
   const { searchParams } = new URL(req.url);
   const period = (searchParams.get("period") || "mes") as string;
-  const { start, end } = getRange(period);
+  const { start, end } = await getRange(period);
 
   // Where inline (sin AND:[{},{}]) — el adaptador libsql de Prisma no filtra bien
   // con arrays AND que contienen objetos vacíos: /vueltas sin AND devuelve las 2
