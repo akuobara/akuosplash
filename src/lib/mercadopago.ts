@@ -29,7 +29,7 @@ export async function crearPreferenciaCargaSaldo(params: {
       items: [
         {
           id: params.movimientoId,
-          title: `Carga de saldo - Aljibe App`,
+          title: `Carga de saldo - AkuoSplash`,
           description: `Carga de saldo para ${params.clienteNombre}`,
           quantity: 1,
           unit_price: params.monto,
@@ -75,7 +75,7 @@ export async function crearPreferenciaSuscripcion(params: {
       items: [
         {
           id: `plan_${params.planId}`,
-          title: `Suscripción ${params.planNombre} - Aljibe App`,
+          title: `Suscripción ${params.planNombre} - AkuoSplash`,
           description: `Pago mensual del plan ${params.planNombre}`,
           quantity: 1,
           unit_price: params.monto,
@@ -123,7 +123,7 @@ export async function crearPreferenciaPedidoPago(params: {
       items: [
         {
           id: params.pedidoId,
-          title: `Pedido de agua - Aljibe App`,
+          title: `Pedido de agua - AkuoSplash`,
           description: params.descripcion || `Pedido #${params.pedidoId.slice(-6)} — ${params.litros} L para ${params.clienteNombre}`,
           quantity: 1,
           unit_price: params.monto,

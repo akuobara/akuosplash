@@ -223,7 +223,7 @@ export default function ClienteDashboardPage() {
               <Droplets className="h-4 w-4 text-blue-500" />
             </div>
             <div>
-              <p className="text-[10px] uppercase tracking-wider text-gray-400 leading-none">Aljibe</p>
+              <p className="text-[10px] uppercase tracking-wider text-gray-400 leading-none">AkuoSplash</p>
               <p className="font-semibold text-sm leading-tight">{cliente.nombre}</p>
             </div>
           </Link>

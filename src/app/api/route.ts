@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
 
-// Health check para Aljibe App
+// Health check para AkuoSplash
 export async function GET() {
   return NextResponse.json({
     ok: true,
-    app: "Aljibe App",
+    app: "AkuoSplash",
     version: "1.0.0",
     timestamp: new Date().toISOString(),
   });

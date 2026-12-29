@@ -533,7 +533,7 @@ export default function CamionDetallePage() {
 
       <footer className="mt-auto border-t border-border bg-background py-4">
         <div className="container mx-auto max-w-5xl px-4 text-center text-xs text-muted-foreground">
-          Aljibe · Gestión de camiones aljibe
+          AkuoSplash · Gestión de camiones aljibe
         </div>
       </footer>
     </div>

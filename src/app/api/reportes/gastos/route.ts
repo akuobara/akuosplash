@@ -74,7 +74,7 @@ export async function GET(req: NextRequest) {
 
     return generarReporteGastos({
       titulo: "Informe de gastos",
-      contexto: "AljibeApp",
+      contexto: "AkuoSplash",
       nombre,
       periodoLabel: labelPeriodo(desde, hasta),
       columnaCategoria: "Pagado por",
