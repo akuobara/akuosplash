@@ -3,6 +3,8 @@ import { akuosplashDb } from "@/lib/akuosplash-db";
 import { akuoSignToken, akuoSetSessionCookie, akuoNotificar } from "@/lib/akuosplash-auth";
 import { ensureAkuoConfigColumns, datosPlanRegaloAlta } from "@/lib/akuosplash-plans";
 import { enviarEmailBienvenida, iniciarVerificacionEmail } from "@/lib/akuosplash-email";
+import { db } from "@/lib/db";
+import { signToken, setSessionCookie } from "@/lib/auth";
 export async function GET(req: NextRequest) {
   // Asegurar que las columnas nuevas existan antes de cualquier query
   await ensureAkuoConfigColumns();
@@ -31,6 +33,33 @@ export async function GET(req: NextRequest) {
     const stateParam = searchParams.get("state") || "akuosplash-google";
     const rolDeseado = stateParam.replace("akuosplash-google-", "");
     const quiereSerTransportista = rolDeseado === "transportista";
+
+    // ===== Login de la app Aljibe (app de camiones, akuosplash.cl) =====
+    // state "akuosplash-google-aljibe": entra a Aljibe con la misma cuenta de Google
+    // del dominio. Busca el usuario por email; NO crea cuentas nuevas.
+    if (rolDeseado === "aljibe") {
+      const emailAljibe = String(g.email || "").toLowerCase().trim();
+      if (!emailAljibe) return redirectTo("/?auth_error=google_email");
+      const user = await db.usuario.findUnique({ where: { email: emailAljibe } }).catch(() => null);
+      if (!user) {
+        // No hay cuenta Aljibe con ese correo: volver al login con mensaje claro.
+        return redirectTo("/?auth_error=no_existe");
+      }
+      if (!user.activo) {
+        return redirectTo("/?auth_error=inactiva");
+      }
+      const sessionUser = {
+        userId: user.id,
+        email: user.email,
+        nombre: user.nombre,
+        role: user.role as "dueno" | "chofer",
+        duenoId: user.duenoId,
+      };
+      const token = await signToken(sessionUser);
+      const isHttps = req.headers.get("x-forwarded-proto") === "https";
+      await setSessionCookie(token, isHttps);
+      return redirectTo("/");
+    }
 
     // Usar select con solo campos existentes para evitar errores de columnas nuevas
     const selectFields = {

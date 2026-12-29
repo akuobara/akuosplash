@@ -29,7 +29,12 @@ export async function GET(req: Request) {
   }
 
   return NextResponse.json({
-    googleLoginEnabled: !!process.env.GOOGLE_CLIENT_ID,
+    // Google login: activo si hay cliente propio de Aljibe (GOOGLE_CLIENT_ID)
+    // o si existe el cliente de Google del dominio (AKUO_GOOGLE_CLIENT_ID),
+    // que permite entrar con Google vía redirección.
+    googleLoginEnabled: !!(process.env.GOOGLE_CLIENT_ID || process.env.AKUO_GOOGLE_CLIENT_ID),
+    // El clientId solo se expone si es el cliente GSI propio de Aljibe;
+    // si no, el login de Google usa el flujo de redirección.
     googleClientId: process.env.GOOGLE_CLIENT_ID || null,
     transfData,
   });
