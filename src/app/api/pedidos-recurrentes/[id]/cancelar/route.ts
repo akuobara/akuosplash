@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getSession } from "@/lib/auth";
 import { checkDemoBlock } from "@/lib/demo-guard";
+import { calcularProximaFechaConDiaPreferido } from "@/lib/helpers";
 
 // POST /api/pedidos-recurrentes/[id]/cancelar
 //
@@ -166,15 +167,36 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       });
     }
 
-    // Avanzar fechaProximaGeneracion por frecuenciaDias
-    // (esto es para que el cron genere el próximo pedido correctamente)
-    const nuevaFecha = new Date(recurrente.fechaProximaGeneracion);
-    nuevaFecha.setDate(nuevaFecha.getDate() + frecuencia);
-    await db.pedidoRecurrente.update({
-      where: { id },
-      data: { fechaProximaGeneracion: nuevaFecha },
-    });
-    resultado.fechaProximaGeneracionNueva = nuevaFecha.toISOString();
+    // Avanzar fechaProximaGeneracion SOLO si la regla todavía apunta al ciclo del
+    // pedido recién cancelado (o a uno anterior).
+    // El generador YA avanza la fecha al crear cada pedido, así que en el caso
+    // normal (cancelar el último pedido generado) la regla ya apunta a la
+    // próxima semana: avanzarla otra vez SALTA UNA SEMANA ENTERA (bug del doble
+    // avance: cancelar el pedido del 25-dic saltaba el del 1-ene y recién
+    // generaba el del 8-ene).
+    const fechaCancelada = pedidoACancelar?.fechaSolicitada ?? null;
+    if (
+      fechaCancelada &&
+      recurrente.fechaProximaGeneracion.getTime() <= fechaCancelada.getTime()
+    ) {
+      // La regla apunta al mismo ciclo del pedido cancelado (o antes):
+      // avanzar al próximo ciclo, respetando el día de la semana preferido.
+      const nuevaFecha = calcularProximaFechaConDiaPreferido(
+        fechaCancelada,
+        frecuencia,
+        recurrente.diaSemanaPreferido
+      );
+      await db.pedidoRecurrente.update({
+        where: { id },
+        data: { fechaProximaGeneracion: nuevaFecha },
+      });
+      resultado.fechaProximaGeneracionNueva = nuevaFecha.toISOString();
+    } else {
+      // La regla ya apunta a un ciclo FUTURO (el generador la avanzó al crear
+      // el pedido recién cancelado): no tocarla. El próximo pedido se genera
+      // normalmente en su fecha.
+      resultado.fechaProximaGeneracionNueva = recurrente.fechaProximaGeneracion.toISOString();
+    }
   }
 
   // === MODO "periodo" ===
